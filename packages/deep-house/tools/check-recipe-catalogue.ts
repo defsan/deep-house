@@ -345,15 +345,24 @@ test('every genre row plays at its audit link and under its key on thirty seeds,
     // half-time place's knock since the DUB rounds, where the roles pass swaps
     // the drawn kick for it; the backbeat's rows include that place's drier snare;
     // and the liquid kit's kick, snare and ghost since 10-06, the kit stepping
-    // aside for the parts a pinned row writes)
-    for (const [role, voices] of [['kick', ['kick', 'kickLong', 'kickPunch', 'kickTight', 'kickKnock', 'kickPunchHigh']], ['backbeat', ['snare', 'snareDry', 'snareCrack', 'snareGhost', 'rimshot', 'clap']]]) {
+    // aside for the parts a pinned row writes; and the break kit's kick and snare since round breaks-kit, 11-06, which a
+    // row auditing at the big beat form's gate plays: a broken kit drawn forward at 100-150 BPM, `bigBeatFits`; and that
+    // kick as Root voices it past the house, the same hits on the same steps: round root-scale-default, 11-10)
+    for (const [role, voices] of [['kick', ['kick', 'kickLong', 'kickPunch', 'kickTight', 'kickKnock', 'kickPunchHigh', 'kickBreak', 'kickBreakRoot']], ['backbeat', ['snare', 'snareDry', 'snareCrack', 'snareGhost', 'rimshot', 'clap', 'snareBreak']]]) {
       const cell = r.wants.rhythm?.[role]?.[0];
       if (!cell) continue;
       // (a build overlaid on the row's drums on a phrase's or a bass out's last bar alone is the arrangement's, not the
       // row's: U2b, his "need some drum filling"; U2c, "it's essential to use drums for emphasis these kind of moments")
-      const over = new Set([...(t.phrasing?.outs ?? []).filter(o => String(o.fill ?? '').endsWith('+over-a-row')),
-        ...(t.phrasing?.segments ?? []).filter(x => String(x.reentry ?? '').endsWith('+over-a-row'))].map(o => o.to - 1));
-      const hits = events.filter(e => voices.includes(e.voice) && inMain(e) && !over.has(e.bar));
+      // (and the big beat form's fill into a line, on the bar it marks, where a row audits at the form's gate: round
+      // breaks-kit's seams, the snare rolling and the kick doubled where the foot can, the arrangement's as the build is)
+      const over = new Set([...[...(t.phrasing?.outs ?? []).filter(o => String(o.fill ?? '').endsWith('+over-a-row')),
+        ...(t.phrasing?.segments ?? []).filter(x => String(x.reentry ?? '').endsWith('+over-a-row'))].map(o => o.to - 1),
+        ...(t.moments ?? []).filter(m => m.by === 'big-beat' && m.kind === 'fill').map(m => Math.floor(m.from))]);
+      // (and every hit the big beat form wrote of its own, which it tags `big-beat/…`: the hole's pickup on the bar
+      // before a line, the layers' ghost and doubled kicks stacked on a line over the core, the form's since it came in,
+      // 11-05; the row's own hits it re-lays keep its plain tag and are read against the cell: round rc-fix-rules, 11-10)
+      const formed = new Set((t.events ?? []).filter(e => String(e.by ?? '').startsWith('big-beat/')).map(e => `${e.bar}:${e.step}:${e.voice}`));
+      const hits = events.filter(e => voices.includes(e.voice) && inMain(e) && !over.has(e.bar) && !formed.has(`${e.bar}:${e.step}:${e.voice}`));
       assert.ok(hits.length > 0, `${p.id}: no ${role} in its mains`);
       for (const e of hits) assert.ok(cell.steps.includes((e.bar % cell.bars) * 16 + e.step), `${p.id}: a ${role} at ${e.bar}:${e.step} is not its cell's`);
       // The backbeat is heard: the sub room's -60 dB clap level does not reach a row that asks for its level.
@@ -394,7 +403,7 @@ test('the treatment rows: the eleven figures the code played in the draw\'s orde
     assert.ok(!JSON.stringify(r).includes('http'));
     // (round dark-fronts, merged 11-04, added the deep half-time place's seven figures, `recipes/treatments/half/`: their
     // provenance names the round by its name, so the rounds that may move a figure name it too; restated 11-05)
-    assert.ok(typeof r.provenance.moved === 'string' && /T[12]|M1|DNB-\d|liquid-space|dark-fronts/.test(r.provenance.moved), `${r.id}: provenance says when`);
+    assert.ok(typeof r.provenance.moved === 'string' && /T[12]|M1|DNB-\d|liquid-space|dark-fronts|breaks-review/.test(r.provenance.moved), `${r.id}: provenance says when`);
   }
   // The library: the kinds the mechanism plays, at the weights the code had, in the order the code listed them (the draw's order).
   assert.deepEqual(TREATMENT_LIBRARY.map(r => [r.applies, r.weight]), [
@@ -478,7 +487,8 @@ test('the section rows: the house\'s six reproduce its grammar one per kind, the
   assert.deepEqual(style.sections.kinds.build.layers(0, 2).keys, false);
   // The mined rows: at nought in the row, so no place draws one on its word alone; preferred by the fast broken places and nowhere else.
   // (round DNB-6's intro for mixing is authored and preferred by the form rows alone: see the form rows' test)
-  const authored = ['dnb/dnb-mix-intro', 'dnb/dnb-exposed'];
+  // (round breaks-review, pass 3: the build that rises, authored, preferred by the broken driving place alone)
+  const authored = ['sections/build-rising', 'dnb/dnb-mix-intro', 'dnb/dnb-exposed'];
   const mined = SECTION_LIBRARY.filter(r => !HOUSE_SECTIONS.includes(r) && !authored.includes(r.id));
   assert.deepEqual(mined.map(r => r.id), ['dnb/dnb-intro', 'dnb/dnb-main', 'dnb/dnb-breakdown', 'dnb/dnb-outro']);
   assert.deepEqual(SECTION_LIBRARY.filter(r => !HOUSE_SECTIONS.includes(r) && !mined.includes(r)).map(r => r.id), authored);
@@ -486,7 +496,8 @@ test('the section rows: the house\'s six reproduce its grammar one per kind, the
   // (trance-1: the trance corner's three places prefer the authored exposed breakdown, a held pad alone; a row of no mined
   // origin. trance-2: at the corner's places only, so the high four keeps its hats in the breakdown)
   const exposing = SECTIONS.filter(e => Object.keys(e.prefers).length && Object.keys(e.prefers).every(id => authored.includes(id) || HOUSE_SECTIONS.some(r => r.id === id)));
-  assert.deepEqual(exposing.map(e => e.id), ['exposed-breakdowns-corner', 'exposed-breakdowns-dark', 'exposed-breakdowns-bright']);
+  assert.deepEqual(exposing.filter(e => e.id !== 'the-build-rolls').map(e => e.id), ['exposed-breakdowns-corner', 'exposed-breakdowns-dark', 'exposed-breakdowns-bright']);
+  assert.deepEqual(SECTIONS.find(e => e.id === 'the-build-rolls')?.prefers, { 'sections/build-rising': 5 });
   const preferring = SECTIONS.filter(e => Object.keys(e.prefers).length && !exposing.includes(e));
   assert.equal(preferring.length, 2);
   for (const e of preferring) assert.deepEqual(Object.keys(e.prefers).sort(), mined.map(r => r.id).sort());
@@ -513,7 +524,7 @@ test('the section rows: the house\'s six reproduce its grammar one per kind, the
   // since liquid-space (10-11) the key's form rows require their own intro, exposed passage and main (the mixing intro,
   // the harmony alone, the house's main) and leave the outro to the place's shares: the mined outro and the house's are drawn
   assert.ok(drawn.has('dnb/dnb-outro'), 'the mined outro never drawn at the fast broken key');
-  assert.deepEqual([...drawn].filter(id => !mined.some(r => r.id === id)).sort(), [...authored].sort(), 'a row drawn at the fast broken key that no table prefers');
+  assert.deepEqual([...drawn].filter(id => !mined.some(r => r.id === id)).sort(), authored.filter(id => id.startsWith('dnb/')).sort(), 'a row drawn at the fast broken key that no table prefers');
   assert.ok(['sections/main', 'sections/outro'].every(id => own.has(id)), 'the house\'s main and outro never drawn at the fast broken key');
   // A row pinned plays for its kind, at the house and under the key, on every section of the kind; the listener's marks (no block) cannot be pinned.
   for (const r of SECTION_LIBRARY) {

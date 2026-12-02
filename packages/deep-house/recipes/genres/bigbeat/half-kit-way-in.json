@@ -1,0 +1,376 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/half-kit-way-in",
+  "revision": 2,
+  "name": "The half kit as the way in",
+  "scope": "track",
+  "applies": null,
+  "origin": "mined",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 2,
+          "steps": [
+            0,
+            8,
+            16,
+            22,
+            24
+          ],
+          "accents": [
+            1,
+            0.95,
+            1,
+            0.55,
+            0.95
+          ],
+          "families": [
+            "drum"
+          ]
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            2,
+            12
+          ],
+          "accents": [
+            0.35,
+            1
+          ],
+          "families": [
+            "drum"
+          ],
+          "properties": {
+            "struck": true,
+            "brightnessMin": 1500,
+            "brightnessMax": 2600
+          },
+          "prefer": {
+            "brightnessMax": 2000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.02
+            },
+            "timing": {
+              "beats": 0.004
+            },
+            "dynamics": 0.05
+          }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "accents": [
+            0.55,
+            0.55,
+            0.6,
+            0.55,
+            0.55,
+            0.55,
+            0.6,
+            0.55
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.03,
+            "brightnessMin": 6000
+          },
+          "prefer": {
+            "brightnessMin": 7500
+          },
+          "feel": {
+            "swing": 0.52,
+            "delay": {
+              "beats": 0.02
+            },
+            "timing": {
+              "beats": 0.005
+            },
+            "dynamics": 0.06
+          }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "pedal",
+          "intervals": {
+            "steps": [
+              0,
+              0
+            ],
+            "leaps": [
+              0,
+              1
+            ]
+          },
+          "cell": {
+            "beats": [
+              4,
+              4
+            ]
+          },
+          "onGrid": [
+            0.5,
+            1
+          ],
+          "range": {
+            "semitones": [
+              3,
+              6
+            ]
+          },
+          "density": [
+            4,
+            4
+          ],
+          "returns": {
+            "bars": [
+              1,
+              1
+            ]
+          },
+          "paths": [
+            {
+              "degrees": [
+                0,
+                0,
+                0,
+                3
+              ],
+              "beats": [
+                1.5,
+                0.5,
+                1,
+                1
+              ],
+              "holds": [
+                1,
+                0.5,
+                1,
+                0.5
+              ],
+              "accents": [
+                1,
+                0.6,
+                1,
+                0.7
+              ]
+            }
+          ]
+        }
+      },
+      "figure": [
+        {
+          "follows": "harmony",
+          "articulation": "struck",
+          "register": "mid",
+          "families": [
+            "keyboard"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMin": 0.08,
+            "holdMax": 0.25,
+            "brightnessMin": 3100,
+            "brightnessMax": 3420
+          },
+          "prefer": {
+            "brightnessMin": 3300
+          },
+          "motif": {
+            "contour": "wave",
+            "intervals": {
+              "steps": [
+                0,
+                0.7
+              ],
+              "leaps": [
+                0.3,
+                1
+              ]
+            },
+            "cell": {
+              "beats": [
+                4,
+                4
+              ]
+            },
+            "onGrid": [
+              0.5,
+              1
+            ],
+            "range": {
+              "semitones": [
+                5,
+                10
+              ]
+            },
+            "density": [
+              8,
+              8
+            ],
+            "returns": {
+              "bars": [
+                1,
+                1
+              ]
+            },
+            "paths": [
+              {
+                "degrees": [
+                  0,
+                  -1,
+                  4,
+                  0,
+                  4,
+                  -1,
+                  0,
+                  4
+                ],
+                "beats": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "holds": [
+                  0.45,
+                  0.45,
+                  0.45,
+                  0.45,
+                  0.45,
+                  0.45,
+                  0.45,
+                  0.45
+                ],
+                "accents": [
+                  1,
+                  0.8,
+                  0.9,
+                  0.85,
+                  0.9,
+                  0.8,
+                  0.95,
+                  0.9
+                ]
+              }
+            ]
+          },
+          "strength": [
+            0.5,
+            0.65
+          ],
+          "entry": {
+            "beats": [
+              0,
+              0
+            ]
+          },
+          "spacing": {
+            "bars": [
+              1,
+              1
+            ]
+          },
+          "behavior": "ostinato",
+          "voicings": [
+            [
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "harmony": {
+      "movement": "pedal"
+    },
+    "presence": {
+      "backbeat": "supporting",
+      "figure": "background"
+    }
+  },
+  "forbids": [
+    "sustained"
+  ],
+  "weight": 0.75,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "placement": {
+    "roles": [
+      "kick",
+      "backbeat",
+      "offbeat",
+      "bassline",
+      "figure"
+    ],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": [
+      "breaks"
+    ],
+    "keepsDrums": true
+  },
+  "tempo": {
+    "bpm": [
+      114,
+      132
+    ]
+  },
+  "sections": [
+    "main",
+    "drop"
+  ],
+  "provenance": {
+    "source": "the catalog's source 12 a, a big beat record (mining id 12)",
+    "cut": "12:1323+66",
+    "bars": "37-69 (main 1, 120 BPM); the bass's octave figure alone 2-16, the riff 17-24, the half kit 25-36",
+    "knowledge": "mined: the beat read off the drums stem sixteenth by sixteenth, the bass off the bass stem by pitch and level per sixteenth, the riff's line off the other stem, the form and the levels off the whole; nothing sampled, no audio copied, the cut is the catalog's and stays there",
+    "kind": "ensemble: beat, bass, riff, form",
+    "pattern": "the half kit as the way in: the plainest, heaviest kit of the classics, the kick on one and three with the bass (the and of two in half the bars), one full snare on four with a body hit right after the one and a ringing top carrying beat two, eighth hats level; a bass struck on the one and on three, sliding up into each strike from a semitone below, resting under beat two and before the bar line, a pickup to the fourth on the four; a bright riff alternating the root and the fifth with the seventh below as a neighbour; the way into every main a half kit (the backbeat and the hats, no kick) for a phrase, after the bass and the held layer alone and then the riff; a four-bar break with the kick out and the hats busy",
+    "note": "The main's kick on 0 and 8 every bar and 6 in half the bars (here the second bar), the full snare on 12, a body hit on 2 and only the top on beat two (ensembles.md, 54 main bars; the beat-two reading is low confidence); the top on the eighths, level. The bass: F1 struck on the one, held to beat two, out on 4-5, a short note on 6, F1 again on 3 held to 12, a pickup to Bb1 on 12 in some bars, out on 14-15: here four notes a bar with the rests as the holds' ends and the pickup to the fourth, the slide up into each strike the form's bass row (a semitone from below over a quarter of a beat). The riff alternates the root and the fifth with the seventh below as the neighbour on the eighths, steady; on a bright struck keyboard voice as the stand-in for a saw lead. The form: the bass and the held layer for eight bars, then the riff, then the half kit for eight (the backbeat and the hats, no kick), the full kit landing on one bar; the four-bar break with the kick out, the hats busy and the bass down is the form's stop going into a breakdown; no seams (the landing's own bar is the record's seam), no layers.",
+    "gap": "the record's second breakdown with no bass and the held fifth with its pings, its last section's second kit with the bass on the bar's second half under the lead, and the second bar's turn through the sixth, the third and the leading tone (low confidence) are not written",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for big beat); weighed on the round's word below until the ear admits it"
+    },
+    "admitted": "sketch for his ear, round bigbeat-recipes (2026-11-06): drawn at the Breaks place's heavy, slower corner at the pattern rows' weight so the place can be auditioned; nothing merges before his word",
+    "weighed": "round bigbeat-recipes (2026-11-06): 0.75 for the audition, the five listener rows' weight; his pick sets it",
+    "drums": "round bigbeat-drums-fix (11-06, his ear on the five: \"over complex drum beats that sound nothing like our sources\"): the cells re-read off the record's grid as a playable pattern, one or two bars: a hit only where the record has one a drummer plays (the eighth hats where the odd sixteenths sit 11-17 dB down; the ghosts at their level; no body ghost into the bar line under the bass), and the held layer forbidden: the record has none in these bars"
+  }
+}

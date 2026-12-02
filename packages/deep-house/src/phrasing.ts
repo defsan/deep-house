@@ -325,6 +325,8 @@ export interface PhrasingInput {
   row: PhrasingRow;
   seed: string | number;
   spell: Readonly<Spell>;
+  /** the spell as it plays where Root climbs past the dice's hold (round root-hold-form, `playedSpell`): the gestures' sound reads it, their choice `spell` */
+  played?: Readonly<Spell>;
   bpm: number;
   time: MusicalTime;
   map: PhraseMap;
@@ -359,6 +361,13 @@ export interface PhrasingInput {
   keep: ReadonlySet<number>;
   /** the roles an explicit part owns, in the lane table's words (a track row's rhythm cells, a pin): never edited */
   held: ReadonlySet<string>;
+  /**
+   * **A mined row keeps its drums** (round bigbeat-drums-fix, 11-06; his ear on the mined Breaks recipes: *"over complex
+   * drum beats that sound nothing like our sources"*): no build, stop or landing is laid over a row's own drum lanes
+   * (the overlays of U2b and U2c), so the record's break plays as the row wrote it; the row's form (the big beat
+   * arrangement) carries the record's own fills and stops.
+   */
+  keepsDrums?: boolean;
   /** the bed at a bar (the seams' texture): the held bed's hold, an air bed */
   bed?: (bar: number) => Omit<BarBed, 'hands'>;
   /** the open hat's hits, before any figure (hat-moves: a move on the open hat copies the theme's own) */
@@ -511,8 +520,11 @@ export function planPhrasing(I: PhrasingInput): { phrasing: Phrasing; subs: SubS
   };
   const G = GESTURES, spellOf = I.spell as unknown as Record<string, number>;
   const leanG = (leans: W) => { let x = 1; for (const [bird, v] of Object.entries(leans)) { const c = G.centre[bird]; if (typeof c === 'number') x *= lean(v, spellOf[bird], 1, c); } return x; };
-  // the gestures' sound by the birds (the table's moves about the house's own: none at the house)
+  // the gestures' sound by the birds (the table's moves about the house's own: none at the house). Their choices (a stop's
+  // length, a roll's density) read the spell the dice read; their tone (the low-pass's cut, the whoosh, the glue's
+  // colour) the spell as it plays, Root as the link has it past the dice's hold (round root-hold-form)
   const SH = gestureSound(spellOf, G.centre);
+  const SHp = I.played ? gestureSound(I.played as unknown as Record<string, number>, G.centre) : SH;
   // ----- the seams (hat-moves, `src/seams.ts`): a bar's energy as the kit plays it under the figures laid over it -----
   const seams: Seam[] = [];
   const ROLE_ENERGY: Readonly<Record<string, Array<keyof BarEnergy>>> = { kick: ['kick'], backbeat: ['backbeat'], offbeat: ['hats', 'tops'], sixteenth: ['tops'], open: ['tops'], bassline: ['bass'], figure: ['harmony', 'voices'], drone: ['harmony', 'voices'] };
@@ -554,6 +566,8 @@ export function planPhrasing(I: PhrasingInput): { phrasing: Phrasing; subs: SubS
     // a build and a stop edit the drums of their bar: an overlay wherever any drum lane they touch is a row's (the
     // review of U2c: a row owning the kick and the hats, not the backbeat, ticked its hats through the stop)
     const own = (['kick', 'backbeat', 'offbeat', 'sixteenth', 'open'] as const).some((r) => !editable(r));
+    // (a mined row that keeps its drums takes no overlay: the build, its stop and its landing are not laid over them)
+    if (own && I.keepsDrums) return null;
     const spare = I.spare ?? new Set<string>(), lane = laneAt(bar), tLine = line * bs, E = B.edgeS;
     const intoBreak = o.stop === false, big = !!o.big, inBreak = sectionAt(bar)?.kind === 'breakdown';
     // a lane a gesture may play at a bar: the kit plays it there (never the hats in a breakdown, S6), and it is no part's
@@ -720,7 +734,7 @@ export function planPhrasing(I: PhrasingInput): { phrasing: Phrasing; subs: SubS
       const a = o.filterFrom ?? bar * bs;
       // the cut and the opening's top by the birds (`filtered.cut`, `filtered.open`: darker at the heavy end, his ear
       // 10-13 on the Dubstep spell's reverse into a filtered phrase's line, "for dubstep a bit too bright")
-      const hz = Math.round(o.filter * 2 ** (SH['filtered.cut'] ?? 0)), top = SH['filtered.open'];
+      const hz = Math.round(o.filter * 2 ** (SHp['filtered.cut'] ?? 0)), top = SHp['filtered.open'];
       // into a break the low-pass is held closed and handed to the break's own (the review of U2b: it reopened over the
       // out's last beats and fell again with the break's cut, 9 kHz to 900 Hz in 50 ms)
       const dip = o.hold ? { a, b: a + B.cutS, c: tLine - 0.05 * bs, d: tLine - 0.05 * bs, hz, hold: true }
@@ -761,12 +775,12 @@ export function planPhrasing(I: PhrasingInput): { phrasing: Phrasing; subs: SubS
       }
       if (gesture.fx?.hpHz) {
         // (its top by the birds: `whoosh.hp`)
-        const hz = Math.round(gesture.fx.hpHz * 2 ** soundFor(SH, 'whoosh.hp', gesture.id));
+        const hz = Math.round(gesture.fx.hpHz * 2 ** soundFor(SHp, 'whoosh.hp', gesture.id));
         moves.hps.push({ a: w0, z: tEnd, hz, ...by });
         items.push({ text: `the high-pass sweeping up to ${hz} Hz`, ...by });
       }
       if (gesture.fx?.riserGain && I.can.riser && !I.gestured(line)) {
-        const sound = glueSoundOf(SH, gesture.id, 'riser');
+        const sound = glueSoundOf(SHp, gesture.id, 'riser');
         moves.risers.push({ bar: line, beats: (tLine - w0) / beat, gain: gesture.fx.riserGain, ...by, ...(sound ? { sound } : {}) });
         items.push({ text: 'the riser under it', ...by });
       }
@@ -775,7 +789,7 @@ export function planPhrasing(I: PhrasingInput): { phrasing: Phrasing; subs: SubS
         // phrase or an out's lift laid on the line (said once, by whoever laid it first)
         const had = moves.swells.findIndex((x) => x.bar === line), beats0 = (tLine - w0) / beat;
         // (its colour by the birds: the band, its opening, its tail and its sends)
-        const sound = glueSoundOf(SH, gesture.id, 'swell');
+        const sound = glueSoundOf(SHp, gesture.id, 'swell');
         if (had >= 0) moves.swells[had] = { ...moves.swells[had], beats: Math.max(moves.swells[had].beats, beats0), gain: Math.max(moves.swells[had].gain, gesture.fx.swellGain), ...(sound ? { sound } : {}) };
         else if (swellInto(line, beats0, gesture.fx.swellGain, lead ?? undefined)) {
           if (sound) moves.swells[moves.swells.length - 1].sound = sound;
@@ -787,7 +801,7 @@ export function planPhrasing(I: PhrasingInput): { phrasing: Phrasing; subs: SubS
     if (gesture) items.unshift({ text: `${gesture.name} (${BEAT_WORDS[beats] ?? `${beats} beats`})${own ? ' over the row\'s drums' : ''}`, ...by, gesture: gesture.id, ...(build ? { build } : {}) });
     if (land === 'stroke' && !I.gestured(line) && I.can.crash) {
       // (the landing's size, and the crash's brightness and ring, by the birds)
-      const sound = gesture ? glueSoundOf(SH, gesture.id, 'stroke') : undefined;
+      const sound = gesture ? glueSoundOf(SHp, gesture.id, 'stroke') : undefined;
       moves.crashes.push({ bar: line, ...by, ...(sound ? { sound } : {}) });
       items.push({ text: `a crash on ${line}`, crash: line });
     }
@@ -952,7 +966,7 @@ export function planPhrasing(I: PhrasingInput): { phrasing: Phrasing; subs: SubS
         label = `a drop-out bar (${row.name}) at ${last}, the groove back on ${p.to}`;
         const said: Said[] = [];
         // a row's own drums stop on the last beat over it, so the drums lead the bar out too
-        if (ownDrums && (k.kick || k.backbeat)) {
+        if (ownDrums && !I.keepsDrums && (k.kick || k.backbeat)) {
           const st = sub('drop-out', stopFrom(B.stopBeatStep), last, 1, `the stop ${last}, over the row's drums`);
           // a pinned or drawn part's drums keep their bar (as the build's and the landing's overlays do)
           st.overlay = true; st.spare = I.spare ?? new Set<string>();

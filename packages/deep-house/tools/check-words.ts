@@ -112,6 +112,7 @@ walk(LABELS.birds, ['bird-labels']);
 walk(HOOK.labels, ['hook-labels']);
 for (const [id, phrase] of Object.entries(LABELS.timbres)) { addWord(phrase, `timbre ${id}`); addWord(LABELS.cellWords[id] ?? id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase(), `timbre ${id}`); }
 for (const [id, word] of Object.entries(LABELS.cellWords)) addWord(word, `timbre ${id}`);
+for (const [id, word] of Object.entries(LABELS.roleWords ?? {})) addWord(word, `role ${id}`);
 function recipes(dir) {
   for (const f of fs.readdirSync(dir)) {
     const p = path.join(dir, f);
@@ -154,6 +155,22 @@ const labelsOf = (o) => { if (Array.isArray(o)) o.forEach(labelsOf); else if (o 
 labelsOf(GENRES);
 for (const g of labels) for (const l of others) check(typeof RING.genres?.[g]?.[l] === 'string' && RING.genres[g][l].length > 0, `words-ring.json: no ${l} for the genre "${g}"`);
 check(labels.size > 60, `the genre table names ${labels.size} genres`);
+
+// --- the machine view's plain words (round machine-mute-names): every instrument, part and frame, every language ---
+// (the view sets them in the system's own face, so the Japanese face's cut is not asked of them)
+const NAMES = JSON.parse(fs.readFileSync(path.join(SRC, 'machine', 'names.json'), 'utf8'));
+for (const sec of ['parts', 'groups', 'words', 'timbres', 'voices'])
+  for (const [k, row] of Object.entries(NAMES[sec] ?? {})) for (const l of LANG_TAGS)
+    check(typeof row[l] === 'string' && row[l].length > 0 && fills(row[l]) === fills(row.en), `machine/names.json: ${sec}.${k} has no ${l}`);
+{
+  const { BY_NAME, rowOfTimbre } = await import('@deep-house/engine/voices');
+  for (const d of Object.values(BY_NAME)) {
+    check(!!NAMES.voices[d.name], `machine/names.json: the voice ${d.name} has no plain name`);
+    // a dispatching voice is named by the timbres it plays
+    for (const t of Object.keys(d.timbres ?? {})) if (t !== d.name && rowOfTimbre(d.name, t) !== d.name) check(!!NAMES.timbres[t] || !!NAMES.voices[t], `machine/names.json: ${d.name}'s timbre ${t} has no plain name`);
+  }
+  for (const v of Object.keys(NAMES.voices)) check(!!BY_NAME[v], `machine/names.json names ${v}, which no voice is`);
+}
 
 // --- the ring as it prints, in each language (slow) -------------------------------------------------------------
 if (process.argv.includes('--harvest')) {

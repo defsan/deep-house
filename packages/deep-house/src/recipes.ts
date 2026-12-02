@@ -57,6 +57,20 @@ import bigbeatRiffBass from '../recipes/genres/bigbeat/riff-bass.json' with { ty
 import bigbeatStabSiren from '../recipes/genres/bigbeat/stab-siren.json' with { type: 'json' };
 import bigbeatDropoutBuild from '../recipes/genres/bigbeat/dropout-build.json' with { type: 'json' };
 import bigbeatHardcoreBreak from '../recipes/genres/bigbeat/hardcore-break.json' with { type: 'json' };
+// round bigbeat-recipes (11-06): the big beat classics mined as ensembles (beat, bass, riff, form), one row a classic
+import bigbeatHeldBreakPedal from '../recipes/genres/bigbeat/held-break-pedal.json' with { type: 'json' };
+import bigbeatBoomAfterTheBackbeat from '../recipes/genres/bigbeat/boom-after-the-backbeat.json' with { type: 'json' };
+import bigbeatKickOffTheOne from '../recipes/genres/bigbeat/kick-off-the-one.json' with { type: 'json' };
+import bigbeatHalfKitWayIn from '../recipes/genres/bigbeat/half-kit-way-in.json' with { type: 'json' };
+// ...and the wider breaks family from genre knowledge (round bigbeat-recipes, his word 11-06: a fairly full space), each its own corner
+import bigbeatFunkBreakChopped from '../recipes/genres/bigbeat/funk-break-chopped.json' with { type: 'json' };
+import bigbeatAcidLineBreaks from '../recipes/genres/bigbeat/acid-line-breaks.json' with { type: 'json' };
+import bigbeatFilteredLoopSquelch from '../recipes/genres/bigbeat/filtered-loop-squelch.json' with { type: 'json' };
+import bigbeatRockRiffBreaks from '../recipes/genres/bigbeat/rock-riff-breaks.json' with { type: 'json' };
+import bigbeatNuSkoolRoller from '../recipes/genres/bigbeat/nu-skool-roller.json' with { type: 'json' };
+import bigbeatRavePianoBreaks from '../recipes/genres/bigbeat/rave-piano-breaks.json' with { type: 'json' };
+import bigbeatFloridaEightOhEight from '../recipes/genres/bigbeat/florida-eight-oh-eight.json' with { type: 'json' };
+import bigbeatDustySlowBreaks from '../recipes/genres/bigbeat/dusty-slow-breaks.json' with { type: 'json' };
 import tracksDarkSixteenths from '../recipes/tracks/dark-sixteenths.json' with { type: 'json' };
 import tracksBrightEighths from '../recipes/tracks/bright-eighths.json' with { type: 'json' };
 import dnbMinedTwoStepGhosts from '../recipes/genres/dnb/two-step-ghosts.json' with { type: 'json' };
@@ -124,6 +138,7 @@ import dnbRiserEveryTwo from '../recipes/treatments/riser-every-two.json' with {
 import dnbCrashOnTheOne from '../recipes/treatments/crash-on-the-one.json' with { type: 'json' };
 import sectionIntro from '../recipes/sections/intro.json' with { type: 'json' };
 import sectionBuild from '../recipes/sections/build.json' with { type: 'json' };
+import sectionBuildRising from '../recipes/sections/build-rising.json' with { type: 'json' };
 import sectionMain from '../recipes/sections/main.json' with { type: 'json' };
 import sectionBreakdown from '../recipes/sections/breakdown.json' with { type: 'json' };
 import sectionDrop from '../recipes/sections/drop.json' with { type: 'json' };
@@ -149,6 +164,8 @@ import studyBodyAndDistance from '../recipes/studies/body-and-distance.json' wit
 import studyTheConversation from '../recipes/studies/the-conversation.json' with { type: 'json' };
 import ensembleTheConversation from '../recipes/ensembles/the-conversation.json' with { type: 'json' };
 import ensembleBodyAndDistance from '../recipes/ensembles/body-and-distance.json' with { type: 'json' };
+// round bigbeat-ensembles (11-06): the big beat classics' roles that travel together, each at its corner of the broken driving place
+import ensembleTheStruckCore from '../recipes/ensembles/the-struck-core.json' with { type: 'json' };
 
 /**
  * The rows, in the order a listing shows them: the house first, because it is
@@ -233,6 +250,21 @@ export const PATTERN_LIBRARY: Recipe[] = Object.freeze([
   bigbeatStabSiren as unknown as Recipe,
   bigbeatDropoutBuild as unknown as Recipe,
   bigbeatHardcoreBreak as unknown as Recipe,
+  // ...and the mined big beat classics (round bigbeat-recipes, 11-06): each the record's salt as grammar, its form an
+  // ensemble of `recipes/arrangement/big-beat.json` named for the row; drawn at the Breaks key beside the listener rows
+  bigbeatHeldBreakPedal as unknown as Recipe,
+  bigbeatBoomAfterTheBackbeat as unknown as Recipe,
+  bigbeatKickOffTheOne as unknown as Recipe,
+  bigbeatHalfKitWayIn as unknown as Recipe,
+  // ...and the breaks family's corners from genre knowledge (round bigbeat-recipes): listener rows at a half until an audit
+  bigbeatFunkBreakChopped as unknown as Recipe,
+  bigbeatAcidLineBreaks as unknown as Recipe,
+  bigbeatFilteredLoopSquelch as unknown as Recipe,
+  bigbeatRockRiffBreaks as unknown as Recipe,
+  bigbeatNuSkoolRoller as unknown as Recipe,
+  bigbeatRavePianoBreaks as unknown as Recipe,
+  bigbeatFloridaEightOhEight as unknown as Recipe,
+  bigbeatDustySlowBreaks as unknown as Recipe,
   // ...and the eleven of round DNB-1's mined rows Eugene admitted (R1, part 4):
   // five that reach the drum and bass rule at their audit link, at 0.75, and
   // six that lean, at 0.5. Mined from a named cut of source 8, never public
@@ -403,6 +435,8 @@ export const TREATMENT_CANDIDATES: Recipe[] = Object.freeze([
 export const SECTION_LIBRARY: Recipe[] = Object.freeze([
   sectionIntro as unknown as Recipe,
   sectionBuild as unknown as Recipe,
+  // round breaks-review: the build that rises (the hats, the percussion, the filter, the riser), preferred by the broken driving place
+  sectionBuildRising as unknown as Recipe,
   sectionMain as unknown as Recipe,
   sectionBreakdown as unknown as Recipe,
   sectionDrop as unknown as Recipe,
@@ -463,6 +497,7 @@ export const STUDY_LIBRARY: Recipe[] = Object.freeze([
 export const ENSEMBLE_LIBRARY: Recipe[] = Object.freeze([
   ensembleTheConversation as unknown as Recipe,
   ensembleBodyAndDistance as unknown as Recipe,
+  ensembleTheStruckCore as unknown as Recipe,
 ]) as Recipe[];
 
 /** The treatment rows the composer's draw sees: the library and the candidates (the latter at nought, so never drawn). */

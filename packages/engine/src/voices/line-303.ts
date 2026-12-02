@@ -75,6 +75,16 @@ const PARAMETERS = contract({
   squareLevel: LEVEL,
   /** the floor: nothing under it is the line's */
   hpHz: HZ,
+  /**
+   * the sub under the line (round techno-acid-line): a sine at the note's pitch, after the filter, so the
+   * resonance never thins it; its level against the saw's peak, moved by the `mass` knob (Root)
+   */
+  subLevel: LEVEL,
+  /** how long the sub rings past the note's gate, in seconds, so a run of short notes keeps a floor under it */
+  subRelease: WAIT,
+  /** under this pitch the sub rises `subTiltDb` an octave, so a low home weighs as a higher one does (the ear's own contour) */
+  subTiltHz: HZ,
+  subTiltDb: DB,
 });
 
 /** What a row of this topology carries, as its contract types it. */
@@ -97,8 +107,11 @@ function render(row: SoundRow): VoiceRenderer {
     const resonanceDb = S.resonanceDb * knobScale(p, knobs, 'resonanceDb');
     const envAmount = S.envAmount * knobScale(p, knobs, 'envAmount') * (accent ? S.accentEnv : 1);
     const decay = S.decay * knobScale(p, knobs, 'decay') * (accent ? S.accentDecay : 1);
-    const glide = S.glide * knobScale(p, knobs, 'glide');
+    // (a slide's own time, a note control: a longer bend into a held note, where the line writes one)
+    const glide = typeof p.glideTime === 'number' && Number.isFinite(p.glideTime) && p.glideTime > 0 ? Math.min(0.5, Math.max(0.02, p.glideTime)) : S.glide * knobScale(p, knobs, 'glide');
     const peak = vel * (p.gain ?? 1) * S.trim * (accent ? S.accentGain : 1);
+    // (the line's own hand on the corner, a note control: the filter's movement across the phrase, over the bird's corner)
+    const sweep = typeof p.sweep === 'number' && Number.isFinite(p.sweep) && p.sweep > 0 ? p.sweep : 1;
 
     // The level: struck from true zero, or — a slid note — arriving over the
     // engine's shortest ramp, so the tie sounds as one note and not two.
@@ -135,7 +148,7 @@ function render(row: SoundRow): VoiceRenderer {
     // The corner's envelope, on both stages: thrown up and falling back on an
     // exponential, which is a straight line in octaves. A slid note is not
     // thrown; it carries the corner where the tie left it, which is the base.
-    const base = Math.min(12000, Math.max(CUTOFF_FLOOR, cutoff));
+    const base = Math.min(12000, Math.max(CUTOFF_FLOOR, cutoff * sweep));
     const top = Math.min(14000, base * (1 + (slid ? 0 : envAmount * (0.4 + 0.6 * vel))));
     for (const f of [lp1, lp2]) {
       f.frequency.setValueAtTime(top, time);
@@ -157,6 +170,41 @@ function render(row: SoundRow): VoiceRenderer {
     o.start(time);
     o.stop(stop);
 
+    // **The sub under the line**: a sine at the same pitch (gliding with it), after both stages and the floor, with a
+    // level of its own (not accented: the accent is the filter's) and a release a little past the gate.
+    const tilt = hz < S.subTiltHz ? Math.pow(10, (S.subTiltDb * Math.log2(S.subTiltHz / hz)) / 20) : 1;
+    const subAmp = (S.subLevel ?? 0) * tilt * knobScale(p, knobs, 'mass') * vel * (p.gain ?? 1) * S.trim;
+    let subStop = stop;
+    const sum = ctx.createGain();
+    sum.channelCount = 1;
+    sum.channelCountMode = 'explicit';
+    sum.channelInterpretation = 'discrete';
+    g.connect(sum);
+    if (subAmp > 0) {
+      const sg = ctx.createGain();
+      sg.channelCount = 1;
+      sg.channelCountMode = 'explicit';
+      sg.channelInterpretation = 'discrete';
+      const subEnd = time + Math.max(dur, attack + 0.01) + Math.max(release, S.subRelease ?? 0);
+      sg.gain.setValueAtTime(0, time);
+      sg.gain.linearRampToValueAtTime(subAmp, time + Math.max(attack, 0.004));
+      sg.gain.setValueAtTime(subAmp, Math.max(time + Math.max(attack, 0.004), time + dur));
+      sg.gain.linearRampToValueAtTime(0, subEnd);
+      subStop = subEnd + MIN_RELEASE;
+      const so = ctx.createOscillator();
+      so.type = 'sine';
+      if (slid) {
+        so.frequency.setValueAtTime(midiToHz(p.glideFrom), time);
+        so.frequency.exponentialRampToValueAtTime(hz, time + Math.min(glide, dur * 0.9));
+      } else {
+        so.frequency.setValueAtTime(hz, time);
+      }
+      so.connect(sg);
+      sg.connect(sum);
+      so.start(time);
+      so.stop(subStop);
+    }
+
     // **What this note can still take** (PLAN-DESK D1b): the corner the
     // envelope falls back to, as a `detune` on both stages (the throw and its
     // fall kept, scaled as the note scales them), the resonance, the floor,
@@ -177,12 +225,12 @@ function render(row: SoundRow): VoiceRenderer {
         .on('hpHz', (v) => [[hp.frequency, v]])
         .on('trim', (v) => { if (!(S.trim > 0)) return []; cur.trim = v; return [amp()]; })
         .on('squareLevel', (v) => { if (!square) return []; cur.square = v; return [amp()]; })
-        .keep(row.id, row, settings, stop);
+        .keep(row.id, row, settings, Math.max(stop, subStop));
     }
 
-    const tail = insert(ctx, p, g, time, stop, settings);
+    const tail = insert(ctx, p, sum, time, Math.max(stop, subStop), settings);
     route(ctx, tail, out, { dry: 1, delay: 0, reverb: 0 });
-    return stop;
+    return Math.max(stop, subStop);
   };
 }
 
@@ -195,7 +243,7 @@ export const LINE_303: Topology = {
   id: 'line303',
   cost: 'mid',
   parameters: PARAMETERS,
-  knobOf: { brightnessHz: 'cutoffHz', resonanceDb: 'resonanceDb', envAmount: 'envAmount', decay: 'decay', glide: 'glide' },
+  knobOf: { brightnessHz: 'cutoffHz', resonanceDb: 'resonanceDb', envAmount: 'envAmount', decay: 'decay', glide: 'glide', mass: 'subLevel' },
   // D1b: the corner, the resonance, the floor and the level; the envelope's throw and fall are legs already scheduled
   live: { cutoffHz: 'hz', resonanceDb: 'db', hpHz: 'hz', trim: 'level', squareLevel: 'level' },
   render,

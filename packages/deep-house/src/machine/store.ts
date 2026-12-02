@@ -25,7 +25,7 @@
 
 import { attachTaps } from '@deep-house/engine/taps';
 import type { MeterFrame, Taps } from '@deep-house/engine/taps';
-import { describeMachine } from './model.ts';
+import { describeMachine, stripPlays } from './model.ts';
 import { deskFor } from './desk.ts';
 import type { MachineSnapshot } from './model.ts';
 import { note, watch } from '../ledger.ts';
@@ -54,6 +54,8 @@ function stateOf(control: Control, r: Readout): string {
     r.playing, r.seed, r.strategy, r.mix.themeNumber, r.bar, Math.floor(r.seconds), r.section, r.chord,
     r.mix.cutting, r.mix.cutKind, r.recipe, spellQuery(r.spell as never) || 'house',
     s.castTo, s.strategyTo, s.render ? s.render.note : '', JSON.stringify(control.sourceMix),
+    // a theme arriving at a seam, or one playing out: a pressed strip follows into it (`Desk.follow`)
+    s.mix && s.mix.arriving ? s.mix.arriving.track.index : '', s.mix && s.mix.playingOut ? s.mix.playingOut.track.index : '',
   ].join('|');
 }
 
@@ -163,8 +165,9 @@ export function makeStore(control: Control): MachineStore {
     if (!readout) return;
     retap();
     // the desk follows the set: its leans on the master go back to the room
-    // before a cast retunes it, and are forgotten with a master that went
-    deskFor(control).follow();
+    // before a cast retunes it, and are forgotten with a master that went; and
+    // a strip's Mute, Solo and sends-off stay on what the strip plays
+    deskFor(control).follow(stripPlays(control));
     const meters = taps ? taps.read() : null;
     snapshot = describeMachine(control, readout, meters, ++serial);
     notice(meters);

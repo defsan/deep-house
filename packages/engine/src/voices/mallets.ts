@@ -254,6 +254,9 @@ export const MALLET: Topology = {
   id: 'mallet',
   cost: 'dear',
   parameters: PARAMETERS,
+  // (round bird-glides) the birds on a note of it, each through the note's own multiplier (`Topology.knobVia`)
+  // (the strike's hardness is Zephyr's already where a part writes it, the struck conversation's calls: there the note's own stands)
+  knobVia: { hardness: { param: 'hardness', own: true }, width: 'spreadMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => bar(row, ctx, out, time, p, settings),
 };
 

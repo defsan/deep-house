@@ -83,6 +83,13 @@ export interface PitchedFigure {
    */
   near?: { voice?: string; max?: number; falloff: number };
   /**
+   * **An ensemble role's own voices** (round bigbeat-ensembles, 11-06): the family a mined role may take, laid on the
+   * part by `ensembleTrack` from the role's `voices` and never written in a row's wants; drawn beside the style's lists
+   * under the same window and `near`, so a voice no list names (a place's alone, `BY_PLACE`) plays inside the
+   * ensemble's zone and nowhere else.
+   */
+  palette?: ReadonlyArray<{ v: string; w: number }>;
+  /**
    * **The octave its chord root folds into** (10-28, his word: *"not going too wide on the octaves"*): an ensemble's role
    * keeps the register its source played in whatever the key (a band of an octave about the source's root), in place of
    * the style's figure home.
@@ -124,8 +131,9 @@ export interface FigureCandidate { timbre: string; voice: string; w: number }
 
 export function figureCandidates(want: StruckFigure, style: Style, forbids: readonly string[]): FigureCandidate[] {
   if (forbids.includes('figure') || !style.lanes.some(l => l.role === 'figure')) return [];
+  // (an ensemble role's own family last, `palette`: the voices only its zone admits)
   const palette = [...style.catalogue.leadTimbres,
-    ...(style.catalogue.partTimbres || [])] as readonly { v: string; w: number }[];
+    ...(style.catalogue.partTimbres || []), ...(want.palette ?? [])] as readonly { v: string; w: number }[];
   return palette.flatMap(e => {
     if (e.w <= 0) return [];
     const t = TIMBRES[e.v];

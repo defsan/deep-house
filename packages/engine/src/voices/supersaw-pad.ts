@@ -63,7 +63,8 @@ function stack(ctx: BaseAudioContext, into: AudioNode, time: number, p: NotePara
   // still. One LFO and its negative, as the ensemble does it.
   const drift = phasedLfo(ctx, S.driftHz, (p.midi % 7) * 0.9);
   const depth = ctx.createGain();
-  depth.gain.value = S.driftCents;
+  // (round bird-glides) ...as deep as the note says (`driftMul`, the wear knob's door: Veil's)
+  depth.gain.value = S.driftCents * (p.driftMul ?? 1);
   drift.connect(depth);
   drift.start(time);
   const neg = ctx.createGain();
@@ -157,7 +158,7 @@ function supersawPad(row: SoundRow, ctx: BaseAudioContext, out: VoiceOut, time: 
       .on('voiceLevel', (v) => { cur.voiceLevel = v; return [lvl()]; })
       .on('trim', (v) => { if (!(S.trim > 0)) return []; cur.trim = v; return [lvl()]; })
       .on('driftHz', (v) => [[built.drift.frequency, v]])
-      .on('driftCents', (v) => [[built.depth.gain, v]])
+      .on('driftCents', (v) => [[built.depth.gain, v * (p.driftMul ?? 1)]])
       .keep(row.id, row, settings, end + 0.05);
   }
 
@@ -265,5 +266,8 @@ export const SUPERSAW_PAD: Topology = {
   parameters: PARAMETERS,
   // D1b: the corner the sweep arrives at, the Q, the floor, the stack's detune, spread and level, the drift; the sweep's start and time, the envelope and the count are the build's
   live: { sweepTo: 'hz', q: 'db', hpHz: 'hz', detuneCents: 'cents', spread: 'ratio', voiceLevel: 'level', trim: 'level', driftHz: 'hz', driftCents: 'cents' },
+  // (round bird-glides) the birds on a note of it, each through the note's own multiplier (`Topology.knobVia`)
+  knobOf: { brightnessHz: 'sweepTo' },
+  knobVia: { brightnessHz: { param: 'cutoffMul', even: true }, width: 'spreadMul', wear: 'driftMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => supersawPad(row, ctx, out, time, p, settings),
 };

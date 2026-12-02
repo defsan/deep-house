@@ -194,6 +194,15 @@ export function duckShape(settings: Settings, beat: number): DuckPoint[] {
     out.push({ p, op: 'lin', dt: beat * P.recoverBy, v: v[4] });
   }
   out.push(...struckDuckShape(settings, beat));
+  // **The kit's pump** (round breaks-kit, `master.kitBus.pump`): the drums' group dipped under every kick, its front
+  // held so a hit on the kick keeps its stick; absent, no line (and a graph without the bus has no `kitDuck`)
+  const K = settings.master.kitBus?.pump;
+  if (K && K.depthDb < 0) {
+    const p = 'kitDuck.gain', depth = Math.pow(10, K.depthDb / 20);
+    const hold = Math.max(0.001, K.holdS), low = Math.max(hold + 0.002, K.minimumAt), back = Math.max(low + 0.01, beat * K.recoverBy);
+    out.push({ p, op: 'set', dt: -0.001, v: 1 }, { p, op: 'lin', dt: hold, v: 1 }, { p, op: 'lin', dt: low, v: depth },
+      { p, op: 'lin', dt: low + (back - low) * 0.4, v: depth + (1 - depth) * 0.6 }, { p, op: 'lin', dt: back, v: 1 });
+  }
   return out;
 }
 

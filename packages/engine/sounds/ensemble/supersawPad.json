@@ -35,6 +35,35 @@
     "mono": false,
     "treat": true,
     "cost": "dear",
+    "knobs": {
+      "brightnessHz": {
+        "unit": "hz",
+        "min": 1250,
+        "default": 2500,
+        "max": 5000,
+        "bird": "zephyr",
+        "sense": 1,
+        "slopeDb": 0.000147
+      },
+      "width": {
+        "unit": "ratio",
+        "min": 0.85,
+        "default": 1,
+        "max": 1.05,
+        "bird": "gleam",
+        "sense": 1,
+        "slopeDb": -5e-18
+      },
+      "wear": {
+        "unit": "ratio",
+        "min": 0.25,
+        "default": 1,
+        "max": 2,
+        "bird": "veil",
+        "sense": 1,
+        "slopeDb": 0.126
+      }
+    },
     "timbres": {
       "supersawPad": {
         "family": "harmonic",

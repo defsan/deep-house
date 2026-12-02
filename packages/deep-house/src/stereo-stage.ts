@@ -26,6 +26,7 @@ import { wetOf, plateSecondsOf, frontShareOf } from './tide-space.ts';
 import { strikes, BY_NAME } from '@deep-house/engine/voices';
 import { asSpace, type SpaceRow } from '@deep-house/engine/space';
 import type { NoteParams } from '@deep-house/engine/voices/descriptor';
+import AIR_ROW from '../recipes/arrangement/room-air.json' with { type: 'json' };
 
 /** The furthest a part stands from the middle on its own (his word: never a part in one ear). */
 export const STAGE_EDGE = 0.35;
@@ -35,6 +36,19 @@ export const onStage = (pan: number): number => Math.max(-STAGE_EDGE, Math.min(S
 
 const clamp = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
 const r3 = (x: number): number => +x.toFixed(3) + 0;
+const r4 = (x: number): number => +x.toFixed(4) + 0;
+
+/**
+ * **Air between the drum hits** (round kick-and-air, his word 11-12: *"adding some air doesn't hurt, we have most airy
+ * drums in liquid dnb genre"*; `recipes/arrangement/room-air.json`): the kit's short room longer and fuller where the
+ * drums play, so the top never falls to black between its hits. Read by `roomOf`; a place whose drums row keeps its
+ * own room (`DrumsEntry.roomAir: false`) plays the room it had.
+ */
+export interface RoomAir { seconds: { at: number; most: number }; level: { at: number } }
+export const ROOM_AIR: Readonly<RoomAir> = Object.freeze({
+  seconds: Object.freeze({ at: AIR_ROW.seconds.at, most: AIR_ROW.seconds.most }),
+  level: Object.freeze({ at: AIR_ROW.level.at }),
+});
 
 interface SeatLane { plays: string; pan?: number; panSpread?: number; steps: Array<{ vel: number }> }
 
@@ -130,17 +144,21 @@ export function frontVoices(events: StageEvent[]): Set<string> {
  * keep a busy top tighter); a driving kit in a dry room keeps less of its two ears (`kitAirOf`).
  */
 export function roomOf(spell: Record<string, number>, place: { roomCorr?: number; roomSeconds?: number; roomHighHz?: number },
-  base: { roomSeconds: number; roomHighHz: number; kitRoom: number }, dense: number) {
+  base: { roomSeconds: number; roomHighHz: number; kitRoom: number }, dense: number, roomAir: RoomAir | null = null) {
   const ze = (spell.zephyr ?? HOUSE.zephyr) - HOUSE.zephyr;
   const ti = (spell.tide ?? HOUSE.tide) - HOUSE.tide;
   const ve = (spell.veil ?? HOUSE.veil) - HOUSE.veil;
   const air = kitAirOf(spell);
+  // (round kick-and-air) where the theme takes the kit's air, the room it starts from is the air's, longer and fuller,
+  // and its return falls with Tide under the house as the rest of the record's room does
+  const seconds = place.roomSeconds ?? (roomAir ? roomAir.seconds.at : base.roomSeconds);
   return {
     sends: {
       roomCorr: r3(clamp((place.roomCorr ?? 0.45) - 0.3 * ze + 0.15 * dense, 0.15, 0.75)),
       // a busy fast top in a big room smears its transients: the dense kit's room is the shorter
-      roomSeconds: r3(clamp((place.roomSeconds ?? base.roomSeconds) * (1 + 0.6 * ti + 0.3 * ve) * (1 - 0.3 * dense), 0.2, 0.55)),
+      roomSeconds: r3(clamp(seconds * (1 + 0.6 * ti + 0.3 * ve) * (1 - 0.3 * dense), 0.2, roomAir ? roomAir.seconds.most : 0.55)),
       roomHighHz: Math.round(Math.max(place.roomHighHz ?? base.roomHighHz, 13000)),
+      ...(roomAir ? { roomLevel: r4(roomAir.level.at * Math.min(1, wetOf(spell))) } : {}),
     },
     space: { kitRoom: r3(clamp(base.kitRoom * (1 + 0.9 * ze) * (1 - 0.4 * dense), 0.08, 0.4)), ...(air < 1 ? { kitAir: air } : {}) },
   };

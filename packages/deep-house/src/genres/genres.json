@@ -612,32 +612,45 @@
     {
      "label": "Big Beat",
      "tuned": false,
-     "about": "Big Beat: not tuned yet — plays the family's spell.",
+     "about": "Big Beat: not tuned yet — plays the family's spell; its rows name their own corner.",
      "recipes": [
       "bigbeat/breaks-four",
       "bigbeat/dropout-build",
       "bigbeat/hardcore-break",
       "bigbeat/riff-bass",
-      "bigbeat/stab-siren"
+      "bigbeat/stab-siren",
+      "bigbeat/held-break-pedal",
+      "bigbeat/boom-after-the-backbeat",
+      "bigbeat/kick-off-the-one",
+      "bigbeat/half-kit-way-in",
+      "bigbeat/filtered-loop-squelch",
+      "bigbeat/rock-riff-breaks"
      ]
     },
     {
      "label": "Breakbeat",
      "tuned": false,
-     "about": "Breakbeat: not tuned yet — plays the family's spell.",
+     "about": "Breakbeat: not tuned yet — plays the family's spell; its rows name their own corner.",
      "recipes": [
-      "dnb/breakbeat"
+      "dnb/breakbeat",
+      "bigbeat/rave-piano-breaks"
      ]
     },
     {
      "label": "Nu Skool Breaks",
      "tuned": false,
-     "about": "Nu Skool Breaks: not tuned yet — plays the family's spell."
+     "about": "Nu Skool Breaks: not tuned yet — plays the family's spell; its rows name their own corner.",
+     "recipes": [
+      "bigbeat/nu-skool-roller"
+     ]
     },
     {
      "label": "Florida Breaks",
      "tuned": false,
-     "about": "Florida Breaks: not tuned yet — plays the family's spell."
+     "about": "Florida Breaks: not tuned yet — plays the family's spell; its rows name their own corner.",
+     "recipes": [
+      "bigbeat/florida-eight-oh-eight"
+     ]
     },
     {
      "label": "Progressive Breaks",
@@ -647,17 +660,26 @@
     {
      "label": "Acid Breaks",
      "tuned": false,
-     "about": "Acid Breaks: not tuned yet — plays the family's spell."
+     "about": "Acid Breaks: not tuned yet — plays the family's spell; its rows name their own corner.",
+     "recipes": [
+      "bigbeat/acid-line-breaks"
+     ]
     },
     {
      "label": "Broken Beat",
      "tuned": false,
-     "about": "Broken Beat: not tuned yet — plays the family's spell."
+     "about": "Broken Beat: not tuned yet — plays the family's spell; its rows name their own corner.",
+     "recipes": [
+      "bigbeat/dusty-slow-breaks"
+     ]
     },
     {
      "label": "Funky Breaks",
      "tuned": false,
-     "about": "Funky Breaks: not tuned yet — plays the family's spell."
+     "about": "Funky Breaks: not tuned yet — plays the family's spell; its rows name their own corner.",
+     "recipes": [
+      "bigbeat/funk-break-chopped"
+     ]
     }
    ]
   },

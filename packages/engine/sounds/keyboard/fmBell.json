@@ -42,6 +42,26 @@
     "mono": false,
     "treat": true,
     "cost": "dear",
+    "knobs": {
+      "hardness": {
+        "unit": "ratio",
+        "min": 0.5,
+        "default": 1,
+        "max": 1.5,
+        "bird": "zephyr",
+        "sense": 1,
+        "slopeDb": 0.978
+      },
+      "width": {
+        "unit": "ratio",
+        "min": 0.85,
+        "default": 1,
+        "max": 1.8,
+        "bird": "gleam",
+        "sense": 1,
+        "slopeDb": -2.25
+      }
+    },
     "edge": false,
     "controls": {
       "background": {

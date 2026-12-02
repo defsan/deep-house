@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "bassGrowl",
+  "revision": 1,
+  "topology": "grit-body",
+  "parameters": {
+    "trim": 2.312,
+    "seconds": 1.2,
+    "level": 0.3,
+    "ceiling": 0.9,
+    "ring": 0.1,
+    "takes": 1,
+    "every": 1,
+    "muteUnder": 0,
+    "fit": false,
+    "attack": 0.003,
+    "decay": 0.18,
+    "sustain": 0.5,
+    "release": 0.04,
+    "lpHz": 3000,
+    "lpEnvMul": 1,
+    "lpEnvTime": 0.05,
+    "lpSteep": false,
+    "veloOpen": 0.4,
+    "lightOpen": 1.5,
+    "edgeOpen": 1.3,
+    "hpHz": 28,
+    "detuneCents": 0,
+    "spread": 0,
+    "offset": 0,
+    "fallSemis": 5,
+    "fallTime": 0.055,
+    "cacheLimit": 48,
+    "reverb": 0,
+    "delay": 0,
+    "stack": {
+      "saws": 2,
+      "detuneCents": 14,
+      "pulse": 0.3,
+      "width": 0.3,
+      "sub": 1.0,
+      "fifth": 0.18,
+      "octave": 0,
+      "drift": 14
+    },
+    "wander": {
+      "cents": 4,
+      "hz": 4.1,
+      "walkCents": 8,
+      "jitterCents": 14
+    },
+    "breath": [
+      0.3,
+      0.25
+    ],
+    "push": {
+      "driveDb": 12,
+      "cutoffHz": 190,
+      "keyTrack": 0.45,
+      "resonance": 0.45,
+      "envMul": 3.2,
+      "envTime": 0.09,
+      "wobbleHz": 0,
+      "wobbleOct": 0
+    },
+    "amp": {
+      "hpHz": 28,
+      "midHz": 500,
+      "midDb": 2,
+      "gainDb": 9,
+      "stages": 1,
+      "bias": 0.7,
+      "toneHz": 1500
+    },
+    "cabinet": {
+      "lowHz": 38,
+      "lowQ": 1.1,
+      "highHz": 1400,
+      "bells": [
+        [
+          110,
+          2,
+          1
+        ],
+        [
+          600,
+          3,
+          1.5
+        ]
+      ]
+    },
+    "under": 7,
+    "loop": {
+      "start": 0.5,
+      "len": 0.7,
+      "fade": 0.12
+    }
+  },
+  "descriptor": {
+    "family": "bass",
+    "roles": [
+      "bassline"
+    ],
+    "bus": "sub",
+    "level": "sub",
+    "layer": "bass",
+    "plays": null,
+    "mono": true,
+    "treat": true,
+    "cost": "mid",
+    "timbres": {},
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-grit-voices",
+    "module": "grit-body.ts",
+    "note": "A bass that growls on its own: two saws, a pulse, a quiet fifth and a sine under them driven into a resonant low-pass that saturates in its loop, then an amplifier and a bass cabinet; struck over its note and falling onto it."
+  }
+}

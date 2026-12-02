@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "sawBrass",
+  "revision": 1,
+  "topology": "clav",
+  "parameters": {
+    "attack": 0.003,
+    "decay": 0.4,
+    "sustain": 0.8,
+    "release": 0.1,
+    "pwmWidth": 0.15,
+    "pwmDepth": 0.05,
+    "pwmHz": 0.4,
+    "pwmMix": 0,
+    "combRatio": 0.5,
+    "combMix": 0,
+    "drive": 2.5,
+    "oversample": "none",
+    "peakHz": 2100,
+    "peakDb": 18,
+    "peakQ": 0.9,
+    "cutoff": 3400,
+    "envMult": 1.2,
+    "envTime": 0.15,
+    "q": 3,
+    "veloOpen": 1.0,
+    "hpHz": 200,
+    "spread": 0.3,
+    "trim": 0.3
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {},
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "clav-key.ts",
+    "note": "A bright saw lead for the broken places' middle register, forked from the clav (a saw pair through a bell and a corner) and fitted against a big beat riff's spectrum: its partials peaking near 2 kHz as the record's do, open and sustained.",
+    "notes": {
+      "timbres": "none declared: a sketch row, held at nought (AWAITING) until his pick admits it"
+    }
+  }
+}

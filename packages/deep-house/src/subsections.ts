@@ -131,6 +131,9 @@ export interface SubRates {
    * none: the top as it was
    */
   top?: readonly (import('./top-form.ts').TopIdea | import('./top-lanes.ts').LaneIdea)[];
+  /** how many small things the top form's hats gain across the track (round breaks-review, pass 5: the broken driving
+   * place's one, the tick on the beat); absent, the row's own (every groove one more) */
+  growMost?: number;
 }
 
 /** None of it: the drone places, and any theme without drums. */
@@ -268,7 +271,7 @@ export function planSubSections(seed: string | number, arrangement: Arrangement,
     // A row that spaces its lines (`place.every`, R03 of the 10-03 review) is in the running only on
     // the lines that many bars apart from the section's start: every row that names none, on all of them.
     const onLine = (row: Recipe, b: number) => !row.place?.every || (b + 1 - s.startBar) % row.place.every === 0;
-    for (const b of lines) { const row = draw(r, dropRow().filter((row) => onLine(row, b)), pinned); if (row) mark(sub('drop-out', row, b, 1)); }
+    for (const b of lines) { const row = draw(r, dropRow().filter((row) => onLine(row, b)), pinned); if (row && !taken.has(b)) mark(sub('drop-out', row, b, 1)); }
     if (into && !taken.has(last)) { const row = draw(r, dropRow(next!.kind), pinned); if (row) mark(sub('drop-out', row, last, 1)); }
     else if (fill && fillRow && !taken.has(last)) mark(sub('fill', fillRow, last, 1));
     if (!admits(s, 'turnaround', 'groups')) continue;

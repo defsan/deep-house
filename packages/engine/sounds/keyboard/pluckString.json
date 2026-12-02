@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "pluckString",
+  "revision": 1,
+  "topology": "karplus",
+  "parameters": {
+    "burst": 0.006,
+    "damp": 0.7,
+    "dampVel": 0.13,
+    "decay": 0.7,
+    "maxSeconds": 1.0,
+    "ringLevel": 0.3,
+    "peakCeiling": 3.2,
+    "detuneCents": 5,
+    "spread": 0.7,
+    "attack": 0.0015,
+    "release": 0.09,
+    "cutoff": 2400,
+    "veloOpen": 0.7,
+    "hpHz": 160,
+    "cacheLimit": 48,
+    "trim": 1.4
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "pluckString": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.08,
+        "brightnessHz": 2600,
+        "topHz": 5400,
+        "loudnessDb": -15.4,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "karplus-pluck.ts",
+    "note": "A plucked string for the broken places, forked from the Karplus pluck and set against a big beat pluck riff's lower notes, which ring with their second and third partials over the first: damped harder, a lower lid, a shorter ring.",
+    "notes": {
+      "timbres": "declared by round bigbeat-grit-voices (11-11) for the broken driving place's own voices (BY_PLACE; no list names it); loudnessDb set from the row alone on a phrase against a house voice of its lane on the same phrase (the saw pad for a held one, the struck organ for a struck one), to be measured by the fit at the merge"
+    }
+  }
+}

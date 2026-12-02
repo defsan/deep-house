@@ -17,3 +17,6 @@ tmp/
 # the promo films (11-03): the cut list is kept, the renders beside it are not
 promo/*/*
 !promo/*/reel.json
+
+# the nightly pass writes its logs and reports beside its script
+ops/night/logs/

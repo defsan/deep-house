@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "hatBreakOpen",
+  "revision": 2,
+  "topology": "kit-hat",
+  "dice": 67.9,
+  "parameters": {
+    "ratios": [
+      1,
+      1.5,
+      2.08,
+      2.72,
+      3.4,
+      4.11
+    ],
+    "base": 620,
+    "detune": 16,
+    "metal": 0.44,
+    "hp": 2400,
+    "peakHz": 6600,
+    "q": 0.28,
+    "tilt": 0,
+    "lidHz": 12000,
+    "t10": 0.2,
+    "seconds": 2,
+    "variants": 3,
+    "variantCents": 30,
+    "attack": 0.0025,
+    "trim": 1.18,
+    "rateSpread": 0.03,
+    "gainSpread": 0.08,
+    "decaySpread": 0.14,
+    "panSpread": 0.08,
+    "velBright": 0.3,
+    "velDecay": 0.35,
+    "pan": -0.12,
+    "room": 0.05,
+    "delay": 0.05,
+    "top": 0,
+    "air": 0,
+    "airHz": 8000,
+    "tail": 0
+  },
+  "descriptor": {
+    "family": "noise",
+    "roles": [
+      "offbeat"
+    ],
+    "bus": "drums",
+    "level": "hatOpen",
+    "layer": "hats",
+    "plays": null,
+    "mono": false,
+    "treat": false,
+    "cost": "mid",
+    "timbres": {
+      "hatBreakOpen": {
+        "family": "noise",
+        "struck": true,
+        "hold": 0.08,
+        "brightnessHz": 6600,
+        "loudnessDb": -12.9
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "note": "The open hat off a sampled break (round breaks-drive, 11-09): hatBreak's colour (its partials, its 2.4 kHz floor, its lid) with the loose hat's ring (t10 0.2 s, 1.1 s), for the open and loose hat's place in a break where the top is asked to ring between the hits (the benchmark's top stays within 15 dB of its peak three quarters of the time); the trim under hatBreak's for the longer ring. Played only by the drive sketch's letters (`drive=`), nothing draws it.",
+  "provenance": {
+    "round": "breaks-drive (11-09)",
+    "module": "hats-kit.ts",
+    "note": "The break hat (hatBreak: the loose hat's partials with its highpass at 2.4 kHz, the shelf flat, the lid at 12 kHz, fitted to the big beat benchmark's eighth hat) with the loose hat's ring back (t10 0.2 s, 1.1 s): the drive sketch's open hat for the loose and open hats' place in a break whose top is asked to ring between the hits (the benchmark's top stays within 15 dB of its peak three quarters of the time in its mains). The trim 1.18 against hatBreak's 1.68: level-matched alone to hatBreak in loudness (two hits at 0.7 and 1, -17.7 LUFS both; at 1.45 the ring read +1.8), its peak about a decibel under. Played only by the drive sketch's letters (`drive=`); nothing draws it. Revision 2 (round breaks-hats, 11-23): the body 2 s (was 1.1), long enough for the tail a break hat's note carries (`ringTail`, `ringDb`); the first second unchanged."
+  },
+  "measured": {
+    "clickStep": 0.0049
+  }
+}

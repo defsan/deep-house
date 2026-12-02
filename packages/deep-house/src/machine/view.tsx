@@ -25,7 +25,7 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { LEGEND_H, PAD, RACK_MIN_WIDTH, RACK_WIDE_MIN, SOURCE_H, bellsAt, layoutCanvas, mainPath, rackOf, shapeOf } from './layout.ts';
+import { LEGEND_H, PAD, RACK_MIN_WIDTH, RACK_WIDE_MIN, SOURCE_H, bellsAt, cellOf, cellsOf, layoutCanvas, mainPath, rackOf, shapeOf } from './layout.ts';
 import type { Fit, Layout, Place } from './layout.ts';
 import { INK, LAMP, METER_FLOOR, REST, REST_BOX, SCALE, SPACE, TOOL_KEY_H, density, meterAt } from './look.ts';
 import type { Lamp } from './look.ts';
@@ -38,11 +38,12 @@ import { clockOf, minutesOf } from '../length.ts';
 import type { Control } from '../control.ts';
 import type { MachineStore } from './store.ts';
 import { loadCells } from './load.ts';
-import { GROUPS } from './model.ts';
 import { BandControl, BusControls, InsertControl, ResetAll, STAGE_KEYS, STRIP_CONTROLS_W, SourceControls, StageControl } from './source-controls.tsx';
 import { BAND_OF } from './desk.ts';
 import { Help, manualKey, said, showingOf, useHelp } from './help.tsx';
 import { Scenes } from './scenes.tsx';
+import { Fold } from './fold.tsx';
+import { MidiSection } from './midi-section.tsx';
 import type { Showing } from './help.tsx';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { MachineEdge, MachineNode, MachineSnapshot } from './model.ts';
@@ -134,7 +135,11 @@ const readingText = (node: MachineNode): string =>
 const CHAR = 0.6;
 export function cut(text: string, px: number, size: number, spacing = 0): string {
   const fits = Math.max(1, Math.floor(px / (size * CHAR + spacing)));
-  return text.length > fits ? `${text.slice(0, Math.max(1, fits - 1))}…` : text;
+  if (cellsOf(text) <= fits) return text;
+  // a wide character is more than a cell (`cellsOf`): the cut counts cells, not characters
+  let n = 0, out = '';
+  for (const c of text) { if (n + cellOf(c) > Math.max(1, fits - 1)) break; n += cellOf(c); out += c; }
+  return `${out || [...text][0]}…`;
 }
 
 /** The same text over at most two lines, broken on a space. */
@@ -180,7 +185,10 @@ function SourceRowShape({ node, place, snap, control, lit = false, ask = NO_ASK 
   const lamp = lampFor(node, snap);
   const { w, h } = place;
   const source = snap.lanes.find((l) => `lane:${l.id}` === node.id);
-  const strip = !!(source && control);
+  // a frame's line of the parts not playing (`plain.ts`) has no keys
+  const strip = !!(source && control && !source.shown.rest);
+  // the voice in front carries an amber rule down its left edge (`plain.ts`)
+  const front = !!source?.shown.front;
   const room = w - 16 - (strip ? STRIP_CONTROLS_W : 6);
   // one line where the name and the instrument fit beside the keys, and two
   // where they do not: the name and the keys on the first, the instrument under
@@ -191,13 +199,14 @@ function SourceRowShape({ node, place, snap, control, lit = false, ask = NO_ASK 
   // when it chose one line (`oneLine`), and never less than half the room and a
   // bit: DESK-UX1's wider level key took ten units, and OFFBEATOPEN, the longest
   // name, would have been cut at the fixed 55 % where it fits beside its hats
-  const label = cut(node.label, two ? room : Math.min(Math.max(room * 0.55, room - 7 - node.made.length * 7.5 * CHAR), 104), 8.5, 0.6);
-  const labelW = label.length * (8.5 * CHAR + 0.6);
+  const label = cut(node.label, two ? room : Math.min(Math.max(room * 0.55, room - 7 - cellsOf(node.made) * 7.5 * CHAR), 104), 8.5, 0.6);
+  const labelW = cellsOf(label) * (8.5 * CHAR + 0.6);
   return (
     <g transform={`translate(${place.x} ${place.y})`} data-box={node.id} data-state={node.state} data-lit={lit ? '' : undefined} data-lines={two ? 2 : 1} {...hp}>
       <g opacity={dim ? REST_BOX : 1}>
         <rect width={w} height={h} fill={INK.panel} stroke={dim ? INK.line : INK.edge} strokeWidth={1} />
         <circle className="lamp" cx={8} cy={line} r={3} fill={LAMP[lamp]} />
+        {front ? <rect className="front" data-front="" width={3} height={h} fill={INK.amber} /> : null}
         <text className={`l${lit ? " lit" : ""}`} x={16} y={line + 3.2} fill={titleInk(lit, dim)} fontSize={8.5} letterSpacing={0.6} fontFamily="inherit">{label}</text>
         {two ? (
           <text className="v" x={16} y={h - 9} fill={INK.dim} fontSize={7.5} fontFamily="inherit">{cut(node.made, w - 22, 7.5)}</text>
@@ -209,7 +218,8 @@ function SourceRowShape({ node, place, snap, control, lit = false, ask = NO_ASK 
       </g>
       {/* the strip is drawn at full strength on a resting source: a control a
           hand can press is never dimmed into looking like it cannot be */}
-      {strip ? <SourceControls control={control!} voices={source!.playing} timbres={source!.timbres} label={source!.id} width={w} height={SOURCE_H} /> : null}
+      {strip ? <SourceControls control={control!} voices={source!.playing} timbres={source!.timbres} label={source!.shown.words}
+        strip={source!.shown.strip} width={w} height={SOURCE_H} /> : null}
     </g>
   );
 }
@@ -617,7 +627,7 @@ export function Diagram({ snap, fit, id = 'machineDiagram', control }: { snap: M
   // **Laid out when the machine's shape changes, and not on every frame** (R115).
   const shape = shapeKey(snap, fit);
   const { layout, main, rack } = useMemo(() => {
-    const layout: Layout = layoutCanvas(snap.part, GROUPS, fit);
+    const layout: Layout = layoutCanvas(snap.part, snap.groups, fit);
     return { layout, main: mainPath(snap.part), rack: rackOf(layout) };
   }, [shape]);
   const byId = new Map(snap.part.nodes.map((n): [string, MachineNode] => [n.id, n]));
@@ -661,7 +671,7 @@ export function Diagram({ snap, fit, id = 'machineDiagram', control }: { snap: M
     } else if (n.stage === 'master') { if (ux > 110) return null; }
     else if (uy > 16) return null;
     const lane = s.lanes.find((l) => `lane:${l.id}` === n.id);
-    return showingOf(manualKey(n, lane ? lane.family : null), n, s, rect, said(n));
+    return showingOf(manualKey(n, lane ? lane.family : null, !!lane?.shown.rest), n, s, rect, said(n));
   };
 
   // **One ask per box for the layout's life** (M14): a new closure every
@@ -1298,10 +1308,10 @@ export function Machine({ store, control, ringHost, exit }: {
             {exit ? <RingClose exit={exit} /> : null}
           </div>
           {/* a region with its name (10-08): it scrolls, so a key can reach it, and says what it is */}
-          <div className="facts" role="region" aria-label="readings">
-            <h2>readings</h2>
+          {/* each section folds into its header (round machine-midi), kept per viewer */}
+          <Fold name="readings" className="facts" region>
             <Facts snap={snap} />
-          </div>
+          </Fold>
           {/* the engine last (M8, Eugene: *"put the v1 / v2 selector line at the
               end of the left panel's stack — it's not our main function; the
               genre selection is likely the top function"*), under a header of
@@ -1312,15 +1322,17 @@ export function Machine({ store, control, ringHost, exit }: {
           <div data-slot="draw" />
           {/* the saved desk (round D3): the view's own, public, in a slot of its own beside them */}
           <div data-slot="scenes">
-            <section className="scene-block" aria-label="scenes">
-              <h2>scenes</h2>
+            <Fold name="scenes" className="scene-block">
               <Scenes control={control} snap={snap} />
-            </section>
+            </Fold>
           </div>
-          <section className="engine-block" aria-label="engine">
-            <h2>engine</h2>
+          {/* MIDI clock out (round machine-midi), folded for a viewer who has not opened it; the engine stays last (M8) */}
+          <Fold name="midi" title="midi" label="MIDI clock" className="midi-block">
+            <MidiSection control={control} snap={snap} />
+          </Fold>
+          <Fold name="engine" className="engine-block">
             <Engine snap={snap} control={control} />
-          </section>
+          </Fold>
         </div>
         {/* **One drawing, two layouts** (Eugene, 09-19). The graph is the same
             layered picture at every width: above the break it fills the middle

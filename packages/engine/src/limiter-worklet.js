@@ -264,3 +264,48 @@ class LookaheadLimiter extends AudioWorkletProcessor {
 }
 
 registerProcessor('lookahead-limiter', LookaheadLimiter);
+
+// **The sampler's hold** (round bigbeat-grit, `master.kitBus.sampler.rateHz`): a sample-and-hold, the half of a rate
+// crusher no node can make (`effects/crush.ts`: a hold built of nodes is quantised to a render quantum). The input read
+// once every `1 / rateHz` seconds and held flat between, which puts the images a coarse sampler folds back under its
+// rate; it lives in this module because this module is already loaded on every context the master builds a ceiling on.
+class SampleHold extends AudioWorkletProcessor {
+  /** @param {{ processorOptions?: { rateHz?: number } }} options */
+  constructor(options) {
+    super();
+    const rate = Number(options?.processorOptions?.rateHz) || sampleRate;
+    /** @type {number} */
+    this.step = Math.min(1, Math.max(0.001, rate / sampleRate));
+    /** @type {number} */
+    this.phase = 1;
+    /** @type {number[]} */
+    this.held = [0, 0];
+  }
+
+  /**
+   * @param {Float32Array[][]} inputs
+   * @param {Float32Array[][]} outputs
+   */
+  process(inputs, outputs) {
+    const input = inputs[0], output = outputs[0];
+    // nothing connected any more (the theme's graph let go of it): done, so the node can be collected
+    if (!input || input.length === 0) { for (const ch of output) ch.fill(0); return false; }
+    const n = output[0].length;
+    let phase = this.phase;
+    for (let c = 0; c < output.length; c++) {
+      const x = input[Math.min(c, input.length - 1)], y = output[c];
+      let p = this.phase, h = this.held[c] ?? 0;
+      for (let i = 0; i < n; i++) {
+        p += this.step;
+        if (p >= 1) { p -= 1; h = x[i]; }
+        y[i] = h;
+      }
+      this.held[c] = h;
+      phase = p;
+    }
+    this.phase = phase;
+    return true;
+  }
+}
+
+registerProcessor('sample-hold', SampleHold);

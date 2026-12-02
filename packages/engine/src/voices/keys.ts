@@ -315,8 +315,10 @@ function keys(
       mod.stop(end + 0.02);
 
       // The tine: a high ratio whose index is gone in 120 ms, so the clang is
-      // the attack and not the note.
-      if (preset.tine) {
+      // the attack and not the note. (Not built where it would stand at or past
+      // half the context's rate: an oscillator asked past that is held on it,
+      // and the clang would be another pitch's.)
+      if (preset.tine && hz * preset.tine < ctx.sampleRate / 2) {
         const tin = ctx.createOscillator();
         tin.type = 'sine';
         tin.frequency.value = hz * preset.tine;

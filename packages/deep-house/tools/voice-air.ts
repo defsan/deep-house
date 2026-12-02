@@ -114,6 +114,54 @@ for (const rows of seen.values()) {
 // every voice that plays in the keys or the held layer and is in front at no place (a held voice under keys, a lead
 // the lists draw at no place): three contexts over random spells, in the layer it plays
 const idIn = (e: any, layer: string) => (layer === 'pad' ? (typeof e.p?.timbre === 'string' ? e.p.timbre : e.voice) : typeof e.p?.preset === 'string' ? e.p.preset : e.voice);
+// **A place's own voices** (zephyr-cut, 11-13: the Breaks place's voices, `recipes/arrangement/place-voices.json`). A
+// letter of a held or a struck lane plays where its row's place stands with the letter's own birds (the place nearest
+// the row's tile, each bird the letter names at the letter's value), and only after the theme drew the scene and the
+// family that hold it, so at the place alone most letters are in front in few themes or none. Each letter is looked
+// for there over master seeds 1..LETTER_SEEDS, themes 0-2, until a voice has three contexts from the places and its
+// letters: in front where it is, else where it plays in its layer (as the random spells below).
+const LETTER_SEEDS = Number(arg('letter-seeds', '80'));
+{
+  const PV = JSON.parse(fs.readFileSync(path.join(APP, 'recipes', 'arrangement', 'place-voices.json'), 'utf8'));
+  const placeNear = (tile: Record<string, number>) => Object.entries(PLACES).map(([p, b]) => {
+    const s = { ...HOUSE, ...b } as Spell;
+    return [p, BIRDS.reduce((d, x) => d + (tile[x] == null ? 0 : (s[x] - tile[x]) ** 2), 0)] as [string, number];
+  }).sort((a, b) => a[1] - b[1])[0][0];
+  const count = (k: string) => contexts.filter((c) => keyOf(c.role, c.id) === k).length;
+  for (const R of Object.values<any>(PV.rows)) {
+    const near = placeNear(R.tile);
+    for (const lane of ['stab', 'pad']) for (const fam of R.lanes?.[lane] ?? []) for (const l of fam.letters ?? []) {
+      if (!l.v) continue;
+      // a letter may stand in front in either layer (a held voice playing stubs is the place's figure, read as keys)
+      const roles = (['keys', 'held'] as Role[]).filter((r) => count(keyOf(r, l.v)) < 3);
+      if (!roles.length) continue;
+      const place = `${near}, ${l.v}'s birds${Object.keys(l.at).length ? ` (${Object.entries(l.at).map(([b, v]) => `${b} ${v}`).join(', ')})` : ''}`;
+      const spell = { ...HOUSE, ...PLACES[near], ...l.at } as Spell;
+      PLACES[place] = { ...PLACES[near], ...l.at };
+      const front = new Map<Role, Ctx[]>(roles.map((r) => [r, []])), plays = new Map<Role, Ctx[]>(roles.map((r) => [r, []]));
+      const found = () => roles.some((r) => front.get(r)!.length || plays.get(r)!.length);
+      // seeds 1..LETTER_SEEDS, and on to three times as far for a letter found nowhere yet
+      for (let seed = 1; seed <= 3 * LETTER_SEEDS && (seed <= LETTER_SEEDS || !found()) && roles.some((r) => front.get(r)!.length < 3); seed++) for (const theme of [0, 1, 2]) {
+        const t: any = planTheme(String(seed), theme, { strategy: 'house-v2', spell });
+        const keys = keysOfProgram(t.events, t.dice.keysPreset) ?? null, held = heldOfProgram(t.events) ?? null;
+        let took = false;
+        for (const role of roles) {
+          // (a seed and theme a place already measured this voice in is the same theme, a step of Zephyr off: not twice)
+          if (contexts.some((c) => c.id === l.v && c.role === role && c.seed === seed && c.theme === theme)) continue;
+          const ctx = { id: l.v, role, place, z: spell.zephyr, seed, theme, spell }, layer = role === 'held' ? 'pad' : 'keys';
+          if ((role === 'keys' ? keys : keys ? null : held) === l.v) { if (front.get(role)!.length < 3) { front.get(role)!.push(ctx); took = true; } }
+          else if (plays.get(role)!.length < 3 && t.events.some((e: any) => e.layer === layer && idIn(e, layer) === l.v && !String(e.part ?? '').startsWith('conversation-'))) { plays.get(role)!.push(ctx); took = true; }
+        }
+        if (took) break;
+      }
+      for (const role of roles) {
+        const k = keyOf(role, l.v), add = [...front.get(role)!, ...plays.get(role)!].slice(0, 3 - count(k));
+        for (const c of add) { contexts.push(c); if (front.get(role)!.includes(c)) (seen.get(k) ?? seen.set(k, []).get(k)!).push(c); }
+      }
+      if (!found()) console.error(`${l.v}: a letter of place-voices.json, never plays at ${place} over seeds 1-${3 * LETTER_SEEDS} (not measured)`);
+    }
+  }
+}
 {
   const atPlace = new Set(contexts.map((c) => keyOf(c.role, c.id))), have = new Map<string, number>();
   const rng = new (Rng as any)(7);
@@ -267,7 +315,7 @@ function readings(p: Float64Array) {
     tot += p[i]; mom += p[i] * f; if (f >= 1500) hi += p[i];
     if (f >= 1000 && f <= 8000) { logs += Math.log(p[i] + 1e-30); lin += p[i] + 1e-30; nt++; }
   }
-  return { centroid: mom / (tot || 1e-30), over1500: 10 * Math.log10(hi / (tot || 1e-30) + 1e-30), flat: Math.exp(logs / nt) / (lin / nt) };
+  return { centroid: mom / (tot || 1e-30), over1500: 10 * Math.log10(hi / (tot || 1e-30) + 1e-30), flat: Math.exp(logs / nt) / (lin / nt), band: 10 * Math.log10(lin / (tot || 1e-30) + 1e-30) };
 }
 function measure(x: Float32Array, onsets: number[], held: boolean) {
   const acc = new Float64Array(N / 2 + 1);
@@ -294,11 +342,15 @@ function measure(x: Float32Array, onsets: number[], held: boolean) {
 // sound moved within itself, so its curve is measured again; every `hz`, `at` and every other voice's curve kept, since
 // which voice is in front where, and so the contexts, follow the draws and are not this voice's to move)
 const CURVES = process.argv.includes('--curves') ? new Set(arg('curves', '').split(',')) : null;
-const ONLY = process.argv.includes('--only') ? new Set(arg('only', '').split(',')) : CURVES;
+// `--voices keys:a,held:b`: those voices in those roles (`keys`, `held`, `call`, `answer`) measured whole (`hz`,
+// `over1500`, `flat`, `at`, `curve`) and written into the table as it stands, every other entry kept (zephyr-cut: voices
+// new to the table measured the tool's way, with no other voice's contexts moved by draws that are not its own)
+const VOICES = process.argv.includes('--voices') ? new Set(arg('voices', '').split(',')) : null;
+const ONLY = process.argv.includes('--only') ? new Set(arg('only', '').split(',')) : CURVES ?? (VOICES && new Set([...VOICES].map((k) => k.split(':')[1])));
 const server: any = await serveSite(PORT, path.isAbsolute(SITE) ? SITE : path.join(ROOT, SITE));
 // `--roles call,answer`: only those roles' contexts (a voice measured in two roles keeps the other's as it stands)
 const ROLES = process.argv.includes('--roles') ? new Set(arg('roles', '').split(',')) : null;
-const queue = contexts.filter((c) => (!ONLY || ONLY.has(c.id)) && (!ROLES || ROLES.has(c.role)));
+const queue = contexts.filter((c) => (!ONLY || ONLY.has(c.id)) && (!ROLES || ROLES.has(c.role)) && (!VOICES || VOICES.has(keyOf(c.role, c.id))));
 const results: Array<{ ctx: Ctx; midi: number | null; centroid: number; over1500: number; flat: number; curve: Array<[number, number]> }> = [];
 await Promise.all(Array.from({ length: PAGES }, async () => {
   const page = await openPage(PORT);
@@ -313,6 +365,7 @@ await Promise.all(Array.from({ length: PAGES }, async () => {
     for (let c = queue.shift(); c; c = queue.shift()) {
       const own = await run(c, null);
       if (!own) { console.error(`${c.role} ${c.id} at ${c.place}: no events`); continue; }
+      if (process.argv.includes('--texture')) console.error(`texture ${keyOf(c.role, c.id)} at ${c.place} (seed ${c.seed} theme ${c.theme + 1}): flatness ${own.flat.toFixed(3)}, 1-8 kHz ${own.band.toFixed(1)} dB of the whole`);
       const reach = reaches.get(keyOf(c.role, c.id));
       const curve: Array<[number, number]> = [];
       if (reach) for (const x of reach.xs) { const m = await run(c, { by: reach.by, x }); if (m) curve.push([x, m.centroid]); }
@@ -354,6 +407,14 @@ const out = {
   ...table,
 };
 if (!ONLY) fs.writeFileSync(path.join(APP, 'src', 'voice-air.json'), JSON.stringify(out, null, 1) + '\n');
+else if (VOICES) {
+  const file = path.join(APP, 'src', 'voice-air.json'), was = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const roleOf = { keys: 'keys', held: 'held', calls: 'call', answers: 'answer' } as const;
+  for (const t of ['keys', 'held', 'calls', 'answers'] as const) for (const [id, v] of Object.entries(table[t])) if (VOICES.has(keyOf(roleOf[t], id))) (was[t] ??= {})[id] = v;
+  for (const k of VOICES) if (!results.some((r) => keyOf(r.ctx.role, r.ctx.id) === k)) console.error(`${k}: no context measured, the table's entry kept`);
+  was.note = out.note;
+  fs.writeFileSync(file, JSON.stringify(was, null, 1) + '\n');
+}
 else if (CURVES) {
   const file = path.join(APP, 'src', 'voice-air.json'), was = JSON.parse(fs.readFileSync(file, 'utf8'));
   for (const role of ['keys', 'held', 'calls'] as const) for (const [id, v] of Object.entries(table[role])) {

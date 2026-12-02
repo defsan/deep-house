@@ -29,6 +29,10 @@ import { reportsWanted, reportsRunning, setReports } from './instrument.ts';
 import { reportFaults } from './fault-report.ts';
 import { report, aBug, addressFlood } from './ledger.ts';
 import { createControl, LANES, romanNumeral } from './control.ts';
+import { deskSerial, deskSets, keptDesk, watchDesk } from './desk-store.ts';
+import { laneMarks } from './lane-marks.ts';
+import { BY_NAME, rowOfTimbre } from '@deep-house/engine/voices';
+import { readMidi } from './midi/settings.ts';
 import { linkHere, linkView } from './link.ts';
 import { WAIT_INK, WAIT_ALPHA } from './wait.ts';
 import { STRATEGIES } from './strategies/index.ts';
@@ -1596,6 +1600,12 @@ if (listRefused) control.linkProblems.push(listRefused);
 // the ledger's faults, reported where the listener's switch is on (K33)
 reportFaults(control);
 installDebug(control);
+// **The machine view's setup, kept** (round machine-midi): where this browser keeps a desk, the desk's chunk is
+// loaded to put the rest of it back and follow the set with the view closed (`machine/keep.ts`); a page with none
+// loads nothing (the TV's page keeps none of the phone's).
+// **MIDI clock out** (round machine-midi): where the switch was left on, the clock's chunk is loaded and goes on at once
+if (!TV_VIEW && readMidi().on) void import('./midi/run.ts').then((m) => m.startMidi(control)).catch((err) => report('view', 'the MIDI clock could not start', err));
+if (!TV_VIEW && deskSets(keptDesk())) void import('./machine/keep.ts').then((m) => m.keepDesk(control)).catch((err) => report('view', 'the kept desk could not be put back', err));
 
 const $ = (id: string) => document.getElementById(id);
 // Every one of these is a mark of `index.html`'s own sigil and the ring has
@@ -1609,6 +1619,14 @@ const tiltEl = $('tilt')!;
 const outerSvg = $('outer')!;
 const innerSvg = $('inner')!;
 const glowSvg = $('glow')!;
+// the needle's own sheet, under the star's (his word 11-11): it fades with the glow's through a cast
+const needleSvg = $('needle')!;
+const gNeedle = $('needleLive')!;
+/** The glow's sheet and the needle's, faded together (the cast's fold and arrival). */
+function liveOpacity(o: string): void {
+  glowSvg.style.opacity = o;
+  needleSvg.style.opacity = o;
+}
 const gRim = $('rim')!;
 const gTimeline = $('timeline')!;
 const gSpin = $('spin')!;
@@ -1941,6 +1959,8 @@ function drawLanes(
         'stroke-width': (5.4 * scale).toFixed(1),
         'stroke-linecap': 'butt',
         opacity: (LANE_OP[want] * dim).toFixed(3),
+        // which lane, for the machine view's marks (`paintLaneMarks`)
+        'data-lane': L.id,
       }, parent);
       p.style.strokeDasharray = dash;
       out.push(p);
@@ -1948,14 +1968,100 @@ function drawLanes(
     if (initials) {
       // which lane this is, said once, just before the theme starts
       const f = -0.012 - i * 0.0045;
-      txt(parent, L.initial, px(f, r).toFixed(1), (py(f, r) + 3.5).toFixed(1), 10, { op: 0.55, ls: 0, class: 'laneKey' });
+      txt(parent, L.initial, px(f, r).toFixed(1), (py(f, r) + 3.5).toFixed(1), 10, { op: 0.55, ls: 0, class: 'laneKey' }).setAttribute('data-lane', L.id);
     }
   });
   return out;
 }
 
+/**
+ * **A track circle the machine view has turned off, or changed** (round machine-midi, his words 11-14: *"some mark on a
+ * track little letter. So it will be obvious that one voice is done"*; *"same can go if there is an overridden
+ * parameter on a voice"*; then, on the first looks, *"I can't see much"*). Read at the whole ring's size, on a phone:
+ *   - **off** (every instrument of the lane muted, or out of another strip's Solo): the lane's own drawn bars fade to a
+ *     fifth of their light, the halo that copies them with them, and a faint hairline keeps its track: the voice is
+ *     visibly gone while the others play on;
+ *   - **changed** (it plays, with a level, sends, a moved line or a stage block on its bus moved): a short bright stroke
+ *     on the lane just past twelve, where the theme begins, in a dark gap of its own so it reads over the bars; and a
+ *     dot by the lane's letter where the letters show (not on a phone).
+ * Line work, no glow; drawn when the desk or the theme changes, never on a beat. `lanemark=off` on the private tier
+ * takes it away (`lane-marks.ts` says which lane is which).
+ */
+const LANE_MARK: 'a' | null = (() => {
+  // the TV's page marks nothing: it keeps none of the phone's desk and is told nothing of it (`tv-feed.ts`), so a mark
+  // read off the store at its boot would stand stale over every theme after (the 11-18 review)
+  if (TV_VIEW) return null;
+  if (typeof __PRIVATE_TOOLS__ === 'undefined' || !__PRIVATE_TOOLS__) return 'a';
+  return linkRaw('lanemark') === 'off' ? null : 'a';
+})();
+/** An off lane's bars and letter, as a share of their own light. */
+const OFF_LIGHT = 0.18;
+const OFF_LETTER = 0.25;
+/** The changed stroke's stretch on its lane, as a share of the turn just past twelve. */
+const CHANGED_FROM = 0.005;
+const CHANGED_TO = 0.03;
+let laneMarkG: SVGGElement | null = null;
+/** how many times the band has been drawn: a mark on its lanes is laid again on each */
+let timelineSerial = 0;
+let laneMarkKey = '';
+const eventsIds = new WeakMap<object, number>();
+let eventsSerial = 0;
+function paintLaneMarks(r: Readout): void {
+  if (!LANE_MARK || !r.track) return;
+  const mix = control.state.mix;
+  const rec = mix && mix.record && (mix.record.track as { index?: number }).index === (r.track as { index?: number }).index ? mix.record : null;
+  const events = (rec ? rec.program.events : r.track.events) as unknown as Parameters<typeof laneMarks>[1];
+  let id = eventsIds.get(events);
+  if (!id) { id = ++eventsSerial; eventsIds.set(events, id); }
+  const key = `${deskSerial()}|${id}|${timelineSerial}`;
+  if (key === laneMarkKey) return;
+  laneMarkKey = key;
+  if (!laneMarkG) {
+    laneMarkG = el('g', { id: 'laneMarks', 'data-look': LANE_MARK }, outerSvg) as unknown as SVGGElement;
+  }
+  const g = laneMarkG;
+  clear(g);
+  const marks = laneMarks(LANES, events, keptDesk(), rowOfTimbre, (v) => BY_NAME[v]?.bus ?? null);
+  g.setAttribute('data-off', LANES.filter((L) => marks[L.id] === 'off').map((L) => L.id).join(' '));
+  g.setAttribute('data-changed', LANES.filter((L) => marks[L.id] === 'changed').map((L) => L.id).join(' '));
+  // an off lane's own bars and letter, faded where they are drawn (and so in the halo that copies them); the rest
+  // back to their own light
+  for (const node of gTimeline.querySelectorAll('[data-lane]')) {
+    const e = node as SVGElement;
+    if (!e.hasAttribute('data-op')) e.setAttribute('data-op', e.getAttribute('opacity') ?? '1');
+    const base = Number(e.getAttribute('data-op'));
+    const off = marks[e.getAttribute('data-lane')!] === 'off';
+    const want = (base * (off ? (e.tagName === 'text' ? OFF_LETTER : OFF_LIGHT) : 1)).toFixed(3);
+    if (e.getAttribute('opacity') !== want) e.setAttribute('opacity', want);
+  }
+  LANES.forEach((L, i) => {
+    const mark = marks[L.id];
+    if (!mark) return;
+    const rr = R_LANE0 + i * R_LANE_GAP;
+    if (mark === 'off') {
+      // the track kept as a faint hairline, so the lane reads as there and empty
+      el('path', { class: 'ln', d: circlePath(rr), 'stroke-width': 0.8, opacity: 0.22, 'data-lane-mark': `${L.id}:off` }, g);
+      return;
+    }
+    // changed: a dark gap on the lane just past twelve, a bright stroke in it
+    el('path', { d: arcPath(rr, CHANGED_FROM - 0.003, CHANGED_TO + 0.003), fill: 'none', stroke: '#000000', 'stroke-width': 8.5, 'stroke-linecap': 'butt' }, g);
+    el('path', { class: 'ln', d: arcPath(rr, CHANGED_FROM, CHANGED_TO), 'stroke-width': 3.2, 'stroke-linecap': 'butt', opacity: 1, 'data-lane-mark': `${L.id}:changed` }, g);
+    // and a dot by the letter, where the letters show (they are hidden on a phone, and so is it)
+    const f = -0.012 - i * 0.0045 - 0.0085;
+    el('circle', { class: 'laneKey', cx: px(f, rr).toFixed(1), cy: py(f, rr).toFixed(1), r: 1.9, fill: 'url(#goldLive)', opacity: 0.95 }, g);
+  });
+}
+
+// **A desk move marks the ring when it is kept** (the 11-18 review): the desk tells its listeners before the store is
+// written, so the readout a move emits was painted from the desk before it, and on a paused page a Mute's mark waited
+// for the next readout. The store says when it has moved (another tab's RESET with it).
+watchDesk(() => {
+  if (LANE_MARK && last) paintLaneMarks(last);
+});
+
 function buildTimeline(r: Readout) {
   clear(gTimeline);
+  timelineSerial++;
   // The lanes are drawn once and bloomed once. The part already played is
   // dimmed by a shade in the live layer (setPlayedSplit), not by a clip in
   // here: a clip that moved with the cursor re-blurred the whole rim every
@@ -2019,6 +2125,9 @@ function buildTimeline(r: Readout) {
     }, gTimeline);
     txt(gTimeline, `${i + 1}:00`, px(f, R_NUM).toFixed(1), (py(f, R_NUM) + 4).toFixed(1), 11, { op: 0.72, ls: 0.1, raw: true });
   });
+  // the machine view's marks on the lanes just drawn, in the same task: a readout's paint came before the rebuild, so
+  // an off lane stood lit for a frame on a theme change, and on a stopped page until the next readout (the 11-18 review)
+  if (LANE_MARK) paintLaneMarks(r);
 }
 
 /**
@@ -2168,13 +2277,15 @@ function paintNext(r: Readout | null) {
     return;
   }
   const key = String(info.key).replace('minor', 'min').replace('dorian', 'dor').replace('mixolydian', 'mix').replace('lydian', 'lyd').replace('phrygian', 'phr');
-  const label = `${key} · ${info.bpm} · ${info.durationLabel}`.toUpperCase();
+  // the key as a musician writes it, as Gleam does (`musicLine`), never put up in capitals
+  const label = `${key} · ${info.bpm} · ${info.durationLabel}`;
   // **The tempo a playlist's clock plays it at is underlined** (round pl-clock): one thin line under the number, the
   // ring's line work, and nothing else; the tempo is the one it will be heard at
   const said = info.listed ? `${label}̲` : label;
   if (nextSaid !== said) {
     nextSaid = said;
-    underlined(nextInfoText!, [`${key} · `.toUpperCase(), String(info.bpm), ` · ${info.durationLabel}`.toUpperCase()], info.listed ? 1 : -1);
+    underlined(nextInfoText!, [`${key} · `, String(info.bpm), ` · ${info.durationLabel}`], info.listed ? 1 : -1);
+    musicLine(nextInfoText!, /[a-z]/.test(label));
   }
   put(nextInfoText!, 'opacity', (0.82 * op).toFixed(3));
 }
@@ -5857,6 +5968,19 @@ const HOLD_MS = 700;
 // fires exactly as it did, and a tap, which is over long before this, never
 // sees a ring at all. The birds' quarter second (K12d) is the same number.
 const HOLD_SHOW_MS = 250;
+// **On a bird the hold is three times the die's** (Eugene, 11-12: *"a lot of
+// time I press mouse and didn't start move yet, but our timer kicks in on
+// resetting all birds and it's a destructive operation"*; and then: *"better UX
+// to show timer right on, as some users might not figure there is a reset
+// feature, just have timer 3 times longer to allow to move bird … some quick
+// delay, maybe 300-400ms before timer"*). A press on a bird is most often the
+// start of a pull, and the hand may rest before it moves: the ring round the
+// bird shows after this quick still moment, so the reset can be found, and
+// closes from empty over `BIRD_HOLD_TIMES` the die's `HOLD_MS`. Any move past
+// the slop before it fires is a pull, as before. The die keeps its 700: a
+// press there is never the start of a drag.
+const BIRD_HOLD_WAIT_MS = 350;
+const BIRD_HOLD_TIMES = 3;
 const hold = { at: -1, fired: false };
 let bigPlay: Mark<SVGGElement> | null = null, bigPlayOp = 1, bigPlayPrev = 0;
 let tellPath: Mark<SVGPathElement> | null = null, tellText: Mark<SVGTextElement> | null = null,
@@ -6023,8 +6147,11 @@ function buildLive() {
     ink(el('circle', { cx: C, cy: C, r: R_CORE, fill: 'none', 'stroke-width': 1.6, opacity: 0 }, wg), 'stroke', '#ffeec0'),
   ];
 
-  // where you are in the theme
-  cursorG = el('g', { opacity: 0.95 }, gLive);
+  // where you are in the theme: on the needle's own sheet, under the star's, so a bird pulled out over the band
+  // draws over the needle and never under it (his word 11-11: *"the scroll bar should be under the bird, as it
+  // looks awkward"*); the same line, length and motion as on the glow's sheet
+  clear(gNeedle);
+  cursorG = el('g', { opacity: 0.95 }, gNeedle);
   ink(el('path', { d: `M${C} ${C - R_BAND_IN + 2} L${C} ${C - R_SEC - 8}`, 'stroke-width': 12, opacity: 0.14, fill: 'none', 'stroke-linecap': 'round' }, cursorG), 'stroke', '#ffe0a0');
   ink(el('path', { d: `M${C} ${C - R_BAND_IN} L${C} ${C - R_SEC - 10}`, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, cursorG), 'stroke', '#ffeec0');
   cursorHalo = ink(el('circle', { cx: C, cy: C - R_SEC, r: POINT_HALO_R, fill: 'none', 'stroke-width': 6, opacity: POINT_HALO_OP }, cursorG), 'stroke', '#ffe0a0');
@@ -6289,7 +6416,7 @@ function resetCastState() {
   gCore.setAttribute('opacity', '1');
   gBeat!.setAttribute('opacity', '1');
   castRing.setAttribute('opacity', 0);
-  glowSvg.style.opacity = '1';
+  liveOpacity('1');
   if (coreScale) coreScale.removeAttribute('transform');
 }
 
@@ -6337,7 +6464,7 @@ function runCast(now: number) {
     layerTransform(innerSvg, Z_INNER, -50 * k, 1 - 0.18 * k);
     outerSvg.style.opacity = String(1 - k);
     innerSvg.style.opacity = String(1 - k);
-    glowSvg.style.opacity = String(1 - k);
+    liveOpacity(String(1 - k));
     return true;
   }
 
@@ -6388,7 +6515,7 @@ function runCast(now: number) {
   const ringIn = cast.kind !== 'open' ? 1 : cast.ready ? clamp(q / 0.06, 0, 1) : 0;
   castRing.setAttribute('opacity', (0.75 * ringIn * Math.pow(1 - rp, 1.6)).toFixed(3));
   castRing.setAttribute('stroke-width', (3 * (1 - rp) + 0.5).toFixed(2));
-  glowSvg.style.opacity = String(clamp(q * 3, 0, 1));
+  liveOpacity(String(clamp(q * 3, 0, 1)));
 
   if (p >= 1 && castFreeze == null) {
     cast.t0 = -1;
@@ -7906,19 +8033,20 @@ function liftCell(c: CellNode, on: boolean) {
  * **The still press on a bird that lets every bird go**, drawn as the die draws
  * its own: a ring closing round the bird the hand is on. Only while a bird is
  * held, because a hold that would let nothing go is not offered; and only after
- * the first quarter of a second, so a click draws nothing at all.
+ * a quick still moment (`BIRD_HOLD_WAIT_MS`), so a click draws nothing; then
+ * three times the die's own hold, so a hand resting before it pulls has time.
  */
 let birdHoldDrawn = -1;
 function runBirdHold(now: number) {
   const d = dragging;
   const on = !!d && (d.kind === 'pull' || (d.kind === 'finger' && !!d.cell)) && !d.moved && !d.fired
-    && controls && heldValue.size > 0 && now - d.t0 >= HOLD_SHOW_MS;
+    && controls && heldValue.size > 0 && now - d.t0 >= BIRD_HOLD_WAIT_MS;
   const i = on ? cellIndexOf((d as PullDrag | FingerDrag).cell!) : -1;
   if (birdHoldDrawn >= 0 && birdHoldDrawn !== i && cellNodes[birdHoldDrawn]) put(cellNodes[birdHoldDrawn].holdArc, 'opacity', 0);
   birdHoldDrawn = i;
   if (i < 0) return;
   const hd = d as PullDrag | FingerDrag;
-  const p = clamp((now - hd.t0) / HOLD_MS, 0, 1);
+  const p = clamp((now - hd.t0 - BIRD_HOLD_WAIT_MS) / (HOLD_MS * BIRD_HOLD_TIMES), 0, 1);
   const arc = cellNodes[i].holdArc;
   paintSweep(arc, p, birdR);
   if (p < 1) return;
@@ -8341,6 +8469,8 @@ function transportFlipped(r: Readout) {
 
 function onReadout(r: Readout) {
   last = r;
+  // the machine view's marks on the track circles, where a look is named (round machine-midi)
+  if (LANE_MARK) paintLaneMarks(r);
   // (the TV's page has no lock screen to hand a cover to, and no hand for the die: tv-mode.ts)
   if (!TV_VIEW) coverDue(r);
   if (wasPlaying !== null && wasPlaying !== r.playing) transportFlipped(r);
@@ -9202,11 +9332,12 @@ function coverSvg(): string {
     if (COVER_REDUCED) { for (const n of c.querySelectorAll('[filter]')) n.removeAttribute('filter'); for (const n of c.querySelectorAll('path.dot')) n.remove(); }
     return c.innerHTML;
   };
-  // the page's face is set on its body, which a drawing on its own has not got
+  // the page's face is set on its body, which a drawing on its own has not got; the ring's inks go after the page's
+  // sheet, whose `:root` names the house's gold and would win written later (11-17: words of a ring not gold came out gold)
   const face = getComputedStyle(document.body);
   // the sheet in CDATA: the page's styles are no XML (since menu-fit, 10-21, a container query's `<=`), and a cover that
   // doesn't parse fell back to the static artwork on the lock screen (the test round, 10-21)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><style><![CDATA[:root{${vars}}${css.replace(/]]>/g, ']]]]><![CDATA[>')}svg{font-family:${face.fontFamily};font-weight:${face.fontWeight}}]]></style>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><style><![CDATA[${css.replace(/]]>/g, ']]]]><![CDATA[>')}svg{font-family:${face.fontFamily};font-weight:${face.fontWeight}}:root{${vars}}]]></style>`
     + `<rect width="1000" height="1000" fill="#000"/>`
     + sheet('outer', ['#outerLive'])
     + `<g transform="rotate(${starDeg.toFixed(2)} ${C} ${C})">${sheet('star', ['#starLive', '.lit', '.trace'])}</g>`

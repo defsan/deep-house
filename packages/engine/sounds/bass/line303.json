@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "sound",
   "id": "line303",
-  "revision": 1,
+  "revision": 3,
   "topology": "line303",
   "parameters": {
     "trim": 0.125,
@@ -17,7 +17,11 @@
     "accentEnv": 2.2,
     "accentDecay": 0.8,
     "squareLevel": 0.7,
-    "hpHz": 30
+    "hpHz": 30,
+    "subLevel": 4,
+    "subRelease": 0.18,
+    "subTiltHz": 65,
+    "subTiltDb": 3
   },
   "descriptor": {
     "family": "bass",
@@ -76,6 +80,15 @@
         "bird": "loom",
         "sense": 1,
         "slopeDb": 0.366
+      },
+      "mass": {
+        "unit": "ratio",
+        "min": 0,
+        "default": 4,
+        "max": 8,
+        "bird": "root",
+        "sense": 1,
+        "slopeDb": 0.3
       }
     },
     "controls": {
@@ -90,6 +103,18 @@
         "min": 0,
         "max": 1,
         "default": 0
+      },
+      "sweep": {
+        "unit": "ratio",
+        "min": 0.25,
+        "max": 4,
+        "default": 1
+      },
+      "glideTime": {
+        "unit": "seconds",
+        "min": 0.02,
+        "max": 0.5,
+        "default": 0.06
       }
     },
     "timbres": {
@@ -107,6 +132,6 @@
   "provenance": {
     "round": "sounds-r1",
     "module": "line-303.ts",
-    "note": "round KV1: one oscillator through two cascaded low-passes, the first resonant, with the envelope on the corner, an accent and a glide"
+    "note": "round KV1: one oscillator through two cascaded low-passes, the first resonant, with the envelope on the corner, an accent and a glide; round techno-acid-line (11-11): a sine sub under the line after the filter (`subLevel`, Root's `mass`), ringing `subRelease` past the gate, and the line's own hand on the corner (`sweep`, a note control); round acid-leftovers (11-11): a slide's own time (`glideTime`, a note control: the longer bend into a held note)"
   }
 }

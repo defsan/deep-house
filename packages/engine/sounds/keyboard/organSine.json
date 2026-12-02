@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "organSine",
+  "revision": 1,
+  "topology": "organ-stab",
+  "parameters": {
+    "trim": 1.2,
+    "attack": 0.02,
+    "decay": 0.1,
+    "hold": 1,
+    "release": 0.12,
+    "bars": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        0.12
+      ],
+      [
+        3,
+        0.03
+      ],
+      [
+        4,
+        0.05
+      ]
+    ],
+    "brightnessHz": 700,
+    "click": 0,
+    "clickHz": 2500,
+    "clickSeconds": 0.004
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "organSine": {
+        "family": "sustained",
+        "struck": false,
+        "hold": 0.9,
+        "brightnessHz": 700,
+        "topHz": 550,
+        "loudnessDb": -3.2,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "organ-stab.ts",
+    "note": "A held sine organ for the broken places, forked from the organ stab and fitted against a big beat track's opening organ figure: near-pure drawbars (the note, a quiet octave and a whisper of the fifth and the second octave) under a lid at 1 kHz, so a low note keeps its octaves and a high one is nearly a sine; held, no click, widened by the keys' chorus.",
+    "notes": {
+      "timbres": "declared by round bigbeat-grit-voices (11-11) for the broken driving place's own voices (BY_PLACE; no list names it); loudnessDb set from the row alone on a phrase against a house voice of its lane on the same phrase (the saw pad for a held one, the struck organ for a struck one), to be measured by the fit at the merge"
+    }
+  }
+}

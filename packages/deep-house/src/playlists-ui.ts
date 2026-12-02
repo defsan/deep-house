@@ -31,7 +31,7 @@ import { linkQuery, linkRaw, SOUND } from './link-table.ts';
 import type { LinkProblem } from './link.ts';
 import type { LibraryDoc, Playlist, Track, FileOut } from './playlists.ts';
 import { colourOf, genreOf, timeOf, timeLater, totalOf, constellationOf, tempoOf } from './sky.ts';
-import { listTempo } from './performance.ts';
+import { listTempo, listPull } from './performance.ts';
 import { cleanLink, copyText, clock } from './share-link.ts';
 import { pageBase } from './page-base.ts';
 import { appleDevice, openInApp, APP_STORE, syncAppBanner } from './open-in-app.ts';
@@ -146,6 +146,20 @@ function titleOf(t: Track): string {
 /** A named track's own words under its name, as the hover's tip (his word 10-27); none for an unnamed one. */
 const tipOf = (t: Track) => (t.label ? ` title="${esc(titleOf({ link: t.link }))}"` : '');
 const genreSafe = (link: string) => { try { return genreName(genreOf(link).name); } catch (e) { return ''; } };
+/**
+ * **A track's second line: its genre and the tempo it plays at in this playlist** (his word 11-16: "Tech House 126bpm
+ * (based on playlist bpm not the track)"): the list's clock where it pulls the track (`listPull`, the transport's own
+ * rule), else the track's own; a free track keeps its own clock. Whole BPM: the line names the tempo, the ring says it
+ * to a tenth. Returns markup, escaped.
+ */
+function subOf(link: string, clock: number | null): string {
+  const genre = esc(genreSafe(link));
+  const own = tempoOf(link);
+  if (!own) return genre;
+  const bpm = Math.round(own.free ? own.bpm : listPull(own.bpm, clock) ?? own.bpm);
+  // the genre shortens on a narrow row, the tempo never: it is the line's news
+  return genre ? `<span class="plGenre">${genre}</span><span class="plBpm"> · ${bpm} bpm</span>` : `<span class="plBpm">${bpm} bpm</span>`;
+}
 const colourSafe = (link: string) => { try { return colourOf(link); } catch (e) { return 'var(--gold)'; } };
 
 /**
@@ -1289,10 +1303,15 @@ window.visualViewport?.addEventListener('resize', () => refitSoon());
 window.visualViewport?.addEventListener('scroll', () => refitSoon());
 // --- the playlist as a link (PLAN-LIBRARY §3) ----------------------------------
 
-/** **The playlist's link**: this page's own origin and path, then the playlist (`playlist-link.ts`). */
-function shareUrl(n: Name): string {
+/** **The playlist as its link writes it** (`playlist-link.ts`): its name there, and the link's query. */
+function shareOf(n: Name): { name: string; query: string } {
   const p = listOf(n)!;
-  return `${pageBase()}?${writePlaylistLink({ name: featOf(p.name ?? n)?.name ?? p.name ?? shownName(n), id: p.id ?? null, tracks: tracksOf(p) })}`; // a featured list's link keeps its own (English) name
+  const name = featOf(p.name ?? n)?.name ?? p.name ?? shownName(n); // a featured list's link keeps its own (English) name
+  return { name, query: writePlaylistLink({ name, id: p.id ?? null, tracks: tracksOf(p) }) };
+}
+/** **The playlist's link**: this page's own origin and path, then the playlist. */
+function shareUrl(n: Name): string {
+  return `${pageBase()}?${shareOf(n).query}`;
 }
 /** Share, and beside it "Copied" for a moment, with "Long link" past `LONG_LINK`. */
 function shareKey(n: Name, count: number): string {
@@ -1421,6 +1440,7 @@ function listPage(n: Name, from?: string): string {
     : `<span class="plTitle">${esc(shownName(n))}</span>`; // said in the page's language; the rename field keeps the stored name
   const headMenu = menu && !menu.link ? listMenu(n) : '';
   // no Play or Pause here (his word 10-20): a row's press plays, and the ring's own transport plays and pauses
+  const clock = clockOfList(n);
   const rows = ts.map((t, i) => {
     const out = outgoing?.name === n && outgoing.index === i, inn = on && playing!.index === i;
     const mark = playMark(inn || out, sounding());
@@ -1430,7 +1450,7 @@ function listPage(n: Name, from?: string): string {
     return `<li class="plTrack${mark === 'playing' ? ' on' : mark ? ' current' : ''}${renaming === t.link ? ' renaming' : ''}" data-i="${i}"${fixed ? '' : ' data-drag="1"'}>
       <button type="button" class="plPlay" data-act="play" data-i="${i}" aria-label="${esc(w('pl.play', { name: titleOf(t) }))}" data-focus="t:${i}">
         <span class="plNum" aria-hidden="true">${i + 1}</span><span class="plDot" style="background:${esc(colourSafe(t.link))}"></span>
-        <span class="plText">${renaming === t.link ? '' : `<span class="plName"${tipOf(t)}><span class="plNameText">${esc(titleOf(t))}</span>${mark ? levelMark(mark === 'playing', mix) : ''}</span>`}<span class="plSub">${esc(playable(t.link) ? genreSafe(t.link) : w('pl.newer'))}</span></span>
+        <span class="plText">${renaming === t.link ? '' : `<span class="plName"${tipOf(t)}><span class="plNameText">${esc(titleOf(t))}</span>${mark ? levelMark(mark === 'playing', mix) : ''}</span>`}<span class="plSub">${playable(t.link) ? subOf(t.link, clock) : esc(w('pl.newer'))}</span></span>
         <span class="plTime" data-time="${esc(t.link)}">${esc(time ?? '')}</span></button>
       ${renaming === t.link ? editField('label', textField(`class="plLabel" data-label="${esc(t.link)}" value="${esc(t.label ?? '')}" maxlength="200" placeholder="${esc(titleOf({ link: t.link }))}" aria-label="${esc(w('pl.label'))}" data-focus="label"`)) : ''}
       <button type="button" class="plMore" aria-label="${esc(w('pl.track1'))}" aria-haspopup="menu" aria-expanded="${menu?.link === t.link}" data-act="trackMenu" data-link="${esc(t.link)}" data-focus="m:${i}">⋯</button>${menu?.link === t.link ? trackMenu(n, t.link) : ''}</li>`;
@@ -1760,7 +1780,11 @@ const watchers = new Set<() => void>();
 /** A track of the Map's playlist: its link, its name as the list says it, its colour, and the list's playing mark. */
 export interface SkyTrack { link: string; title: string; colour: string; mark: 'playing' | 'current' | null }
 /** The Map's playlist: its key (a featured playlist's included), its name, and its tracks in order. */
-export interface SkyList { key: string; name: string; tracks: SkyTrack[] }
+export interface SkyList {
+  key: string; name: string; tracks: SkyTrack[];
+  /** the playlist as its Share writes it: the name its link carries (a featured one's own, English) and the link's query */
+  share(): { name: string; query: string };
+}
 /**
  * **The Map's playlist** (his word 10-28: *"not permanent dot, but one from the playlist if tracks landed there, so you
  * can press on it or see it selected when track plays, but it might not be there on other playlist"*): the playing one;
@@ -1775,7 +1799,7 @@ export function skyFeed(): { list: SkyList | null } {
     link: t.link, title: titleOf(t), colour: colourSafe(t.link),
     mark: playMark((on && playing!.index === i) || (outgoing?.name === n && outgoing.index === i), sounding()) || null,
   }));
-  return { list: { key: keyOf(n), name: shownName(n), tracks } };
+  return { list: { key: keyOf(n), name: shownName(n), tracks, share: () => shareOf(n) } };
 }
 /** **A track's point pressed on the Map**: exactly a press on its row in the list (`pressTrack`). */
 export function skyPress(key: string, i: number): void {

@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/filtered-loop-squelch",
+  "revision": 1,
+  "name": "The fat loop and the squelch",
+  "scope": "track",
+  "applies": null,
+  "origin": "listener",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 2,
+          "steps": [
+            0,
+            6,
+            10,
+            16,
+            22,
+            26,
+            28
+          ],
+          "accents": [
+            1,
+            0.8,
+            0.9,
+            1,
+            0.8,
+            0.9,
+            0.7
+          ],
+          "families": [
+            "drum"
+          ]
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            4,
+            12,
+            14
+          ],
+          "accents": [
+            1,
+            1,
+            0.3
+          ],
+          "families": [
+            "drum"
+          ],
+          "properties": {
+            "struck": true,
+            "brightnessMin": 1500,
+            "brightnessMax": 2600
+          },
+          "prefer": {
+            "brightnessMax": 2000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.018
+            },
+            "timing": {
+              "beats": 0.006
+            },
+            "dynamics": 0.08
+          }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "accents": [
+            0.5,
+            0.5,
+            0.5,
+            0.6,
+            0.5,
+            0.5,
+            0.5,
+            0.6
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.02,
+            "brightnessMin": 6000
+          },
+          "prefer": {
+            "brightnessMin": 7500
+          },
+          "feel": {
+            "swing": 0.56,
+            "delay": {
+              "beats": 0.025
+            },
+            "timing": {
+              "beats": 0.008
+            },
+            "dynamics": 0.12
+          }
+        }
+      ],
+      "sixteenth": [
+        {
+          "bars": 1,
+          "steps": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "accents": [
+            0.35,
+            0.3,
+            0.35,
+            0.3,
+            0.35,
+            0.3,
+            0.35,
+            0.4
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.05
+          },
+          "feel": {
+            "swing": 0.56,
+            "delay": {
+              "beats": 0.03
+            },
+            "timing": {
+              "beats": 0.01
+            },
+            "dynamics": 0.15
+          }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "pedal",
+          "intervals": {
+            "steps": [
+              0,
+              1
+            ],
+            "leaps": [
+              0,
+              1
+            ]
+          },
+          "cell": {
+            "beats": [
+              8,
+              8
+            ]
+          },
+          "onGrid": [
+            0.3,
+            1
+          ],
+          "range": {
+            "semitones": [
+              2,
+              6
+            ]
+          },
+          "density": [
+            2.5,
+            2.5
+          ],
+          "returns": {
+            "bars": [
+              2,
+              2
+            ]
+          },
+          "paths": [
+            {
+              "degrees": [
+                0,
+                0,
+                0,
+                2,
+                0
+              ],
+              "beats": [
+                1.5,
+                2.5,
+                1.5,
+                1,
+                1.5
+              ],
+              "holds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ],
+              "accents": [
+                1,
+                0.8,
+                1,
+                0.85,
+                0.8
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "harmony": {
+      "movement": "pedal"
+    },
+    "presence": {
+      "backbeat": "supporting",
+      "sixteenth": "background"
+    },
+    "tone": {
+      "bassline": "full"
+    }
+  },
+  "forbids": [],
+  "weight": 0.5,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "placement": {
+    "roles": [
+      "kick",
+      "backbeat",
+      "offbeat",
+      "sixteenth",
+      "bassline"
+    ],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": [
+      "breaks"
+    ]
+  },
+  "tempo": {
+    "bpm": [
+      118,
+      134
+    ]
+  },
+  "sections": [
+    "main",
+    "drop"
+  ],
+  "provenance": {
+    "pattern": "the fat filtered loop and the squelch: a thick two-bar break loop with a shaker under swung eighth hats (the whole loop sampled and filtered, so it never goes quiet between hits), the kick on the one, the and of two and the and of three with a late pickup in the second bar, the snare on two and four with one ghost before the bar line; a short squelchy bass of few notes, the root stabbed on the one and the and of two with the second degree answering on the four of the second bar",
+    "knowledge": "public knowledge of the genre: the pattern as drummers, producers and tutorials commonly write it; no recording was sampled, transcribed from audio or mined",
+    "note": "The loop's thickness is a shaker lane on every off sixteenth in the background, swung with the hats and later than them, so the gaps between the kit's hits are filled the way a sampled loop fills them. The bass is five notes in two bars, each short (a half beat), full in tone; the squelch (a resonant filter closing on each note) is the voice's and the birds' (Veil for the movement, Zephyr for the corner), not a recipe want. The filter opening over the loop at a phrase line is the arrangement's lid and the tops' moves, not the row's.",
+    "corner": "the warm, thick middle of the place: 118-134, Root high (0.75), Tide a little wet (0.5), Zephyr mid (0.55), Veil mid-high (0.6, the squelch moves)",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for breaks); it leans (0.5) until an audit says it reaches"
+    }
+  }
+}

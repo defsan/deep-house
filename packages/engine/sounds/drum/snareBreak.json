@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "snareBreak",
+  "revision": 2,
+  "topology": "snare",
+  "dice": 38.3,
+  "parameters": {
+    "shellHz": 180,
+    "shellFifth": 1.5,
+    "shellLevel": 1.0,
+    "shellDecay": 0.14,
+    "drop": 1.04,
+    "dropTime": 0.02,
+    "wireHp": 1500,
+    "wireHz": 3000,
+    "wireQ": 0.5,
+    "wireLevel": 1.2,
+    "crackHz": 2500,
+    "crackQ": 0.6,
+    "crackDecay": 0.006,
+    "crackLevel": 0.8,
+    "lidHz": 14000,
+    "t10": 0.1,
+    "seconds": 0.7,
+    "variants": 5,
+    "variantCents": 14,
+    "attack": 0.001,
+    "trim": 0.369,
+    "rateSpread": 0.03,
+    "gainSpread": 0.08,
+    "decaySpread": 0.1,
+    "panSpread": 0.05,
+    "velBright": 0.18,
+    "velDecay": 0.3,
+    "pan": -0.05,
+    "room": 0.35,
+    "head": {
+      "modes": [
+        {
+          "ratio": 1,
+          "level": 0.3,
+          "t20": 0.03
+        },
+        {
+          "ratio": 1.23,
+          "level": 0.55,
+          "t20": 0.035
+        },
+        {
+          "ratio": 1.52,
+          "level": 1.0,
+          "t20": 0.04
+        },
+        {
+          "ratio": 2.22,
+          "level": 0.9,
+          "t20": 0.03
+        },
+        {
+          "ratio": 2.9,
+          "level": 0.9,
+          "t20": 0.025
+        },
+        {
+          "ratio": 3.37,
+          "level": 0.9,
+          "t20": 0.022
+        },
+        {
+          "ratio": 4.2,
+          "level": 0.7,
+          "t20": 0.018
+        },
+        {
+          "ratio": 5.2,
+          "level": 0.6,
+          "t20": 0.015
+        }
+      ],
+      "wireT20": 0.022,
+      "wireTail": 0.8,
+      "wireTailT20": 0.09,
+      "buzz": 0.4,
+      "sizzleHz": 9000,
+      "sizzle": 0.3,
+      "drive": 0.4,
+      "earlyMs": 0.009,
+      "early": 0.8,
+      "wireRise": 0.0015
+    }
+  },
+  "descriptor": {
+    "family": "drum",
+    "roles": [
+      "backbeat"
+    ],
+    "bus": "drums",
+    "level": "clap",
+    "layer": "clap",
+    "plays": null,
+    "mono": false,
+    "treat": false,
+    "cost": "cheap",
+    "timbres": {
+      "snareBreak": {
+        "family": "drum",
+        "struck": true,
+        "hold": 0.01,
+        "brightnessHz": 1900,
+        "loudnessDb": -21.4
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-sound (11-05); snare-real before it",
+    "module": "snare.ts",
+    "note": "The broken kit's snare, refit to the big beat benchmark (round bigbeat-sound, his word 11-05: 'This will be our benchmark not only for snare sound, but for the beat itself'). Read off the benchmark's backbeat snare, the coherent average of its hits where the kick and the bass stop (8 hits) and in the drops (190), the bed before each hit taken off: a head whose strongest mode rings at 274 Hz with one at 222 a couple of dB under and more at 400, 520 and 606 Hz 5-8 dB down; the body falling 20 dB in 15-27 ms; the wires as loud as the body 15-30 ms in (the first revision's sat 9.5 dB under), falling 10 dB in 17 ms and 20 dB in 35 ms, bright from the first millisecond (4.5-6.6 kHz in the first 5 ms) and darker as they die (3.9-4.9 kHz 80-120 ms in); a crest of about 12 dB alone. So: modes over 180 Hz at 1, 1.23, 1.52, 2.22, 2.9 and 3.37 (the 1.52 one loudest), the stick moved from 1 kHz to 4.5 kHz and shortened, the wires 3 dB louder at 4 kHz, rising in 1.5 ms, a burst onto a tail at 45 % falling 20 dB in 45 ms, the lid at 7.5 kHz. Level-matched in the tracks to the first revision."
+  },
+  "measured": {
+    "clickStep": 0
+  }
+}

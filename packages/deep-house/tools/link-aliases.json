@@ -11,25 +11,25 @@
       "old": "seed=27191&v=2&theme=2&spell=ember:0.14,gleam:0.00,veil:0.34,spark:0.00,loom:0.81",
       "new": "seed=27191&v=2&theme=2&spell=em:0.14,gl:0.00,ve:0.34,sp:0.00,lo:0.81",
       "group": "benchmark",
-      "hash": "4f1b4bffd409d1c8e69f3654e7797c9850250395e3406d9b13d1e64c2365e83a"
+      "hash": "151f885b53f04836a57c5f2a640052f6cd4bd832897c629834ce0f15f01f7f54"
     },
     {
       "old": "seed=27191&v=2&theme=3&spell=ember:0.14,gleam:0.00,veil:0.34,spark:0.00,loom:0.81",
       "new": "seed=27191&v=2&theme=3&spell=em:0.14,gl:0.00,ve:0.34,sp:0.00,lo:0.81",
       "group": "benchmark",
-      "hash": "1e7dda79c687ce782b3e12852116436c421daf5292f95f09af8301de9f7d0275"
+      "hash": "0272e663d9ea4e086d95e3d55ea28770afa0d4d1c2aa88664352ef4452082b39"
     },
     {
       "old": "seed=27191&v=2&theme=4&spell=ember:0.14,gleam:0.00,veil:0.34,spark:0.00,loom:0.81",
       "new": "seed=27191&v=2&theme=4&spell=em:0.14,gl:0.00,ve:0.34,sp:0.00,lo:0.81",
       "group": "benchmark",
-      "hash": "46d539d403bcec401b1db13dc83997ec12e45d1a1a17293a2be44e74a9a871c3"
+      "hash": "8b2ec866ed1bf5c74cb38a4b50d5e40b7a30f5051242c20de392f1f38b96c869"
     },
     {
       "old": "seed=27191&v=2&theme=5&spell=ember:0.14,gleam:0.00,veil:0.34,spark:0.00,loom:0.81",
       "new": "seed=27191&v=2&theme=5&spell=em:0.14,gl:0.00,ve:0.34,sp:0.00,lo:0.81",
       "group": "benchmark",
-      "hash": "268da41a25a2e47e1d8e111ea383b82879f47f7fd6d7b1a25f1f7dbc04759486"
+      "hash": "ad07d8ecfa8f06c6ad0d28e895c95d195aa197261a23e7de163c0011dd7d8e88"
     },
     {
       "old": "seed=27191&v=2&theme=1&spell=ember:0.14,gleam:0.00,veil:0.34,spark:0.00,loom:0.81",
@@ -169,109 +169,109 @@
       "old": "seed=1&v=2&theme=1&spell=ember:0.90",
       "new": "seed=1&v=2&spell=em:0.90",
       "group": "pulls",
-      "hash": "7ff63610263e2a6f3bed14bcfd71085b0ffdfbbadacfaea3441fd9ed2d5b1fe0"
+      "hash": "d1947ba68b99366eb231d033fbe1361f3afbde0a8b095e89b12375dd9ee51d99"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=tide:0.10",
       "new": "seed=1&v=2&spell=ti:0.10",
       "group": "pulls",
-      "hash": "4d25963b3c3fa4c32bef022fd3c082bebce3439feec4358fb6768905c13aa71f"
+      "hash": "e8bfd298278c5a789f12b76f89e9a0f06fd3361ab5d4d89f7b205f7ee8c39156"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=tide:0.90",
       "new": "seed=1&v=2&spell=ti:0.90",
       "group": "pulls",
-      "hash": "91f520e58568e01b88de9b577245964b39142730d22af1fc8535299b14971cfe"
+      "hash": "11d4e825b5f5571a7c402fb46ffa3153c58e7d1ed03bf03d29edff70a6092f82"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=zephyr:0.10",
       "new": "seed=1&v=2&spell=ze:0.10",
       "group": "pulls",
-      "hash": "08465ad71d5b7a6851709ec40fe1be37aa7011976fe7ee87b2c9cec30dbf29bb"
+      "hash": "2c2036dd3b532eff81f0c6b68fd7f0d2e265b9db397ded05fd2d68017089c501"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=zephyr:0.90",
       "new": "seed=1&v=2&spell=ze:0.90",
       "group": "pulls",
-      "hash": "b694707537f329eab645f000b95e4d5c619f79abb02c9d1eceeaef717bb7e010"
+      "hash": "5c0f5c85c0f36e46f77f66621fb84b2590a46740db71a4106c7ca3d1ca485eb5"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=root:0.10",
       "new": "seed=1&v=2&spell=ro:0.10",
       "group": "pulls",
-      "hash": "96274974d848798b80a5fff510d5c8ec4c7968ae21d93c4fefa38e1a5c418fde"
+      "hash": "04fc1259cb9a530d3f581d99ddcb2fb90ea9a08b0fd4f977596d55ebcac669cd"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=root:0.90",
       "new": "seed=1&v=2&spell=ro:0.90",
       "group": "pulls",
-      "hash": "bf17d516c54d3afe3eb44a891f6758933b5f3dbffe3dc63b709f44e5725a94a1"
+      "hash": "accc4a81a203d4aa0a147f7e1b81d0c9a623dd04c7d95593ae8c85ead29aa28e"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=gleam:0.10",
       "new": "seed=1&v=2&spell=gl:0.10",
       "group": "pulls",
-      "hash": "40fb77a7073cd4f9a3b9a76505e4ffbe9f2b9bc16f6226347d7603db813f620d"
+      "hash": "febe1d9ea48eb841dd9b1269b5f8b1b139d97b6c057bfd02b4de013471ee7882"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=gleam:0.90",
       "new": "seed=1&v=2&spell=gl:0.90",
       "group": "pulls",
-      "hash": "49c1fae1ed3f11b5b9962ed1a16ce2ef776d4df8bec0ad775189c1aa490ebfab"
+      "hash": "d3582a579c3a3077eec828d9b59e7ee3e35ef46423b5e41eed0915fb669f5bb2"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=veil:0.10",
       "new": "seed=1&v=2&spell=ve:0.10",
       "group": "pulls",
-      "hash": "cbd02011038394a63f59a661cf4563d4e0a3fcb081bcfeb8cb38046bc49f43b3"
+      "hash": "baa4e2ccd45b28f8c3cb680ea7becd89d63b54d904e04f4e36610a8c58132dc5"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=veil:0.90",
       "new": "seed=1&v=2&spell=ve:0.90",
       "group": "pulls",
-      "hash": "f79ca739da88b85179623feb5e213e662372f0400a684ae3b8af0f5f1e787fc7"
+      "hash": "5157ce4b5251533b483e61e07610a1216f75d4c105d8cd65d0cb39d78c403965"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=spark:0.10",
       "new": "seed=1&v=2&spell=sp:0.10",
       "group": "pulls",
-      "hash": "a2989136c437f64dc95869e770150b9a1b8ddb6b469d7bdfdf801773e121e211"
+      "hash": "09663f286704d66ef379af8a1664e7de37af648d85c1523c12f89c9a6557e744"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=spark:0.90",
       "new": "seed=1&v=2&spell=sp:0.90",
       "group": "pulls",
-      "hash": "84835f13d8ead7e1573154fb9da6ad8d8d2a322a3f98b323c92a450e8bbc89a6"
+      "hash": "cde7e74b99185a941ed497b265042a0bc59df16d511fe00d057e5d647c6426dd"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=loom:0.10",
       "new": "seed=1&v=2&spell=lo:0.10",
       "group": "pulls",
-      "hash": "e34d52699b8574ae681f18f2d8f001be26cec71dffbdb58e943b5cd6a75a9967"
+      "hash": "dabef9046959df5f7037164b2a4fb85827525629c0ac8608f6614c893f17a429"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=loom:0.90",
       "new": "seed=1&v=2&spell=lo:0.90",
       "group": "pulls",
-      "hash": "d3a2f586709b0f5d38bf76e09aba8fb1c43e5551a9887af6c01f64742c633616"
+      "hash": "4f068ae413f9a98e690db5f8907ca55e20a6b09671a5a42f98a4759b531d8d03"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ember:0.20,tide:0.80,veil:0.70",
       "new": "seed=1&v=2&spell=em:0.20,ti:0.80,ve:0.70",
       "group": "pulls",
-      "hash": "927d67233943f7a468096f12bcadbc8c4ceebe5f962fbb2fc3d5d37d33313dc0"
+      "hash": "6e4f9ac584030f3f2c17fad6aedb208442d569908e1bf3e07fe2609aa1b4b2b5"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ember:0.85,root:0.30,gleam:0.75,spark:0.90",
       "new": "seed=1&v=2&spell=em:0.85,ro:0.30,gl:0.75,sp:0.90",
       "group": "pulls",
-      "hash": "d3c486dd7a2247f3f72c8c7a8d4a4fb5db2dad175f5b6e6b48bfc2ffa6289da8"
+      "hash": "33ea7a380dab4d31836781d9f93ae1684cfc6e39035fcbecc2fe51def190a3c5"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=tide:0.25,zephyr:0.90,veil:0.10,loom:0.15",
       "new": "seed=1&v=2&spell=ti:0.25,ze:0.90,ve:0.10,lo:0.15",
       "group": "pulls",
-      "hash": "f70f9223fcd3a63f520a9db4f7fcf69aa5647b882d23728cfbdd4dd0855bb0f5"
+      "hash": "9223c5fcd1d9a90b457089e34bdb6ae6701bbcce341d28b6356b5706a9931674"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ember:0.20,tide:0.80,veil:0.70",
@@ -309,19 +309,19 @@
       "old": "seed=1&v=2&theme=1",
       "new": "seed=1&v=2",
       "group": "masters",
-      "hash": "40fb77a7073cd4f9a3b9a76505e4ffbe9f2b9bc16f6226347d7603db813f620d"
+      "hash": "7220a3a5b07e2de0fbf5e0936e7f35ec4c56f8343caf98928101628da27532af"
     },
     {
       "old": "seed=21323&v=2&theme=1",
       "new": "seed=21323&v=2",
       "group": "masters",
-      "hash": "2d9e419364d02fcf91f882e486956162675d05203a61b6deee48a641edda5f98"
+      "hash": "73f5889a4af8217f9a20ddec6d23c7723720c9c07d0e43e95d1a434b22065153"
     },
     {
       "old": "seed=92970&v=2&theme=1",
       "new": "seed=92970&v=2",
       "group": "masters",
-      "hash": "3e9c742fc8f1a2b9cfdce8ac845d04ecf76d106a3f755ea595cb1cbf1f9bba89"
+      "hash": "f3f4ce2ff2ad8d7499e2c24639e921882528eb3e55bbab6b089fae7dbbbdb26e"
     },
     {
       "old": "seed=1&v=2&theme=1",
@@ -474,109 +474,109 @@
       "old": "seed=1&v=2&theme=1&spell=em:0.90",
       "new": "seed=1&v=2&spell=em:0.90",
       "group": "pulls",
-      "hash": "7ff63610263e2a6f3bed14bcfd71085b0ffdfbbadacfaea3441fd9ed2d5b1fe0"
+      "hash": "d1947ba68b99366eb231d033fbe1361f3afbde0a8b095e89b12375dd9ee51d99"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ti:0.10",
       "new": "seed=1&v=2&spell=ti:0.10",
       "group": "pulls",
-      "hash": "4d25963b3c3fa4c32bef022fd3c082bebce3439feec4358fb6768905c13aa71f"
+      "hash": "e8bfd298278c5a789f12b76f89e9a0f06fd3361ab5d4d89f7b205f7ee8c39156"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ti:0.90",
       "new": "seed=1&v=2&spell=ti:0.90",
       "group": "pulls",
-      "hash": "91f520e58568e01b88de9b577245964b39142730d22af1fc8535299b14971cfe"
+      "hash": "11d4e825b5f5571a7c402fb46ffa3153c58e7d1ed03bf03d29edff70a6092f82"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ze:0.10",
       "new": "seed=1&v=2&spell=ze:0.10",
       "group": "pulls",
-      "hash": "08465ad71d5b7a6851709ec40fe1be37aa7011976fe7ee87b2c9cec30dbf29bb"
+      "hash": "2c2036dd3b532eff81f0c6b68fd7f0d2e265b9db397ded05fd2d68017089c501"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ze:0.90",
       "new": "seed=1&v=2&spell=ze:0.90",
       "group": "pulls",
-      "hash": "b694707537f329eab645f000b95e4d5c619f79abb02c9d1eceeaef717bb7e010"
+      "hash": "5c0f5c85c0f36e46f77f66621fb84b2590a46740db71a4106c7ca3d1ca485eb5"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ro:0.10",
       "new": "seed=1&v=2&spell=ro:0.10",
       "group": "pulls",
-      "hash": "96274974d848798b80a5fff510d5c8ec4c7968ae21d93c4fefa38e1a5c418fde"
+      "hash": "04fc1259cb9a530d3f581d99ddcb2fb90ea9a08b0fd4f977596d55ebcac669cd"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ro:0.90",
       "new": "seed=1&v=2&spell=ro:0.90",
       "group": "pulls",
-      "hash": "bf17d516c54d3afe3eb44a891f6758933b5f3dbffe3dc63b709f44e5725a94a1"
+      "hash": "accc4a81a203d4aa0a147f7e1b81d0c9a623dd04c7d95593ae8c85ead29aa28e"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=gl:0.10",
       "new": "seed=1&v=2&spell=gl:0.10",
       "group": "pulls",
-      "hash": "40fb77a7073cd4f9a3b9a76505e4ffbe9f2b9bc16f6226347d7603db813f620d"
+      "hash": "febe1d9ea48eb841dd9b1269b5f8b1b139d97b6c057bfd02b4de013471ee7882"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=gl:0.90",
       "new": "seed=1&v=2&spell=gl:0.90",
       "group": "pulls",
-      "hash": "49c1fae1ed3f11b5b9962ed1a16ce2ef776d4df8bec0ad775189c1aa490ebfab"
+      "hash": "d3582a579c3a3077eec828d9b59e7ee3e35ef46423b5e41eed0915fb669f5bb2"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ve:0.10",
       "new": "seed=1&v=2&spell=ve:0.10",
       "group": "pulls",
-      "hash": "cbd02011038394a63f59a661cf4563d4e0a3fcb081bcfeb8cb38046bc49f43b3"
+      "hash": "baa4e2ccd45b28f8c3cb680ea7becd89d63b54d904e04f4e36610a8c58132dc5"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ve:0.90",
       "new": "seed=1&v=2&spell=ve:0.90",
       "group": "pulls",
-      "hash": "f79ca739da88b85179623feb5e213e662372f0400a684ae3b8af0f5f1e787fc7"
+      "hash": "5157ce4b5251533b483e61e07610a1216f75d4c105d8cd65d0cb39d78c403965"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=sp:0.10",
       "new": "seed=1&v=2&spell=sp:0.10",
       "group": "pulls",
-      "hash": "a2989136c437f64dc95869e770150b9a1b8ddb6b469d7bdfdf801773e121e211"
+      "hash": "09663f286704d66ef379af8a1664e7de37af648d85c1523c12f89c9a6557e744"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=sp:0.90",
       "new": "seed=1&v=2&spell=sp:0.90",
       "group": "pulls",
-      "hash": "84835f13d8ead7e1573154fb9da6ad8d8d2a322a3f98b323c92a450e8bbc89a6"
+      "hash": "cde7e74b99185a941ed497b265042a0bc59df16d511fe00d057e5d647c6426dd"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=lo:0.10",
       "new": "seed=1&v=2&spell=lo:0.10",
       "group": "pulls",
-      "hash": "e34d52699b8574ae681f18f2d8f001be26cec71dffbdb58e943b5cd6a75a9967"
+      "hash": "dabef9046959df5f7037164b2a4fb85827525629c0ac8608f6614c893f17a429"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=lo:0.90",
       "new": "seed=1&v=2&spell=lo:0.90",
       "group": "pulls",
-      "hash": "d3a2f586709b0f5d38bf76e09aba8fb1c43e5551a9887af6c01f64742c633616"
+      "hash": "4f068ae413f9a98e690db5f8907ca55e20a6b09671a5a42f98a4759b531d8d03"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=em:0.20,ti:0.80,ve:0.70",
       "new": "seed=1&v=2&spell=em:0.20,ti:0.80,ve:0.70",
       "group": "pulls",
-      "hash": "927d67233943f7a468096f12bcadbc8c4ceebe5f962fbb2fc3d5d37d33313dc0"
+      "hash": "6e4f9ac584030f3f2c17fad6aedb208442d569908e1bf3e07fe2609aa1b4b2b5"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=em:0.85,ro:0.30,gl:0.75,sp:0.90",
       "new": "seed=1&v=2&spell=em:0.85,ro:0.30,gl:0.75,sp:0.90",
       "group": "pulls",
-      "hash": "d3c486dd7a2247f3f72c8c7a8d4a4fb5db2dad175f5b6e6b48bfc2ffa6289da8"
+      "hash": "33ea7a380dab4d31836781d9f93ae1684cfc6e39035fcbecc2fe51def190a3c5"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=ti:0.25,ze:0.90,ve:0.10,lo:0.15",
       "new": "seed=1&v=2&spell=ti:0.25,ze:0.90,ve:0.10,lo:0.15",
       "group": "pulls",
-      "hash": "f70f9223fcd3a63f520a9db4f7fcf69aa5647b882d23728cfbdd4dd0855bb0f5"
+      "hash": "9223c5fcd1d9a90b457089e34bdb6ae6701bbcce341d28b6356b5706a9931674"
     },
     {
       "old": "seed=1&v=2&theme=1&spell=em:0.20,ti:0.80,ve:0.70",
@@ -637,49 +637,49 @@
       "old": "seed=4&v=2&theme=1",
       "new": "seed=4&v=2",
       "group": "modes",
-      "hash": "07f1db7abb97b63bf7593939a383a6c53ab52b7e439b7e5a6bdc9fab5120572b"
+      "hash": "aa6e89f41afcad2209e0b13b78b6e078c0f628c1932a0672be99f9b690f4b181"
     },
     {
       "old": "seed=4&v=2&theme=1&accompaniment=auto",
       "new": "seed=4&v=2&accompaniment=auto",
       "group": "modes",
-      "hash": "07f1db7abb97b63bf7593939a383a6c53ab52b7e439b7e5a6bdc9fab5120572b"
+      "hash": "aa6e89f41afcad2209e0b13b78b6e078c0f628c1932a0672be99f9b690f4b181"
     },
     {
       "old": "seed=4&v=2&theme=1&development=phrased",
       "new": "seed=4&v=2&development=phrased",
       "group": "modes",
-      "hash": "806039b9e49b75733511c37f04ef1235364e55d90fc5881b395f148c4c17d47c"
+      "hash": "32572b5a3d39b790e5413551b245eb6e06e36d12a5dd3ea17228f45da4e69085"
     },
     {
       "old": "seed=4&v=2&theme=1&accompaniment=auto&development=phrased",
       "new": "seed=4&v=2&accompaniment=auto&development=phrased",
       "group": "modes",
-      "hash": "806039b9e49b75733511c37f04ef1235364e55d90fc5881b395f148c4c17d47c"
+      "hash": "32572b5a3d39b790e5413551b245eb6e06e36d12a5dd3ea17228f45da4e69085"
     },
     {
       "old": "seed=4&v=2&theme=1&development=shaped",
       "new": "seed=4&v=2&development=shaped",
       "group": "modes",
-      "hash": "9dee208b1572a878d4a346b0ef577d77c6302a868c8cfb45d0b83b9ac9a2f992"
+      "hash": "51b72b535b2fcb96d35a4ac5875a0062a50f65c5a75bfd9a6caddc8755a11955"
     },
     {
       "old": "seed=4&v=2&theme=1&accompaniment=auto&development=shaped",
       "new": "seed=4&v=2&accompaniment=auto&development=shaped",
       "group": "modes",
-      "hash": "9dee208b1572a878d4a346b0ef577d77c6302a868c8cfb45d0b83b9ac9a2f992"
+      "hash": "51b72b535b2fcb96d35a4ac5875a0062a50f65c5a75bfd9a6caddc8755a11955"
     },
     {
       "old": "seed=4&v=2&theme=1&development=percussion",
       "new": "seed=4&v=2&development=percussion",
       "group": "modes",
-      "hash": "9dee208b1572a878d4a346b0ef577d77c6302a868c8cfb45d0b83b9ac9a2f992"
+      "hash": "51b72b535b2fcb96d35a4ac5875a0062a50f65c5a75bfd9a6caddc8755a11955"
     },
     {
       "old": "seed=4&v=2&theme=1&accompaniment=auto&development=percussion",
       "new": "seed=4&v=2&accompaniment=auto&development=percussion",
       "group": "modes",
-      "hash": "9dee208b1572a878d4a346b0ef577d77c6302a868c8cfb45d0b83b9ac9a2f992"
+      "hash": "51b72b535b2fcb96d35a4ac5875a0062a50f65c5a75bfd9a6caddc8755a11955"
     },
     {
       "old": "seed=4&v=2&theme=1&development=shaped",
@@ -770,91 +770,91 @@
       "old": "seed=3&v=2&theme=1&recipe=auto",
       "new": "seed=3&v=2&recipe=auto",
       "group": "recipes",
-      "hash": "7a0d7c2b8e11d240c044902a93a3b69787bf62fc24a95fe8ea3ee355746ebc23"
+      "hash": "5cf17488364947180fed126d4cb936df175f9c3cc052cafa2cffea29954d5f32"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/deep-house",
       "new": "seed=3&v=2&recipe=house/deep-house",
       "group": "recipes",
-      "hash": "6fadb99154c2bb8e0612be1bbb57f4755ba0db8f954c7ab4193b25745da855c7"
+      "hash": "97db374bcd42c7f7025dfd1584c3cd603e7b6bca7391c062715b1c5d9c356bfe"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/sub-room",
       "new": "seed=3&v=2&recipe=house/sub-room",
       "group": "recipes",
-      "hash": "b6ef4c590bf53e3f9062d4c15321380e229a2361a0819f2caeb41165b72f052d"
+      "hash": "b041063af1c538674b86b0c4801a24eeaf418545b962cdc60dfde796f0ac6a00"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/growl-room",
       "new": "seed=3&v=2&recipe=house/growl-room",
       "group": "recipes",
-      "hash": "110e1904722d0be5c665407e9e21b753afe92c7d1f18bdd896337f243a2100ea"
+      "hash": "2db3544f3d6a4f5d6eef217fcb2f30217bd923d4cef18a493e5542a29af8b9d3"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/pump",
       "new": "seed=3&v=2&recipe=house/pump",
       "group": "recipes",
-      "hash": "238a2a10e13f1af48b004f173432687c02caf4caca5e6f826156ce21bffe616d"
+      "hash": "010cb314e876eeca27ebd709b6658f0369edd16b3dc1f755699925916935533c"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/pump&accompaniment=auto",
       "new": "seed=3&v=2&recipe=house/pump&accompaniment=auto",
       "group": "recipes",
-      "hash": "4cea31f379de38f27d733133159a3fbf7f4adb82565a2ce6ca101891c7ee3530"
+      "hash": "ca8846543c88eb29b90556816632c197453045acde898968783e96aa891fef3f"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/lick",
       "new": "seed=3&v=2&recipe=house/lick",
       "group": "recipes",
-      "hash": "29fb466d4f4fbb1ea25f5c6af125663e823902f5a7cb5dbd6b8d2795275d3319"
+      "hash": "57dd3a7ddd39b1f9b00169924a7ae75f424ea482409171beb95879e8d9162721"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/lick&accompaniment=auto",
       "new": "seed=3&v=2&recipe=house/lick&accompaniment=auto",
       "group": "recipes",
-      "hash": "e549c983e8a91221d4964a68bf8dcbea25afe86de9f1aa08010e2ae20ae35cac"
+      "hash": "a28a8432278de928aa5e5ba250d0abd9b616d789a6080d9f3908b70955e0cfec"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/answer",
       "new": "seed=3&v=2&recipe=house/answer",
       "group": "recipes",
-      "hash": "0ad63f0b7d2b7d02cdaae351dcb017ea2e6597e92a124d5b1315a4495ebe0cec"
+      "hash": "16d334ff602da2b31dba248515c8554bf89398aa6cb616fb4be128bfbcf0b73b"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/answer&accompaniment=auto",
       "new": "seed=3&v=2&recipe=house/answer&accompaniment=auto",
       "group": "recipes",
-      "hash": "dae0065df83d17a57f0f8e64ee509fc439350ac704d0d59d54e01decb6f7691f"
+      "hash": "bce9da4faad9d780ae1e9bb1e36d57e095576b3b5cedc1d37e95b3ac829f6117"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/hand-conversation&accompaniment=auto",
       "new": "seed=3&v=2&recipe=house/hand-conversation&accompaniment=auto",
       "group": "recipes",
-      "hash": "79f285177b7e334e712c033ff045318fcff329608cd13883b7c90ca7ee1dcbcb"
+      "hash": "97e81e96d9a29edc2c9c1c99c3f0f150496a851f1c32b6f71db62e2e62c6dbf8"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/hand-rolling&accompaniment=auto",
       "new": "seed=3&v=2&recipe=house/hand-rolling&accompaniment=auto",
       "group": "recipes",
-      "hash": "27e7c3072ebe46d1daf4c577403f45f8786d4420841d137721a68fb71c805d85"
+      "hash": "bd1e65a0fdc253ef58acb577604b8396d8f19375dbda3811c6000e7c231108d1"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/hand-answers&accompaniment=auto",
       "new": "seed=3&v=2&recipe=house/hand-answers&accompaniment=auto",
       "group": "recipes",
-      "hash": "5dffba6f9ab711a4856b9effb5accbaf28ca9d84f4be593309ffcd1bd639986d"
+      "hash": "192fd8aede51a95b3e3f014ba1f1087f6d2a470f837b2dd387d7723109beb10e"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/hand-conversation&accompaniment=auto&development=phrased",
       "new": "seed=3&v=2&recipe=house/hand-conversation&accompaniment=auto&development=phrased",
       "group": "recipes",
-      "hash": "cfeccde17a05250e2985508b660881688d159dd495caaefd9126cef480cab98c"
+      "hash": "b7f52b00a65037af46ab01e6b738a7f7ec04579c398719884e654535c825f300"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=house/hand-conversation&accompaniment=auto&development=shaped",
       "new": "seed=3&v=2&recipe=house/hand-conversation&accompaniment=auto&development=shaped",
       "group": "recipes",
-      "hash": "81b1bd4a027972645ee11e230bba6c6167571addf9ebc66ec032826316fb9830"
+      "hash": "3ac954dfab3e7ac3f808b80a16fb1c1b817427f41199e3c79eb17454d29a2092"
     },
     {
       "old": "seed=3&v=2&theme=1&recipe=auto",

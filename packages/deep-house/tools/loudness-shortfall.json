@@ -1,18 +1,18 @@
 {
- "note": "Written by tools/headroom-front.ts --report --names: the grid's house mains (seeds 1-12, theme 0) the trim leaves more than 2 LU under their target, each with its window measured at nought: how far its own headroom (15 % of the blocks, the loudest 8 dB over; a window with a sum clip, the depth its clip could give at its cap) would take it, and why it stays (depth: its loudest block, the clap's hit as a rule, past what the clip may take; share: the kick and the bed; either one when the measured headroom leaves it within 0.5 LU of the line or past it; clamp; margin: the model's margin for its own error, its measured headroom would give it back). tools/check.ts fails on a theme past the line that is not named here, and on a name that is no longer past it. Since the stab-punch merge (11-04) one theme is named by hand as held by `stab` (ring spark seed 9), until the next refit names it. At the stab-punch merge (11-04) nine named themes moved deeper by hand (their stab stepped back, their trim held by the headroom), each with a note. And 3 came back inside the line there and leave the list (tile Breaks seed 12, ring spark seed 4, ring spark+zephyr seed 4). At the trance-drawn merge (11-05) the two ring seeds 4 are named again by hand, each with a note: the check reads a theme split by a half-break off the plan before its split, the plan its trim was fitted on, where they stand past the line.",
- "measuredAt": "2026-10-31",
+ "note": "Written by tools/headroom-front.ts --report --names: the grid's house mains (seeds 1-12, theme 0) the trim leaves more than 2 LU under their target, each with its window measured at nought: how far its own headroom (15 % of the blocks, the loudest 8 dB over; a window with a sum clip, the depth its clip could give at its cap) would take it, and why it stays (depth: its loudest block, the clap's hit as a rule, past what the clip may take; share: the kick and the bed; either one when the measured headroom leaves it within 0.5 LU of the line or past it; clamp; margin: the model's margin for its own error, its measured headroom would give it back). tools/check.ts fails on a theme past the line that is not named here, and on a name that is no longer past it. Written again at round breaks-review's pass 7 (11-05) off that branch's build, every house main of seeds 1-12 rendered at nought (the hand-named themes of the stab-punch and trance-drawn merges read again from their windows): tile Breaks seed 7 joins (2.27 LU, held by its kick and bed, the place's lighter bed since pass 2); tile Breaks seed 3 and ring spark seeds 6 and 11 leave, inside the line since the kit-in-front rule gives its strings' carve back on the trim (`src/broken-mix.ts`). Read again at round breaks-merge-check (11-09), off that branch's build: the five places where the break kit plays (a broken kit drawn forward at 100-150 BPM: tile Breaks, ring spark, ring ember+spark, ring spark+zephyr, ring sparkxloom), seeds 1-12, measured alone (--places, every other name as it was): tile Breaks seed 9 (3.34 LU), ring spark seed 6 (2.28) and ring sparkxloom seed 11 (4.07) past the line, each held by its kick and bed (the share); tile Breaks seed 7, ring spark seeds 4 and 9, ring spark+zephyr seed 4 and ring sparkxloom seed 8 leave, inside it. Ring sparkxloom seed 11's measured headroom would take it to 1.80 LU under, so the trim's model reads the break kit's windows short there: a refit on the break kit's mains is owed. Round root-ladder (11-09) added the two ring root mains past the line on its build alone (their leads redraw past the house under the Root hold), measured the same way; the rest stand as measured 11-06. The same round took two names off: tile Trip Hop seed 9 (Root 0.80) and ring emberxroot seed 4 (Root 0.90), past the house and no longer past the line on its build (0.47 and 0.84 LU under). Read again at the Breaks branch's release preparation (11-10), off that branch's build, the three Spark ring places measured alone (seeds 1-12): ring spark seeds 6, 8, 11 and 12, ring spark+zephyr seed 12 and ring sparkxloom seed 12 join, by the model's margin: their windows' measured headroom gives their level back (the room read against the break kit's aim, 3 dB under the model, as tools/check.ts reads it), and what holds the trim is the walk's reading of the breakdown, where the theme's own pad now plays alone since the waves' regrid on the kit's lines was retired (seeds 8, 11, 12), and on seed 6 the first main lifted by the held layers' own mix against a quieter second main. A refit of the walk's breakdown reading on the break kit's mains is owed. Ring emberxroot seed 4 named again (11-10, the release review's Root fix, its window rendered alone off the branch's build): 3.70 LU under, held by its kick and bed as on local (3.20 there), its measured headroom leaving it 3.67 under; the Root ladder round had taken it off at 0.84, and the drive's lean keeping Zephyr's order returns its draw near local's. Read again at round breaks-held-loud (11-10) off that branch's build, the five places where the break kit plays measured alone (seeds 1-12, --places, every other name as it was), and read as tools/check.ts reads them: against the break kit's own aim (the model's less the 3 dB it keeps under the limiter, which the report had read without) and through each window's own slope. The same eight names stay, every one by the model's margin now: tile Breaks seed 9 (3.34 -> 2.31 LU) and ring sparkxloom seed 11 (4.07 -> 3.11) read no longer held by the share, their measured headroom taking them to the aim. On the six Spark ring mains (ring spark seeds 8, 11, 12, ring spark+zephyr 12, ring sparkxloom 11, 12) the trim's window is the main's first sixteen bars, the break sub alone (measured -18.5 LUFS at nought), which the model reads as the loudest main since it reads the kit by the gates, playing from the main's first bar; the kit's eight bars after it sit 2-3 dB louder, within a LU of the aim on two of three, so a trim lifted to the line would put them over it. Their breakdowns now grow their new bed from under the groove through the build (src/break-bed.ts, `carried`), after the trim, which moves no trim. Tile Trance seed 8 named at the nightly of 11-12, its window rendered alone off local's build (725e89b8): the bird-settings fix of the holistic review (voices written late take the birds' settings) lowered its trim 1.403 -> 1.078 dB and left it 2.07 LU under by the model, its measured headroom giving it back (the model's margin). Three names taken off at the same nightly (11-12), inside the line by the model on local: tile Techno seed 8 (1.98 LU under, its bass a draw of three since round techno-bass-variety), tile Breaks seed 9 (0.67 LU over its aim) and ring veil+ember seed 1 (1.91), both since the Breaks place's own voices became its default (pass 4). Four names taken off at the nightly of 11-13 (local 4bd02f9b), inside the line by the model since Root's give-back (round root-level: Root under the house gives back on the trim the level its lean takes): tile Trance seed 8 (1.41 LU under), tile Downtempo seed 3 (1.95), ring gleam seed 4 (1.74) and ring gleam+root seed 4 (1.82).",
+ "measuredAt": "2026-11-06",
  "shortLu": 2,
  "themes": [
   {
    "link": "seed=4&v=2&spell=em:0.92,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80",
    "place": "tile Dubstep",
-   "shortLu": 3.01,
+   "shortLu": 2.64,
    "trimDb": -2.874,
    "heldBy": "share",
    "measured": {
-    "shareDb": -2.32,
-    "depthDb": 7.11,
-    "shortAtItLu": 2.67
+    "shareDb": -2.47,
+    "depthDb": 5.69,
+    "shortAtItLu": 2.39
    },
    "why": "share"
   },
@@ -23,22 +23,9 @@
    "trimDb": 2.646,
    "heldBy": "share",
    "measured": {
-    "shareDb": 2.82,
-    "depthDb": 8.58,
-    "shortAtItLu": 2.26
-   },
-   "why": "share"
-  },
-  {
-   "link": "seed=8&v=2&spell=em:0.75,ze:0.50,ro:0.60,ve:0.60",
-   "place": "tile Techno",
-   "shortLu": 2.34,
-   "trimDb": 0.837,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": -0.03,
-    "depthDb": 9.43,
-    "shortAtItLu": 2.92
+    "shareDb": 3.38,
+    "depthDb": 7.62,
+    "shortAtItLu": 1.88
    },
    "why": "share"
   },
@@ -49,12 +36,11 @@
    "trimDb": 0.743,
    "heldBy": "share",
    "measured": {
-    "shareDb": 1.59,
-    "depthDb": 7.99,
-    "shortAtItLu": 2.47
+    "shareDb": 5.52,
+    "depthDb": 7.45,
+    "shortAtItLu": 0.43
    },
-   "why": "share",
-   "note": "deeper at the stab-punch merge (11-04), named at 3.04 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
+   "why": "margin"
   },
   {
    "link": "seed=8&v=2",
@@ -63,154 +49,61 @@
    "trimDb": 2.906,
    "heldBy": "share",
    "measured": {
-    "shareDb": 2.75,
-    "depthDb": 7.85,
-    "shortAtItLu": 2.47
-   },
-   "why": "share"
-  },
-  {
-   "link": "seed=3&v=2&spell=em:0.72,ti:0.45,ze:0.65,sp:0.70",
-   "place": "tile Breaks",
-   "shortLu": 2.39,
-   "trimDb": 3.174,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 2.38,
-    "depthDb": 8.99,
-    "shortAtItLu": 2.92
-   },
-   "why": "share"
-  },
-  {
-   "link": "seed=9&v=2&spell=em:0.72,ti:0.45,ze:0.65,sp:0.70",
-   "place": "tile Breaks",
-   "shortLu": 3.05,
-   "trimDb": 3.032,
-   "heldBy": "depth",
-   "measured": {
-    "shareDb": 4.21,
-    "depthDb": 8.4,
-    "shortAtItLu": 2.27
-   },
-   "why": "share"
-  },
-  {
-   "link": "seed=3&v=2&spell=em:0.35,ti:0.70,ro:0.55",
-   "place": "tile Downtempo",
-   "shortLu": 2.27,
-   "trimDb": 0.54,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 2.47,
-    "depthDb": 12.79,
-    "shortAtItLu": 0.99
+    "shareDb": 5.26,
+    "depthDb": 7.35,
+    "shortAtItLu": 0.81
    },
    "why": "margin"
   },
   {
    "link": "seed=6&v=2&spell=em:0.35,ti:0.70,ro:0.55",
    "place": "tile Downtempo",
-   "shortLu": 2.37,
+   "shortLu": 2.33,
    "trimDb": -0.173,
    "heldBy": "share",
    "measured": {
-    "shareDb": 2.73,
-    "depthDb": 8.34,
-    "shortAtItLu": 0.46
+    "shareDb": 2.61,
+    "depthDb": 7.27,
+    "shortAtItLu": 0.49
    },
    "why": "margin"
   },
   {
    "link": "seed=8&v=2&spell=em:0.35,ti:0.70,ro:0.55",
    "place": "tile Downtempo",
-   "shortLu": 2.63,
+   "shortLu": 2.55,
    "trimDb": -1.23,
    "heldBy": "share",
    "measured": {
-    "shareDb": 2.24,
-    "depthDb": 10.18,
-    "shortAtItLu": 0.38
+    "shareDb": 3.89,
+    "depthDb": 9.86,
+    "shortAtItLu": 0
    },
    "why": "margin"
   },
   {
    "link": "seed=11&v=2&spell=em:0.35,ti:0.70,ro:0.55",
    "place": "tile Downtempo",
-   "shortLu": 3.58,
+   "shortLu": 3.55,
    "trimDb": -0.589,
    "heldBy": "share",
    "measured": {
-    "shareDb": 3,
-    "depthDb": 7.82,
-    "shortAtItLu": 1.22
+    "shareDb": 3.14,
+    "depthDb": 7.42,
+    "shortAtItLu": 1.1
    },
    "why": "margin"
   },
   {
    "link": "seed=8&v=2&spell=em:0.27,ti:0.55,ze:0.30,ro:0.80,gl:0.20,ve:0.25,sp:0.60",
    "place": "tile Trip Hop",
-   "shortLu": 2.41,
-   "trimDb": 1.624,
+   "shortLu": 2.14,
+   "trimDb": 2.024,
    "heldBy": "share",
    "measured": {
-    "shareDb": 4.12,
-    "depthDb": 4.92,
-    "shortAtItLu": 0.75
-   },
-   "why": "margin"
-  },
-  {
-   "link": "seed=9&v=2&spell=em:0.27,ti:0.55,ze:0.30,ro:0.80,gl:0.20,ve:0.25,sp:0.60",
-   "place": "tile Trip Hop",
-   "shortLu": 4.95,
-   "trimDb": 1.002,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 4.28,
-    "depthDb": 10.69,
-    "shortAtItLu": 1.58
-   },
-   "why": "share",
-   "note": "deeper at the stab-punch merge (11-04), named at 3.76 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
-  },
-  {
-   "link": "seed=4&v=2&spell=sp:0.95",
-   "place": "ring spark",
-   "shortLu": 3.08,
-   "trimDb": 1.074,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 2.75,
-    "depthDb": 7.74,
-    "shortAtItLu": 1.35
-   },
-   "why": "margin",
-   "note": "named again at the trance-drawn merge (11-05), named at 2.46 LU under before stab-punch: since its stab gave way by the scene, its main reads still and takes long-main's half-break; the check reads a split theme off the plan before its split, the plan its trim was fitted on, where it stands past the line (stab-punch's bless read the split plan and saw it back inside); a loudness refit names it again"
-  },
-  {
-   "link": "seed=6&v=2&spell=sp:0.95",
-   "place": "ring spark",
-   "shortLu": 2.35,
-   "trimDb": 1.829,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 8.96,
-    "depthDb": 8.52,
-    "shortAtItLu": 0
-   },
-   "why": "margin"
-  },
-  {
-   "link": "seed=11&v=2&spell=sp:0.95",
-   "place": "ring spark",
-   "shortLu": 2.7,
-   "trimDb": 1.555,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 3.64,
-    "depthDb": 8.49,
-    "shortAtItLu": 1.32
+    "shareDb": 4.22,
+    "depthDb": 3.92,
+    "shortAtItLu": 0.89
    },
    "why": "margin"
   },
@@ -221,12 +114,11 @@
    "trimDb": 0.809,
    "heldBy": "share",
    "measured": {
-    "shareDb": 4.07,
-    "depthDb": 6.99,
-    "shortAtItLu": 1.74
+    "shareDb": 7.34,
+    "depthDb": 5.81,
+    "shortAtItLu": 1.52
    },
-   "why": "share",
-   "note": "deeper at the stab-punch merge (11-04), named at 3.91 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
+   "why": "depth"
   },
   {
    "link": "seed=9&v=2&spell=ze:0.95",
@@ -235,24 +127,11 @@
    "trimDb": 1.891,
    "heldBy": "share",
    "measured": {
-    "shareDb": 5.87,
-    "depthDb": 10.25,
-    "shortAtItLu": 0.66
+    "shareDb": 6.32,
+    "depthDb": 10.55,
+    "shortAtItLu": 0.58
    },
    "why": "margin"
-  },
-  {
-   "link": "seed=4&v=2&spell=gl:0.95",
-   "place": "ring gleam",
-   "shortLu": 2.14,
-   "trimDb": 1.188,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 0.73,
-    "depthDb": 7.78,
-    "shortAtItLu": 2.44
-   },
-   "why": "share"
   },
   {
    "link": "seed=4&v=2&spell=ro:0.95",
@@ -261,12 +140,11 @@
    "trimDb": 0.741,
    "heldBy": "share",
    "measured": {
-    "shareDb": 1.66,
-    "depthDb": 9,
-    "shortAtItLu": 2.43
+    "shareDb": 4.73,
+    "depthDb": 8.2,
+    "shortAtItLu": 0.94
    },
-   "why": "share",
-   "note": "deeper at the stab-punch merge (11-04), named at 3.04 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
+   "why": "margin"
   },
   {
    "link": "seed=4&v=2&spell=lo:0.95",
@@ -275,52 +153,37 @@
    "trimDb": 0.743,
    "heldBy": "share",
    "measured": {
-    "shareDb": 2.5,
-    "depthDb": 8.94,
-    "shortAtItLu": 1.85
+    "shareDb": 5.31,
+    "depthDb": 8.09,
+    "shortAtItLu": 0.68
    },
-   "why": "share",
-   "note": "deeper at the stab-punch merge (11-04), named at 3.01 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
+   "why": "margin"
   },
   {
    "link": "seed=6&v=2&spell=ti:0.95",
    "place": "ring tide",
-   "shortLu": 2.26,
+   "shortLu": 2.09,
    "trimDb": -3,
    "heldBy": "share",
    "measured": {
-    "shareDb": -1.62,
-    "depthDb": 9.23,
-    "shortAtItLu": 1.41
+    "shareDb": -1.64,
+    "depthDb": 9.21,
+    "shortAtItLu": 1.25
    },
    "why": "margin"
   },
   {
    "link": "seed=11&v=2&spell=ti:0.95",
    "place": "ring tide",
-   "shortLu": 2.26,
+   "shortLu": 2.17,
    "trimDb": -3,
    "heldBy": "share",
    "measured": {
-    "shareDb": -1.94,
+    "shareDb": -1.69,
     "depthDb": 8.84,
-    "shortAtItLu": 1.61
+    "shortAtItLu": 1.36
    },
-   "why": "share"
-  },
-  {
-   "link": "seed=4&v=2&spell=ze:0.80,sp:0.80",
-   "place": "ring spark+zephyr",
-   "shortLu": 4.46,
-   "trimDb": 1.052,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 2.49,
-    "depthDb": 7.14,
-    "shortAtItLu": 2.7
-   },
-   "why": "share",
-   "note": "named again at the trance-drawn merge (11-05), named at 3.65 LU under before stab-punch: since its stab gave way by the scene, its main reads still and takes long-main's half-break; the check reads a split theme off the plan before its split, the plan its trim was fitted on, where it stands past the line (stab-punch's bless read the split plan and saw it back inside); a loudness refit names it again"
+   "why": "margin"
   },
   {
    "link": "seed=4&v=2&spell=ze:0.80,gl:0.80",
@@ -329,25 +192,11 @@
    "trimDb": 1.158,
    "heldBy": "share",
    "measured": {
-    "shareDb": 3.64,
-    "depthDb": 6.54,
-    "shortAtItLu": 1.01
+    "shareDb": 6.04,
+    "depthDb": 4.06,
+    "shortAtItLu": 1.63
    },
-   "why": "margin",
-   "note": "deeper at the stab-punch merge (11-04), named at 2.66 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
-  },
-  {
-   "link": "seed=4&v=2&spell=ro:0.80,gl:0.80",
-   "place": "ring gleam+root",
-   "shortLu": 2.14,
-   "trimDb": 1.187,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 0.35,
-    "depthDb": 7.82,
-    "shortAtItLu": 2.7
-   },
-   "why": "share"
+   "why": "depth"
   },
   {
    "link": "seed=4&v=2&spell=ro:0.80,lo:0.80",
@@ -356,23 +205,22 @@
    "trimDb": 0.742,
    "heldBy": "share",
    "measured": {
-    "shareDb": 1.79,
-    "depthDb": 9.02,
-    "shortAtItLu": 2.24
+    "shareDb": 5.09,
+    "depthDb": 8.85,
+    "shortAtItLu": 0.68
    },
-   "why": "share",
-   "note": "deeper at the stab-punch merge (11-04), named at 2.93 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
+   "why": "margin"
   },
   {
    "link": "seed=4&v=2&spell=ti:0.80,lo:0.80",
    "place": "ring loom+tide",
-   "shortLu": 3.2,
+   "shortLu": 3.46,
    "trimDb": -2.534,
    "heldBy": "share",
    "measured": {
-    "shareDb": 0.33,
-    "depthDb": 10.67,
-    "shortAtItLu": 1.43
+    "shareDb": 2.87,
+    "depthDb": 10.61,
+    "shortAtItLu": 0
    },
    "why": "margin"
   },
@@ -383,25 +231,11 @@
    "trimDb": -2.534,
    "heldBy": "share",
    "measured": {
-    "shareDb": 0.24,
-    "depthDb": 10.12,
-    "shortAtItLu": 0.82
+    "shareDb": 3.77,
+    "depthDb": 10.58,
+    "shortAtItLu": 0
    },
-   "why": "margin",
-   "note": "deeper at the stab-punch merge (11-04), named at 2.54 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
-  },
-  {
-   "link": "seed=1&v=2&spell=em:0.80,ve:0.80",
-   "place": "ring veil+ember",
-   "shortLu": 2.25,
-   "trimDb": 0.834,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": -0.1,
-    "depthDb": 9.04,
-    "shortAtItLu": 2.86
-   },
-   "why": "share"
+   "why": "margin"
   },
   {
    "link": "seed=2&v=2&spell=em:0.80,ve:0.80",
@@ -410,61 +244,35 @@
    "trimDb": 1.241,
    "heldBy": "share",
    "measured": {
-    "shareDb": 2.26,
-    "depthDb": 10.08,
-    "shortAtItLu": 2
+    "shareDb": 2.81,
+    "depthDb": 9.04,
+    "shortAtItLu": 1.64
    },
    "why": "share"
-  },
-  {
-   "link": "seed=4&v=2&spell=em:0.90,ro:0.90",
-   "place": "ring emberxroot",
-   "shortLu": 3.2,
-   "trimDb": 1.3,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 1.03,
-    "depthDb": 8.05,
-    "shortAtItLu": 3.38
-   },
-   "why": "share"
-  },
-  {
-   "link": "seed=8&v=2&spell=sp:0.90,lo:0.90",
-   "place": "ring sparkxloom",
-   "shortLu": 2.35,
-   "trimDb": 1.342,
-   "heldBy": "share",
-   "measured": {
-    "shareDb": 4.46,
-    "depthDb": 6,
-    "shortAtItLu": 0.28
-   },
-   "why": "margin"
   },
   {
    "link": "seed=11&v=2&spell=sp:0.90,lo:0.90",
    "place": "ring sparkxloom",
-   "shortLu": 2.67,
-   "trimDb": 1.207,
+   "shortLu": 3.11,
+   "trimDb": -0.537,
    "heldBy": "share",
    "measured": {
-    "shareDb": 3.48,
-    "depthDb": 8.54,
-    "shortAtItLu": 1.16
+    "shareDb": 9.8,
+    "depthDb": 20.86,
+    "shortAtItLu": 0
    },
    "why": "margin"
   },
   {
    "link": "seed=12&v=2&spell=ti:0.90,ze:0.90",
    "place": "ring zephyrxtide",
-   "shortLu": 2.09,
+   "shortLu": 2.08,
    "trimDb": -3,
    "heldBy": "share",
    "measured": {
-    "shareDb": -0.49,
-    "depthDb": 10.79,
-    "shortAtItLu": 0.55
+    "shareDb": -0.35,
+    "depthDb": 10.9,
+    "shortAtItLu": 0.46
    },
    "why": "margin"
   },
@@ -472,24 +280,131 @@
    "link": "seed=4&v=2&spell=gl:0.90,ve:0.90",
    "place": "ring gleamxveil",
    "shortLu": 3.44,
-   "trimDb": 1.188,
+   "trimDb": 1.55,
    "heldBy": "share",
    "measured": {
-    "shareDb": 2.42,
-    "depthDb": 8.37,
-    "shortAtItLu": 1.93
+    "shareDb": 5.37,
+    "depthDb": 6.56,
+    "shortAtItLu": 0.9
    },
-   "why": "share",
-   "note": "deeper at the stab-punch merge (11-04), named at 2.75 LU under before: its stab lane speaks in phrases and steps back under its ceiling, and its trim is held by its headroom, so the theme plays quieter by what the stab gave; a loudness refit names it again"
+   "why": "margin"
   },
   {
-   "link": "seed=9&v=2&spell=sp:0.95",
+   "link": "seed=8&v=2&spell=ro:0.95",
+   "place": "ring root",
+   "shortLu": 2.37,
+   "trimDb": 2.904,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 4.67,
+    "depthDb": 7.27,
+    "shortAtItLu": 1.2
+   },
+   "why": "margin"
+  },
+  {
+   "link": "seed=9&v=2&spell=ro:0.95",
+   "place": "ring root",
+   "shortLu": 4.53,
+   "trimDb": 1.275,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 6.2,
+    "depthDb": 9.98,
+    "shortAtItLu": 1.39
+   },
+   "why": "margin"
+  },
+  {
+   "link": "seed=6&v=2&spell=sp:0.95",
    "place": "ring spark",
-   "shortLu": 2.75,
-   "trimDb": 2.711,
-   "heldBy": "stab",
-   "why": "stab",
-   "note": "named by hand at the stab-punch merge (11-04): inside the line before it (trim 3.33); its stab lane now speaks in phrases (36 hits, stepped back 5.6 dB under its ceiling, before the trim), and the trim reads 2.71; the fit data the --names report reads (tmp/analysis/headroom-front.json) is not in this tree, so why the trim reads lower waits for the next loudness refit"
+   "shortLu": 2.43,
+   "trimDb": -2.548,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 4.75,
+    "depthDb": 6.25,
+    "shortAtItLu": 0
+   },
+   "why": "margin"
+  },
+  {
+   "link": "seed=8&v=2&spell=sp:0.95",
+   "place": "ring spark",
+   "shortLu": 3.14,
+   "trimDb": -0.576,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 9.88,
+    "depthDb": 20.36,
+    "shortAtItLu": 0
+   },
+   "why": "margin"
+  },
+  {
+   "link": "seed=11&v=2&spell=sp:0.95",
+   "place": "ring spark",
+   "shortLu": 3.14,
+   "trimDb": -0.585,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 9.8,
+    "depthDb": 20.86,
+    "shortAtItLu": 0
+   },
+   "why": "margin"
+  },
+  {
+   "link": "seed=12&v=2&spell=sp:0.95",
+   "place": "ring spark",
+   "shortLu": 2.99,
+   "trimDb": -0.386,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 9.29,
+    "depthDb": 19.68,
+    "shortAtItLu": 0
+   },
+   "why": "margin"
+  },
+  {
+   "link": "seed=12&v=2&spell=ze:0.80,sp:0.80",
+   "place": "ring spark+zephyr",
+   "shortLu": 3.01,
+   "trimDb": -0.413,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 9.29,
+    "depthDb": 19.7,
+    "shortAtItLu": 0
+   },
+   "why": "margin"
+  },
+  {
+   "link": "seed=12&v=2&spell=sp:0.90,lo:0.90",
+   "place": "ring sparkxloom",
+   "shortLu": 2.96,
+   "trimDb": -0.324,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 9.29,
+    "depthDb": 19.68,
+    "shortAtItLu": 0
+   },
+   "why": "margin"
+  },
+  {
+   "link": "seed=4&v=2&spell=em:0.90,ro:0.90",
+   "place": "ring emberxroot",
+   "shortLu": 3.7,
+   "trimDb": 1.785,
+   "heldBy": "share",
+   "measured": {
+    "shareDb": 1.83,
+    "depthDb": 5.61,
+    "shortAtItLu": 3.67
+   },
+   "why": "share"
   }
  ]
 }

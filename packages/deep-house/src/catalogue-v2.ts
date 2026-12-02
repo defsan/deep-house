@@ -236,6 +236,24 @@ export const AWAITING: ReadonlyArray<{ id: string; since: string; for: string }>
   { id: 'sawStabDark', since: '2026-11-03', for: 'a dark detuned noise-saw stab with a falling filter, crushed and driven, no octave' },
   // its eighth pass (11-04): the marimba ground by the birds, played where the dark fronts' rule colours an accent
   { id: 'marimbaGrit', since: '2026-11-04', for: 'the marimba ground: wooden partials computed once a pitch, crushed, taped and smeared by the note' },
+  // round bigbeat-voices (11-06): the broken places' own voices, fitted to the big beat records' parts, his to pick
+  { id: 'sawBrass', since: '2026-11-06', for: 'a bright brassy saw lead peaking near 2 kHz' },
+  { id: 'callSlide', since: '2026-11-06', for: 'a high near-pure call that slides in and falls off' },
+  { id: 'callSlidePure', since: '2026-11-06', for: 'the sliding call, purer' },
+  { id: 'callSlideRaw', since: '2026-11-06', for: 'the sliding call, brighter and rawer' },
+  { id: 'callSlideTremble', since: '2026-11-06', for: 'the sliding call, trembling' },
+  { id: 'bassPulseZap', since: '2026-11-06', for: 'the buzzing pulse bass, a resonant zap on each strike' },
+  { id: 'bassPulseZapDark', since: '2026-11-06', for: 'the zapping pulse bass, darker' },
+  { id: 'bassPulseZapHard', since: '2026-11-06', for: 'the zapping pulse bass, brighter, a harder zap' },
+  { id: 'bassPulseZapWide', since: '2026-11-06', for: 'the zapping pulse bass, its width moving' },
+  { id: 'stabGate', since: '2026-11-06', for: 'a gated band stab: a low saw stack cut to sixteenths, its band dark or bright by the note' },
+  { id: 'stabGateBright', since: '2026-11-06', for: 'the gated band stab, its bright band' },
+  { id: 'stabGateRaw', since: '2026-11-06', for: 'the gated band stab, dark and raw' },
+  { id: 'stabGateRawBright', since: '2026-11-06', for: 'the gated band stab, bright and raw' },
+  { id: 'stabGateSweep', since: '2026-11-06', for: 'the gated band stab, its band falling on each stab' },
+  { id: 'brassBend', since: '2026-11-06', for: 'a bending FM brass lead, loudest at 1.7-2.4 kHz' },
+  { id: 'brassBendRaw', since: '2026-11-06', for: 'the bending brass, brighter and rawer' },
+  { id: 'brassBendSoft', since: '2026-11-06', for: 'the bending brass, darker and softer' },
 ].map((e) => Object.freeze(e)));
 
 /**
@@ -267,6 +285,8 @@ export const BY_PLACE: ReadonlyArray<{ id: string; since: string; for: string }>
   { id: 'supersawGrit', since: '2026-10-28', for: 'the hook at the trance corner and the house\'s leak: a struck, gritty supersaw chopping chords (the gallop and the gated chords)' },
   // trance-drawn (11-04): the smooth supersaw, the trance corner's peak voice, played by its techniques (`src/trance-drawn.ts`) and by no list
   { id: 'supersawSmooth', since: '2026-11-04', for: 'the peak of a trance-corner track: a held wall of nine drifting saws, the fizz rolled off' },
+  // trance-bass (11-12): the trance corner's own bass, played by its bass row's draws (`BASS_SOUND`, `src/bass-lines.ts`) and by no list
+  { id: 'bassSawStruck', since: '2026-11-12', for: 'the bass at the trance corner: a struck saw thrown open on each note and falling over an eighth, a sine under it' },
   { id: 'kickKnock', since: '2026-10-04', for: 'the kick at the deep half-time place, a punch over the bass line rather than the sub under it (round DUB-1)' },
   { id: 'reeseWobble', since: '2026-10-04', for: 'the bass at the deep half-time place, a sine carrying the low end under saws swept on the grid (round DUB-1)' },
   { id: 'reeseSub', since: '2026-10-05', for: 'the line at a fast broken beat, a sine that glides and wobbles on the eighths under a faint swept pair of saws (round DNB-5)' },
@@ -328,6 +348,81 @@ export const BY_PLACE: ReadonlyArray<{ id: string; since: string; for: string }>
   { id: 'airTop', since: '2026-11-02', for: 'an air bed above the hats that comes and goes on the form, ducked on the kick' },
   { id: 'airRise', since: '2026-11-02', for: 'air above 9 kHz held over a break\'s last bars, cut dead on the downbeat' },
   { id: 'airArc', since: '2026-11-02', for: 'arcs of resonant noise for a beatless stretch' },
+  // snare-real (11-05): the broken kit's snare, swapped in by rule (`BROKEN_KIT_SOUNDS`), and the private tier's
+  // candidates for it (`snare=`), so no list draws them and no seed moves
+  // breaks-merge-check (11-09): the bright piano's pluck, swapped in by rule where the kit is in front (`KIT_IN_FRONT_SOUNDS`)
+  { id: 'brightPianoBreak', since: '2026-11-09', for: 'the bright piano as a pluck where the kit is in front: no aftersound, its strike as it was before round piano-pool' },
+  { id: 'snareBreak', since: '2026-11-05', for: 'the broken kit\'s snare, fitted to the big beat benchmark: a head ringing at 274 Hz, wires as loud as it and bright from the stick, a short room' },
+  { id: 'snareBreakA', since: '2026-11-05', for: 'the break snare\'s first revision, beside its refit to the big beat benchmark' },
+  { id: 'snareBreakSquash', since: '2026-11-05', for: 'the refit break snare squashed harder, its wires held longer: the snare as it sits in the benchmark\'s drops' },
+  { id: 'snareBreakLow', since: '2026-11-05', for: 'the refit break snare tuned low with a longer body: where the catalog\'s source 12 c pulls' },
+  // bigbeat-sound (11-05): the broken kit's kick and hats fitted to the big beat benchmark, on the private switch only
+  { id: 'subBreak', since: '2026-11-06', for: 'the bass under a sampled break: a sine and a quiet octave struck each note and held lower, clean and mono' },
+  { id: 'kickBreak', since: '2026-11-05', for: 'a kick off a sampled break: a long fall from about 200 Hz to 58, a driven body and a click' },
+  { id: 'kickBreakRoot', since: '2026-11-10', for: 'a sampled break\'s kick as Root voices it past the house: one kick whose body moves with Root, a still sub under the punch, then a long squashed fall onto 55 Hz' },
+  { id: 'hatBreak', since: '2026-11-05', for: 'a hat off a sampled break: darker and shorter than the loose hat' },
+  // breaks-kit (11-06): the broken kit's closed hat, swapped in by rule where the kit is in front (`src/break-kit.ts`)
+  { id: 'hatBreakClosed', since: '2026-11-06', for: 'a closed hat off a sampled break: the break hat\'s colour with a short ring' },
+  // breaks-drive (11-09): the break hat with the loose hat's ring, the drive sketch's open hat (`drive=`, `src/break-kit.ts`)
+  { id: 'hatBreakOpen', since: '2026-11-09', for: 'an open hat off a sampled break: the break hat\'s colour with the loose hat\'s ring' },
+  // bigbeat-ensembles (11-06): the buzzing riff family, the struck core's riff (`recipes/ensembles/the-struck-core.json`): its
+  // role's own voices, drawn inside the ensemble's zone at the broken driving place and by no list; the birds choose the letter
+  { id: 'riffBuzz', since: '2026-11-06', for: 'a buzzing mid-bass riff: close saws under a resonant corner, the fundamental held low, driven after the filter' },
+  { id: 'riffGrowl', since: '2026-11-06', for: 'the buzzing riff as an FM buzz through a fixed mouth at 300 Hz and 1.9 kHz, mono' },
+  { id: 'riffClav', since: '2026-11-06', for: 'the buzzing riff as a saturated saw pair and narrow pulse with a bell at 1.9 kHz, mono' },
+  { id: 'riffBuzzDark', since: '2026-11-06', for: 'the buzzing riff, darker: its corner falling on each note' },
+  { id: 'riffBuzzRaw', since: '2026-11-06', for: 'the buzzing riff, rawer: wider, crushed, more breath' },
+  // bigbeat-grit-voices (11-11): the broken driving place's own voices (`recipes/arrangement/place-voices.json`, the row its lane-sound
+  // entry names; `src/place-voices.ts`), drawn by the birds and by no list: the mined families his ear
+  // kept (the pads, the sine organ, the pluck, the warm struck bass), out of AWAITING, and the round's gritty ones (computed bodies)
+  { id: 'grainEnsemble', since: '2026-11-06', for: 'a bright held pad: grains of a saw-like tone, one pitch a note, each a little off it' },
+  { id: 'grainEnsembleDark', since: '2026-11-06', for: 'the grain ensemble, darker and warmer' },
+  { id: 'grainEnsembleWide', since: '2026-11-06', for: 'the grain ensemble, its grains wandering further off the note' },
+  { id: 'grainEnsembleSwing', since: '2026-11-06', for: 'the grain ensemble swinging about 25 cents twice a second' },
+  { id: 'sawEnsemble', since: '2026-11-06', for: 'a bright held pad as a twelve-saw stack through a four-line ensemble' },
+  { id: 'grainAir', since: '2026-11-06', for: 'a bright airy grain pad, loudest high up' },
+  { id: 'grainAirWarm', since: '2026-11-06', for: 'the airy grain pad, warmer' },
+  { id: 'organSine', since: '2026-11-06', for: 'a held sine organ: near-pure drawbars under a 1 kHz lid' },
+  { id: 'organSineBright', since: '2026-11-06', for: 'the sine organ, brighter' },
+  { id: 'organRotary', since: '2026-11-06', for: 'a held organ under a low lid, its rotary turning' },
+  { id: 'organSineSwell', since: '2026-11-06', for: 'the sine organ, swelling into each chord' },
+  { id: 'pluckSine', since: '2026-11-06', for: 'a high near-sine pluck, struck and falling' },
+  { id: 'pluckSineBright', since: '2026-11-06', for: 'the high pluck, brighter' },
+  { id: 'pluckSineRound', since: '2026-11-06', for: 'the high pluck, rounder and longer' },
+  { id: 'pluckString', since: '2026-11-06', for: 'a plucked string, damped, its lower notes rich and its high ones near pure' },
+  { id: 'bassWarm', since: '2026-11-06', for: 'a warm struck bass: a saw and a square under a low corner, driven' },
+  { id: 'bassWarmDark', since: '2026-11-06', for: 'the warm struck bass, darker' },
+  { id: 'bassWarmRaw', since: '2026-11-06', for: 'the warm struck bass, rawer' },
+  { id: 'bassWarmMoving', since: '2026-11-06', for: 'the warm struck bass, its corner breathing' },
+  { id: 'riffAmp', since: '2026-11-11', for: 'a plucked string driven through an amplifier and a cabinet: the note with its fifth strummed beside it, the pick bright and the body dark, short notes under the palm' },
+  { id: 'riffAmpDark', since: '2026-11-11', for: 'the driven string, darker: a duller string under the palm, a smaller cabinet, less gain' },
+  { id: 'riffAmpRaw', since: '2026-11-11', for: 'the driven string, rawer: three stages of gain, lopsided, the breath loud in front of them, the body held open' },
+  { id: 'riffAmpOpen', since: '2026-11-11', for: 'the driven string, open: a ringing string with its fifth and octave strummed, one stage of gain, a brighter cabinet' },
+  { id: 'riffAmpCrush', since: '2026-11-11', for: 'the driven string off a sampler and a worn tape: held at a low rate and eight bits, the tape wandering and hissing' },
+  { id: 'bassGrowl', since: '2026-11-11', for: 'a bass that growls on its own: two saws, a pulse, a quiet fifth and a sine under them driven into a resonant low-pass that saturates in its loop, then an amplifier and a bass cabinet; struck over its note and falling onto it' },
+  { id: 'bassGrowlDark', since: '2026-11-11', for: 'the growling bass, darker: a lower corner, less resonance and gain, a smaller cabinet' },
+  { id: 'bassGrowlRaw', since: '2026-11-11', for: 'the growling bass, rawer: a harder drive into the filter, two stages of gain, a converter over it' },
+  { id: 'bassGrowlMoving', since: '2026-11-11', for: 'the growling bass, its corner wobbling on the eighths' },
+  { id: 'stabDirt', since: '2026-11-11', for: 'a dirty stab: a saw stack through a mouth, an amplifier and a small cabinet, then a converter at a low rate; one body an octave, the keys between re-pitched as a sampler plays them' },
+  { id: 'stabDirtBrass', since: '2026-11-11', for: 'the dirty stab as brass: a narrow pulse blown through a struck, pushed filter and a driven horn band' },
+  { id: 'stabDirtCrush', since: '2026-11-11', for: 'the dirty stab, crushed: six bits at a low rate off a hissing tape' },
+  { id: 'pluckGround', since: '2026-11-11', for: 'a ground pluck: a dark string that rings long, lightly driven under a band limit; its second body saturated, held at a low rate, rounded and in grains, and every note walks from the plain body into the ground one. No pitch moves' },
+  { id: 'pluckGroundDark', since: '2026-11-11', for: 'the ground pluck, darker: a duller string, a lower band, a lower rate' },
+  { id: 'pluckGroundWood', since: '2026-11-11', for: 'the ground pluck as struck wood: three wooden partials and a knock, shorter, more of it in grains' },
+  { id: 'pluckGroundRaw', since: '2026-11-11', for: 'the ground pluck, rawer: five bits at a low rate off a hot tape, ground from its strike' },
+  { id: 'swellGround', since: '2026-11-11', for: 'a ground swell: a tight saw stack and noise, driven under a band limit, swelling in; its ground body takes over across the hold, so a held chord thickens and never sweeps' },
+  { id: 'swellGroundDark', since: '2026-11-11', for: 'the ground swell, darker' },
+  { id: 'padTapeClean', since: '2026-11-11', for: 'the tape pad, clean: a light tape, no hiss and no converter: the held layer where two lanes of a theme are driven already' },
+  { id: 'organAmp', since: '2026-11-11', for: 'a drawbar organ through an amplifier: the wheels leaking, the key clicking into the drive, the cabinet over it and a little tape' },
+  { id: 'organAmpDark', since: '2026-11-11', for: 'the amplified organ, darker: the low drawbars, less gain, a low lid' },
+  { id: 'organAmpRaw', since: '2026-11-11', for: 'the amplified organ, rawer: two lopsided stages, a converter over it' },
+  { id: 'wallAmp', since: '2026-11-11', for: 'a held wall: a saw stack with its fifth and octave, never still, driven hard through an amplifier and a cabinet, looped' },
+  { id: 'wallAmpDark', since: '2026-11-11', for: 'the held wall, darker: less gain under a low lid' },
+  { id: 'padTape', since: '2026-11-11', for: 'a pad off a worn tape: five drifting saws, wow and flutter, the tape saturating and hissing, a twelve-bit converter' },
+  { id: 'padTapeDark', since: '2026-11-11', for: 'the tape pad, darker and hotter' },
+  { id: 'padTapeWorn', since: '2026-11-11', for: 'the tape pad, worn: deeper wow, eight bits at a low rate, more hiss' },
+  { id: 'scratchHand', since: '2026-11-11', for: 'a scratch: a shouted vowel re-read by a hand going forward and back, driven and sampled' },
+  { id: 'washJet', since: '2026-11-11', for: 'a wash: noise over a detuned stack with a resonant band swept down and back up across it' },
 ].map((e) => Object.freeze(e)));
 
 const AWAITING_IDS = new Set<string>(AWAITING.map((a) => a.id));
@@ -742,6 +837,26 @@ export const BREAKS_BACKBEAT_VOICES: readonly Entry[] = Object.freeze([
   Object.freeze({ v: 'snare', w: 1 }),
 ]);
 
+/**
+ * **The broken kit's own snare** (round snare-real, his word 11-05: *"our snare sound is pretty fake, so it makes the
+ * drums cheap"*): where the kit is broken and the drums are the front, the snare it drew plays as a snare off a
+ * sampled break — a head of several modes, wires that buzz with it, the stick, a lean drive and a short room
+ * (`sounds/drum/snareBreak.json`), fitted to the big beat benchmark in round bigbeat-sound. A sound swap on the events after every figure is laid, so the hit keeps its step,
+ * its level and its trim, and every admission and the cast count the drawn snare (`EventMeta.drawn`). A place's own
+ * drums swap first (the crack at the fast broken places), so this reaches only the snare they left.
+ */
+export const BROKEN_KIT_SOUNDS: Readonly<Record<string, string>> = Object.freeze({ snare: 'snareBreak' });
+
+/**
+ * **The kit in front's own sounds** (round breaks-review, pass 4, his ear 11-05 on Drive - Eli's Ignition: *"before,
+ * this track had its cool drive due to pronounced piano rhythmical patterns ... now drums, hats and piano somewhere
+ * far"*; forked in round breaks-merge-check, 11-09): where the kit is in front (`kitInFront`, `src/broken-mix.ts`: a
+ * broken kit drawn forward by Spark at the house's pace), the bright piano plays as its pluck
+ * (`sounds/keyboard/brightPianoBreak.json`: no aftersound, its strike 7.9 dB up), so the house's bright piano keeps
+ * the aftersound of round piano-pool. A sound swap on the events, as the broken kit's snare is.
+ */
+export const KIT_IN_FRONT_SOUNDS: Readonly<Record<string, string>> = Object.freeze({ brightPiano: 'brightPianoBreak' });
+
 // --- the gate's walk ---------------------------------------------------------
 //
 // One row per list, the same shape `src/catalogue.ts`'s `candidateLists` has,
@@ -763,6 +878,10 @@ export interface CatalogueListsV2 extends CatalogueLists {
   /** derive-lite's two: the authored breaks, and who plays their backbeat */
   breakMasks: readonly BreakRow[];
   breaksBackbeatVoices: readonly Entry[];
+  /** the broken kit's own sounds (round snare-real): a drawn voice to the row it plays as where the kit is broken */
+  brokenKitSounds?: Readonly<Record<string, string>>;
+  /** the kit in front's own sounds (round breaks-merge-check): a drawn voice to the row it plays as where the kit is in front */
+  kitInFrontSounds?: Readonly<Record<string, string>>;
   /** PLAN-MOTIF T1's two: which register states the theme, and which family it is */
   motifRegisters: readonly Weighted<string>[];
   motifFamilies: readonly Weighted<string>[];

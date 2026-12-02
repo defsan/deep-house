@@ -27,7 +27,7 @@
 import { fileURLToPath } from 'node:url';
 import { planTheme, recipesFor } from '../src/mix.ts';
 import { programOf } from '../src/performance.ts';
-import { GROUPS, lanePart, lanesOfTheme } from '../src/machine/model.ts';
+import { GROUPS, lanePart, lanesOfTheme, sourceRows } from '../src/machine/model.ts';
 import { layoutCanvas } from '../src/machine/layout.ts';
 import { density } from '../src/machine/look.ts';
 import { joinParts, describeGraph, describeDeck, describeMaster } from '@deep-house/engine/describe';
@@ -56,7 +56,7 @@ export function planned(seed, theme, strategy, spell = '') {
 
 /** The machine at a bar of a planned theme, joined as `describeMachine` joins it at rest. */
 export function partOf(track, bar) {
-  const lanes = lanesOfTheme({ track, bar });
+  const lanes = sourceRows(lanesOfTheme({ track, bar }), track);
   const part = joinParts(lanePart(lanes, false),
     describeGraph(null, withStage(settingsOf(track)), returnsOf(programOf(track).events)), describeDeck(null), describeMaster(null));
   part.nodes.push({ id: 'sink', label: 'OUTPUT', kind: 'output', stage: 'output', made: '—', readings: [], state: 'idle' });

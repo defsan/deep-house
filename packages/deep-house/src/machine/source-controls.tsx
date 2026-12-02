@@ -794,7 +794,7 @@ export function InsertControl({ lane, treatment, width, height }: { lane: string
  * through among them) — through the desk's own resets, one ledger line a layer
  * as each writes it. Dark (disabled) while nothing on the popover is moved.
  */
-function StripReset({ control, voices, timbres, label }: { control: Control; voices: string[]; timbres: Record<string, string[]>; label: string }) {
+function StripReset({ control, voices, timbres, label, strip }: { control: Control; voices: string[]; timbres: Record<string, string[]>; label: string; strip?: string }) {
   const mix = useMix(control);
   const state = useDesk(control);
   const desk = deskFor(control);
@@ -813,7 +813,7 @@ function StripReset({ control, voices, timbres, label }: { control: Control; voi
   // move away under a focused reset, and a disabled button dropped the focus out of the popover to the page
   return (
     <button type="button" {...keyHelp('key:reset')} className="desk-reset" aria-label={`Reset ${label}`} aria-disabled={!mixed && !devices.length}
-      onClick={() => { if (mixed) desk.resetGroup(voices, label); for (const v of devices) desk.resetDevice(v); }}>reset</button>
+      onClick={() => { if (mixed) desk.resetGroup(voices, label, strip); for (const v of devices) desk.resetDevice(v); }}>reset</button>
   );
 }
 
@@ -823,8 +823,10 @@ function StripReset({ control, voices, timbres, label }: { control: Control; voi
  *
  * @param width the row's width: the strip stands at its right edge
  */
-export function SourceControls({ control, voices, timbres = {}, label, width, height }: {
+export function SourceControls({ control, voices, timbres = {}, label, width, height, strip }: {
   control: Control; voices: string[]; timbres?: Record<string, string[]>; label: string; width: number; height: number;
+  /** the strip's key, which its presses follow into the next theme (`Desk.follow`): the part it plays, or the parts it stands for */
+  strip: string;
 }) {
   const mix = useMix(control);
   const desk = deskFor(control);
@@ -842,9 +844,9 @@ export function SourceControls({ control, voices, timbres = {}, label, width, he
   return (
     <g className="desk-strip" style={{ touchAction: 'manipulation' }}>
       <Key reach x={x0} y={y} text="M" name={`Mute ${label}`} on={all('mute')} lit={LIT.mute} disabled={none} pressed={all('mute')}
-        act={() => desk.toggle('mute', voices, label)} title={`Mute ${label}: ${say}. A shared instrument follows this everywhere.`} />
+        act={() => desk.toggle('mute', voices, label, strip)} title={`Mute ${label}: ${say}. A shared instrument follows this everywhere.`} />
       <Key reach x={x0 + HIT_W + HIT_GAP} y={y} text="S" name={`Solo ${label}`} on={all('solo')} lit={LIT.solo} disabled={none} pressed={all('solo')}
-        act={() => desk.toggle('solo', voices, label)} title={`Solo ${label}: ${say}. Solos add up; a mute wins.`} />
+        act={() => desk.toggle('solo', voices, label, strip)} title={`Solo ${label}: ${say}. Solos add up; a mute wins.`} />
       <g ref={level}>
         <Key reach x={x0 + 2 * (HIT_W + HIT_GAP)} y={y} w={LEVEL_W} text={`${pct} %`} name={`Strip ${label}`} glyph
           on={false} lit={INK.bright} disabled={none} haspopup expanded={open}
@@ -866,8 +868,8 @@ export function SourceControls({ control, voices, timbres = {}, label, width, he
           })}
           <div className="desk-keys">
             <button type="button" {...keyHelp('key:dry')} className={`desk-toggle${all('dry') ? ' on' : ''}`} aria-pressed={all('dry')} aria-label={`Dry ${label}`}
-              onClick={() => desk.toggle('dry', voices, label)}>{all('dry') ? 'sends off' : 'sends on'}</button>
-            <StripReset control={control} voices={voices} timbres={timbres} label={label} />
+              onClick={() => desk.toggle('dry', voices, label, strip)}>{all('dry') ? 'sends off' : 'sends on'}</button>
+            <StripReset control={control} voices={voices} timbres={timbres} label={label} strip={strip} />
           </div>
           {voices.map((v) => <DevicePanel key={v} control={control} voice={v} timbres={timbres[v] ?? NO_TIMBRES} />)}
           {/* the tools on one line (DESK-UX1): the name at the left, the key at the right, and the status under them only while there is one */}
@@ -927,11 +929,11 @@ export function BusControls({ control, bus, voices, width }: { control: Control;
             {(['mute', 'solo', 'dry'] as const).map((k) => (
               <button key={k} type="button" {...keyHelp(`key:${k}`)} className={`desk-toggle ${k}${all(k) ? ' on' : ''}`} aria-pressed={all(k)}
                 aria-label={`${k === 'dry' ? 'Dry' : k === 'mute' ? 'Mute' : 'Solo'} bus ${bus}`}
-                onClick={() => desk.toggle(k, voices, what)}>{k === 'dry' ? 'sends off' : k === 'mute' ? 'M' : 'S'}</button>
+                onClick={() => desk.toggle(k, voices, what, `bus:${bus}`)}>{k === 'dry' ? 'sends off' : k === 'mute' ? 'M' : 'S'}</button>
             ))}
             <button type="button" {...keyHelp('key:reset')} className="desk-reset" aria-label={`Reset bus ${bus}`}
               disabled={!voices.some((v) => sourceLevel(mix, v) !== 1 || mix.mute.includes(v) || mix.solo.includes(v) || mix.dry.includes(v))}
-              onClick={() => desk.resetGroup(voices, what)}>reset</button>
+              onClick={() => desk.resetGroup(voices, what, `bus:${bus}`)}>reset</button>
           </div>
           <p>{voices.length} on it this theme: {voices.join(', ')}.</p>
         </Popover>
@@ -972,7 +974,7 @@ export function BandControl({ control, band, label, width, height }: { control: 
           <div className="desk-keys desk-under">
             <button type="button" {...keyHelp('key:room')} className="desk-reset" aria-label={`Room ${label}`} onClick={() => desk.setBand(band, 0)} disabled={!lean}>reset to {room!.toFixed(1)} dB</button>
           </div>
-          <p>A lean over the room this seed plays in. It goes back to the room when a cast arrives and when the view closes; one made while a cast is arriving is leant once it lands.</p>
+          <p>A lean over the room this seed plays in, kept until reset. It goes back to the room while a cast arrives and is leant again once it lands.</p>
         </Popover>
       ) : null}
     </g>
@@ -983,7 +985,11 @@ export function BandControl({ control, band, label, width, height }: { control: 
 export function ResetAll({ control, x, y }: { control: Control; x: number; y: number }) {
   const mix = useMix(control);
   const state = useDesk(control);
-  const dirty = control.sourceMixOn || Object.keys(state.bands).length > 0 || Object.keys(state.device).length > 0 || Object.keys(state.stage).length > 0;
+  // and what waits to be leant (a reload with the page stopped, a Pause, a cast) or is kept aside for another room:
+  // kept, so RESET is what clears it (the 11-18 review)
+  const dirty = control.sourceMixOn || Object.keys(state.bands).length > 0 || Object.keys(state.waits).length > 0
+    || Object.keys(state.device).length > 0 || Object.keys(state.stage).length > 0
+    || Object.keys(state.aside.device).length > 0 || Object.keys(state.aside.stage).length > 0;
   void mix;
   return (
     <g style={{ touchAction: 'manipulation' }}>

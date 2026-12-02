@@ -255,12 +255,13 @@ export function stringNote(ctx: BaseAudioContext, into: AudioNode, time: number,
 }
 
 /** The felt hammer at play: a short low knock where today's hammer was a band of hiss. */
-export function feltHammer(ctx: BaseAudioContext, into: AudioNode, time: number, hz: number, vel: number, hammerLevel: number, F: FeltHammer, touch = 0): void {
+export function feltHammer(ctx: BaseAudioContext, into: AudioNode, time: number, hz: number, vel: number, hammerLevel: number, F: FeltHammer, touch = 0, colour = vel): void {
   const ham = noiseSource(ctx, time, F.decay + 0.02);
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
   // (round voice-homes) a harder strike's felt is brighter as well as louder, by the string's touch
-  lp.frequency.value = Math.min(F.top, F.hz + hz * F.track) * Math.max(0.3, 1 + touch * (vel - 0.6));
+  // (round bird-glides) ...of the strike its colour is (`colour`: the note's own velocity unless a bird moved the colour)
+  lp.frequency.value = Math.min(F.top, F.hz + hz * F.track) * Math.max(0.3, 1 + touch * (colour - 0.6));
   lp.Q.value = 0.9;
   const g = ctx.createGain();
   g.gain.value = 0;

@@ -1,0 +1,257 @@
+{
+  "schema": 1,
+  "kind": "arrangement",
+  "round": "techno-acid-line",
+  "revision": 2,
+  "id": "acid-line",
+  "note": "The resonant line's grammar, where a place's bass row names it (`line`): the lane plays an acid line, not the house's held bass. Public knowledge of how a resonant line is programmed: a one- or two-bar cell of sixteenths with rests, the two half bars alike with a step or two moved, most notes on the bar's home, an octave jump and a few scale tones, accents that throw the filter, slides that tie two notes into one envelope, a short gate. Repeated with small things: a turn in most four-bar phrases, on the bar a theme's habit and the phrase's own draw give it, a bigger answer every eighth, the cell moved a step or a pitch from section to section, a longer slide into a held note now and then. The filter is a hand on the knob across the section (`sweep`, a note control on the voice: under the corner the birds set), closed in the intro and the breakdown, opening into a build, and carried over a section line the line plays through. Each theme draws its own cell, stance, turns and sweeps off its own stream; the birds lean them: Spark the notes and the accents, Ember the octave jumps, Loom the slides, Veil how often the line moves, Zephyr how far the filter opens. Root is the weight (the voice's sub, the place row's `mass`) and is not read here, so the line is the same at every Root. Nothing here names a genre, a place, a seed or a record.",
+  "says": {
+    "register": "the home folded into this MIDI window (E1 to D#2), so the line's sub is where the house's sits",
+    "notes": "notes in a bar from Spark at nought to Spark at one, the draw moving it one either way; a rolling line plays them all between the kicks, a straight one gives one a half bar to the beat",
+    "stance": "where the kick is: `straight` strikes the beat too (the one always, the third beat by the beat's weight), `rolling` leaves the beat's sixteenth to the kick; either way the drawn notes sit between the kicks (measured on the tile: a line with half its notes under the kicks read half the sub's weight inside the mix)",
+    "positions": "a step's weight by its place in the beat: the beat, the e, the and, the a",
+    "pitch": "the share of notes on home; the octave's share from Ember at nought to one; the rest scale tones by weight, snapped into the key's scale",
+    "accents": "accents in a bar from Spark at nought to one, favouring the offbeat sixteenths and the octave",
+    "slides": "slides in a bar from Loom at nought to one, onto a note on the very next step, a pitch change twice as likely as a tie",
+    "gate": "a plain note's length in sixteenths; a slid note holds to the next and `overlap` into it",
+    "vel": "plain, accented",
+    "twoBar": "the share of themes whose cell is two bars, the second answering the first",
+    "turns": "a turn: notes [step, semitones over home, accent, slide] from the turn's first step on, written over the end of the bar it falls on",
+    "turnAt": "where the turn falls in a four-bar phrase: `habit`, the bar (0 to 3) a theme's turns mostly fall on, by weight, drawn once a theme; `stay`, the chance a phrase keeps to the habit (the rest fall on another of the bars), and `skip`, the chance it has no turn, each from Veil at nought to Veil at one; a phrase that ends in the bigger answer has no turn, and a section's last phrase turns on its last bar",
+    "portamento": "the longer slide, now and then: `bars`, the share of bars in which one slide onto another pitch with room after it bends slowly into a held note, from Loom at nought to Loom at one; `glide`, the bend's time in sixteenths (drawn between the two); `hold`, the held note's most in sixteenths (stopped short of the next note and of the next kick) and `least`, the room it needs",
+    "answerEvery": "bars between the bigger answers (the second half redrawn): the first under Veil 0.5, the second from it",
+    "sweep": "the filter's movement as a factor on the corner, in octaves: `closed` to `open` (from Zephyr at nought to one), a shape drawn per groove; the intro rides up from closed and the outro down to it, the breakdown stays under `breakdownTop` of the way, a build rises to open; `ride`: where the line plays straight through a section line the hand is carried over it (the next shape from where the filter stands: a rise met open comes down, an arch met open dips and returns, a wave goes on), and between two grooves the change of shape sits `offsets` bars off the line (by weight, each shape keeping `least` bars); an intro, an outro, a breakdown or a build is met over `meet` bars; where the line stops the hand starts closed again",
+    "mutations": "a section after the first plays the cell with this many small things moved (a step, a pitch, an accent), [the second section, the later ones]"
+  },
+  "register": [
+    28,
+    39
+  ],
+  "notes": [
+    6,
+    13
+  ],
+  "stance": {
+    "straight": 0.4,
+    "rolling": 0.6
+  },
+  "positions": {
+    "straight": [
+      0.5,
+      0.9,
+      1.0,
+      0.85
+    ],
+    "rolling": [
+      0,
+      1.0,
+      1.0,
+      0.9
+    ]
+  },
+  "pitch": {
+    "home": 0.62,
+    "octave": [
+      0.06,
+      0.26
+    ],
+    "tones": [
+      [
+        7,
+        1.0
+      ],
+      [
+        10,
+        1.0
+      ],
+      [
+        3,
+        0.9
+      ],
+      [
+        5,
+        0.6
+      ],
+      [
+        -2,
+        0.5
+      ],
+      [
+        1,
+        0.25
+      ]
+    ]
+  },
+  "accents": [
+    2,
+    6
+  ],
+  "slides": [
+    1,
+    4
+  ],
+  "gate": 0.55,
+  "overlap": 0.2,
+  "vel": [
+    0.8,
+    1.0
+  ],
+  "twoBar": 0.45,
+  "mutations": [
+    1,
+    2
+  ],
+  "turns": [
+    {
+      "w": 1.0,
+      "notes": [
+        [
+          12,
+          12,
+          1,
+          0
+        ],
+        [
+          13,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          12,
+          0,
+          1
+        ],
+        [
+          15,
+          7,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "w": 0.8,
+      "notes": [
+        [
+          12,
+          0,
+          1,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0
+        ],
+        [
+          15,
+          12,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "w": 0.8,
+      "notes": [
+        [
+          11,
+          7,
+          0,
+          1
+        ],
+        [
+          12,
+          10,
+          1,
+          0
+        ],
+        [
+          13,
+          12,
+          0,
+          1
+        ],
+        [
+          14,
+          7,
+          0,
+          0
+        ],
+        [
+          15,
+          0,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "w": 0.6,
+      "notes": [
+        [
+          15,
+          12,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "w": 0.7,
+      "notes": [
+        [
+          12,
+          3,
+          0,
+          1
+        ],
+        [
+          13,
+          5,
+          1,
+          0
+        ],
+        [
+          14,
+          7,
+          0,
+          1
+        ],
+        [
+          15,
+          12,
+          1,
+          0
+        ]
+      ]
+    }
+  ],
+  "turnAt": {
+    "habit": [[3, 1.0], [1, 0.55], [2, 0.35]],
+    "stay": [0.85, 0.5],
+    "skip": [0.3, 0.1]
+  },
+  "answerEvery": [
+    16,
+    8
+  ],
+  "portamento": { "bars": [0.0, 0.34], "glide": [0.9, 1.6], "hold": 2.4, "least": 1.3 },
+  "sweep": {
+    "closed": -1.0,
+    "open": [
+      0.4,
+      1.6
+    ],
+    "shapes": {
+      "rise": 1.0,
+      "wave": 1.0,
+      "arch": 0.8
+    },
+    "breakdownTop": 0.3,
+    "ride": { "offsets": [[-4, 1.0], [0, 0.6], [4, 1.2], [8, 0.8]], "meet": 4, "least": 8 }
+  }
+}

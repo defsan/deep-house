@@ -267,7 +267,8 @@ function formantPad(row: SoundRow, ctx: BaseAudioContext, out: VoiceOut, time: n
   g.channelCountMode = 'explicit';
   g.channelInterpretation = 'speakers';
 
-  const built = formantBody(ctx, g, time, p, F, settings.space, 1);
+  // (round bird-glides) the vowel's walk as far as the note says (`driftMul`, the wear knob's door: Veil's)
+  const built = formantBody(ctx, g, time, p, F, settings.space, 1 * (p.driftMul ?? 1));
   // The breath, as a note: a window of the shared noise bed, band-limited by
   // the formants like everything else.
   const noise = noiseSource(ctx, time, end - time + 0.02);
@@ -411,5 +412,8 @@ export const FORMANT_PAD: Topology = {
   controlOf: { attack: 'attack', release: 'release' },
   // D1b: the lid, the floor, the drift's rate, the detune, the noise, the spread and the level; the vowels, their walk and the envelope are the build's
   live: { lpHz: 'hz', hpHz: 'hz', driftHz: 'hz', detuneCents: 'cents', noise: 'level', spread: 'ratio', voiceLevel: 'level', trim: 'level' },
+  // (round bird-glides) the birds on a note of it, each through the note's own multiplier (`Topology.knobVia`)
+  knobOf: { brightnessHz: 'lpHz' },
+  knobVia: { brightnessHz: { param: 'cutoffMul', even: true }, width: 'spreadMul', wear: 'driftMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => formantPad(row, ctx, out, time, p, settings),
 };

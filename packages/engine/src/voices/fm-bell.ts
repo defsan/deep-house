@@ -166,5 +166,8 @@ export const FM_BELL: Topology = {
   id: 'fm-bell',
   cost: 'dear',
   parameters: PARAMETERS,
+  // (round bird-glides) the birds on a note of it, each through the note's own multiplier (`Topology.knobVia`)
+  // (the strike's hardness is Zephyr's already where a part writes it, the struck conversation's calls: there the note's own stands)
+  knobVia: { hardness: { param: 'hardness', own: true }, width: 'spreadMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => fmBell(row, ctx, out, time, p, settings),
 };

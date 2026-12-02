@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "sections/build-rising",
+  "revision": 1,
+  "name": "the build that rises",
+  "scope": "section",
+  "applies": "build",
+  "origin": "listener",
+  "interpreter": "v2.25",
+  "birds": {},
+  "section": {
+    "floor": 8,
+    "phrases": [
+      {
+        "at": "last",
+        "on": [
+          "kick",
+          "hatClosed",
+          "hatOpen",
+          "clap",
+          "bass",
+          "keys",
+          "pad"
+        ]
+      },
+      {
+        "at": "first",
+        "on": [
+          "kick",
+          "hatClosed",
+          "hatOpen",
+          "clap",
+          "bass",
+          "pad"
+        ]
+      },
+      {
+        "at": "rest",
+        "on": [
+          "kick",
+          "hatClosed",
+          "hatOpen",
+          "clap",
+          "bass",
+          "pad"
+        ]
+      }
+    ],
+    "admits": {
+      "fill": "last",
+      "drop-out": "last"
+    },
+    "flags": {
+      "riserLast": 4
+    }
+  },
+  "forbids": [],
+  "weight": 0,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "provenance": {
+    "kind": "section",
+    "moved": "round breaks-review, pass 3 (11-05): written for the broken driving place",
+    "reading": "the house build's own way in, its layers as the house build lays them (seeds 1-20 x 3 at the house: of 16 builds, the kick out of the last bar in 10, a drop-out on the last bar in 9, a fill on it in 7, the percussion in for 6, the hats growing in 5; no roll), and the filter opening and a riser over the last four bars where the palette has one; a fill or a drop-out on the last bar at most",
+    "knowledge": "the house's own builds, read off their plans; nothing sampled, no audio copied",
+    "plays": "round breaks-review, pass 3: at nought in itself, preferred by the broken driving place (deep-house-places.ts SECTIONS) five to one against the house build; it replaces pass 2's roll into the drop (his ear: 'not aesthetic, the kicking snare')",
+    "note": "The house build with the filter and the riser asked (riserLast 4). No roll: the snare plays its groove."
+  }
+}

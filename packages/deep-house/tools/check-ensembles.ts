@@ -15,8 +15,12 @@ import * as registry from '@deep-house/engine/voices';
 const AT: Record<string, string> = {
   'ensembles/the-conversation': 'ti:0.6,ze:0.53,ro:0.76,gl:0.4,ve:0.58,sp:0.38,lo:0.578',
   'ensembles/body-and-distance': 'ti:0.558,ze:0.7,ro:0.3,gl:0.7,ve:0.7,sp:0.16,lo:0.3',
+  // round bigbeat-ensembles (11-06): the struck core at the broken driving place's key
+  'ensembles/the-struck-core': 'sp:0.70,ti:0.45,ze:0.65',
 };
 const EMBERS = [0.36, 0.42, 0.48];
+// the Ember pulls inside a row's own tempo window, where the slow studies' three would leave it (the broken driving place: 128-140 BPM)
+const EMBERS_OF: Record<string, number[]> = { 'ensembles/the-struck-core': [0.68, 0.72, 0.76] };
 
 test('every ensemble row is valid and names its study\'s place', () => {
   const vocab = vocabularyOf(strategyById('house-v2').style, registry);
@@ -33,7 +37,7 @@ const REACHES = [0, 0.5, 1];
 for (const row of ENSEMBLE_LIBRARY) for (const reach of REACHES) test(`${row.id}: its salt holds on forty seeds at reach ${reach}`, () => {
   const out: string[] = [], keys = new Set<string>(), tempi = new Set<number>(), voices = new Set<string>();
   for (let seed = 1; seed <= 40; seed++) {
-    const spell = parseSpell(`em:${EMBERS[seed % 3]},${AT[row.id]}`) as Record<string, number>;
+    const spell = parseSpell(`em:${(EMBERS_OF[row.id] ?? EMBERS)[seed % 3]},${AT[row.id]}`) as Record<string, number>;
     const { t, salt } = ensembleAt(row, String(seed), spell, reach);
     // its tempo window is where it is placed (a later step); a theme outside it is not a case the salt promises
     if (t.bpm < row.ensemble.tempo[0] || t.bpm > row.ensemble.tempo[1]) continue;

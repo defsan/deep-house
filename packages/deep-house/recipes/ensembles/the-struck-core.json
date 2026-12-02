@@ -1,0 +1,594 @@
+{
+ "schema": 1,
+ "kind": "recipe",
+ "id": "ensembles/the-struck-core",
+ "revision": 2,
+ "name": "The struck core",
+ "scope": "ensemble",
+ "applies": null,
+ "origin": "mined",
+ "interpreter": "v2.25",
+ "birds": {},
+ "weight": 0,
+ "ensemble": {
+  "needs": [
+   "drums"
+  ],
+  "silences": [
+   "sustained"
+  ],
+  "harmony": {
+   "movement": "pedal"
+  },
+  "tempo": [
+   128,
+   140
+  ],
+  "centre": {
+   "ember": 0.72,
+   "tide": 0.45,
+   "zephyr": 0.65,
+   "root": 0.717,
+   "gleam": 0.359,
+   "veil": 0.473,
+   "spark": 0.7,
+   "loom": 0.578
+  },
+  "tideSends": [
+   0.6,
+   1.6
+  ],
+  "rootSub": [
+   -2,
+   2
+  ],
+  "swellIn": false,
+  "lean": 3,
+  "reach": {
+   "voice": 2.5,
+   "register": 2
+  },
+  "roles": {
+   "foot": {
+    "as": "foot"
+   },
+   "backbeat": {
+    "as": "backbeat"
+   },
+   "hats": {
+    "as": "hats"
+   },
+   "cymbal": {
+    "as": "cymbal"
+   },
+   "bass": {
+    "layer": "bass",
+    "register": 33,
+    "tolerance": {
+     "register": 7
+    }
+   },
+   "riff": {
+    "as": "riff",
+    "source": "riffBuzz",
+    "register": 36,
+    "tolerance": {
+     "voice": 2.5,
+     "register": 7
+    },
+    "voices": [
+     {
+      "v": "riffBuzz",
+      "w": 1
+     },
+     {
+      "v": "riffBuzzDark",
+      "w": 1
+     },
+     {
+      "v": "riffBuzzRaw",
+      "w": 1
+     },
+     {
+      "v": "riffGrowl",
+      "w": 1
+     },
+     {
+      "v": "riffClav",
+      "w": 1
+     }
+    ]
+   }
+  },
+  "relations": [
+   {
+    "says": "the bass strikes with the kick: every strike on a kick",
+    "measure": "shared",
+    "a": "bass",
+    "b": "foot",
+    "range": [
+     0.85,
+     1
+    ]
+   },
+   {
+    "says": "the bass: three or four strikes a bar, resting from the a of two to the and of three (the form's holes take a few)",
+    "measure": "density",
+    "a": "bass",
+    "range": [
+     2.2,
+     4.5
+    ]
+   },
+   {
+    "says": "the kick off the beat as much as on it (the one, the and of three, the a of three)",
+    "measure": "onTheBeat",
+    "a": "foot",
+    "range": [
+     0.25,
+     0.6
+    ]
+   },
+   {
+    "says": "the backbeat with its ghosts: six or seven hits a bar (the run of four into beat three)",
+    "measure": "density",
+    "a": "backbeat",
+    "range": [
+     5,
+     9
+    ]
+   },
+   {
+    "says": "the hats on the eighths and the odd sixteenths, quiet",
+    "measure": "density",
+    "a": "hats",
+    "range": [
+     8,
+     12
+    ]
+   },
+   {
+    "says": "the riff: a two-bar phrase of short notes, about six a bar",
+    "measure": "density",
+    "a": "riff",
+    "range": [
+     4,
+     7.5
+    ]
+   },
+   {
+    "says": "the riff plays through the mains",
+    "measure": "barsPlayed",
+    "a": "riff",
+    "range": [
+     0.5,
+     1
+    ]
+   },
+   {
+    "says": "the riff over the bass by less than an octave (the record: both at the bottom, the riff's partials over the sub)",
+    "measure": "over",
+    "a": "riff",
+    "b": "bass",
+    "range": [
+     -2,
+     14
+    ]
+   },
+   {
+    "says": "the riff sits back (its presence is the background), with little room beyond it",
+    "measure": "wet",
+    "a": "riff",
+    "range": [
+     0.4,
+     0.75
+    ]
+   }
+  ]
+ },
+ "wants": {
+  "rhythm": {
+   "kick": [
+    {
+     "bars": 2,
+     "steps": [
+      0,
+      10,
+      13,
+      16,
+      26,
+      29
+     ],
+     "accents": [
+      1,
+      0.9,
+      0.63,
+      1,
+      0.9,
+      0.63
+     ],
+     "families": [
+      "drum"
+     ],
+     "as": "foot"
+    }
+   ],
+   "backbeat": [
+    {
+     "bars": 2,
+     "steps": [
+      4,
+      6,
+      7,
+      8,
+      9,
+      12,
+      20,
+      22,
+      23,
+      24,
+      25,
+      28,
+      31
+     ],
+     "accents": [
+      1,
+      0.38,
+      0.18,
+      0.34,
+      0.18,
+      1,
+      1,
+      0.38,
+      0.18,
+      0.34,
+      0.18,
+      1,
+      0.28
+     ],
+     "families": [
+      "drum"
+     ],
+     "properties": {
+      "struck": true,
+      "brightnessMin": 1500,
+      "brightnessMax": 2600
+     },
+     "prefer": {
+      "brightnessMax": 2000
+     },
+     "feel": {
+      "swing": 0.5,
+      "delay": {
+       "beats": 0.016
+      },
+      "timing": {
+       "beats": 0.003
+      },
+      "dynamics": 0.06
+     },
+     "as": "backbeat"
+    }
+   ],
+   "offbeat": [
+    {
+     "bars": 1,
+     "steps": [
+      2,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      14,
+      15
+     ],
+     "accents": [
+      0.35,
+      0.35,
+      0.5,
+      0.22,
+      0.38,
+      0.22,
+      0.35,
+      0.35,
+      0.5,
+      0.22
+     ],
+     "families": [
+      "noise"
+     ],
+     "properties": {
+      "struck": true,
+      "holdMax": 0.02,
+      "brightnessMin": 6000
+     },
+     "prefer": {
+      "brightnessMin": 7500
+     },
+     "feel": {
+      "swing": 0.56,
+      "delay": {
+       "beats": 0.027
+      },
+      "timing": {
+       "beats": 0.006
+      },
+      "dynamics": 0.1
+     },
+     "as": "hats"
+    },
+    {
+     "bars": 1,
+     "steps": [
+      0
+     ],
+     "accents": [
+      0.6
+     ],
+     "families": [
+      "noise"
+     ],
+     "properties": {
+      "struck": true,
+      "holdMin": 0.015,
+      "brightnessMin": 5000
+     },
+     "as": "cymbal"
+    }
+   ]
+  },
+  "figures": {
+   "bassline": {
+    "follows": "harmony",
+    "articulation": "legato",
+    "motif": {
+     "contour": "pedal",
+     "intervals": {
+      "steps": [
+       0,
+       0
+      ],
+      "leaps": [
+       0,
+       0
+      ]
+     },
+     "cell": {
+      "beats": [
+       4,
+       4
+      ]
+     },
+     "onGrid": [
+      0.3,
+      1
+     ],
+     "range": {
+      "semitones": [
+       0,
+       0
+      ]
+     },
+     "density": [
+      3,
+      3
+     ],
+     "returns": {
+      "bars": [
+       1,
+       1
+      ]
+     },
+     "paths": [
+      {
+       "degrees": [
+        0,
+        0,
+        0
+       ],
+       "beats": [
+        2.5,
+        0.75,
+        0.75
+       ],
+       "holds": [
+        1.75,
+        0.75,
+        0.75
+       ],
+       "accents": [
+        1,
+        0.9,
+        0.8
+       ]
+      }
+     ]
+    }
+   },
+   "figure": [
+    {
+     "follows": "harmony",
+     "articulation": "struck",
+     "register": "mid",
+     "families": [
+      "keyboard"
+     ],
+     "properties": {
+      "struck": true,
+      "holdMin": 0.15,
+      "holdMax": 0.25,
+      "brightnessMin": 1200,
+      "brightnessMax": 3000
+     },
+     "motif": {
+      "contour": "pedal",
+      "intervals": {
+       "steps": [
+        0.2,
+        0.7
+       ],
+       "leaps": [
+        0,
+        0.6
+       ]
+      },
+      "cell": {
+       "beats": [
+        8,
+        8
+       ]
+      },
+      "onGrid": [
+       0.4,
+       1
+      ],
+      "range": {
+       "semitones": [
+        2,
+        7
+       ]
+      },
+      "density": [
+       5,
+       7
+      ],
+      "returns": {
+       "bars": [
+        2,
+        2
+       ]
+      },
+      "paths": [
+       {
+        "degrees": [
+         0,
+         0,
+         0,
+         2,
+         0,
+         -1,
+         0,
+         0,
+         -1,
+         0,
+         2,
+         0
+        ],
+        "beats": [
+         0.75,
+         0.5,
+         0.75,
+         0.5,
+         0.5,
+         1,
+         0.75,
+         0.5,
+         0.75,
+         0.5,
+         0.5,
+         1
+        ],
+        "holds": [
+         0.5,
+         0.25,
+         0.5,
+         0.25,
+         0.25,
+         0.75,
+         0.5,
+         0.25,
+         0.5,
+         0.25,
+         0.25,
+         0.75
+        ],
+        "accents": [
+         0.85,
+         1,
+         0.8,
+         0.9,
+         0.8,
+         0.95,
+         0.85,
+         1,
+         0.8,
+         0.9,
+         0.8,
+         0.95
+        ]
+       }
+      ]
+     },
+     "strength": [
+      0.55,
+      0.7
+     ],
+     "entry": {
+      "beats": [
+       0,
+       0
+      ]
+     },
+     "spacing": {
+      "bars": [
+       2,
+       2
+      ]
+     },
+     "behavior": "ostinato",
+     "voicings": [
+      [
+       0
+      ]
+     ],
+     "as": "riff",
+     "home": [
+      31,
+      42
+     ],
+     "range": [
+      24,
+      60
+     ],
+     "near": {
+      "falloff": 2
+     }
+    }
+   ]
+  },
+  "harmony": {
+   "movement": "pedal"
+  },
+  "presence": {
+   "backbeat": "supporting",
+   "figure": "background"
+  }
+ },
+ "forbids": [],
+ "placement": {
+  "roles": [
+   "kick",
+   "backbeat",
+   "offbeat",
+   "bassline",
+   "figure"
+  ],
+  "grammar": "house-phrases-1",
+  "beatsPerBar": 4,
+  "drums": true,
+  "kits": [
+   "breaks"
+  ],
+  "keepsDrums": true
+ },
+ "provenance": {
+  "basis": "round bigbeat-ensembles (11-06): classic 1's first drop (bars 29-76 of the benchmark, 136 BPM) as the roles that travel together, read off its stems through the separator and the recipe round's reading (`bigbeat/held-break-pedal`, whose beat, bass and riff this row carries as its wants); the relations between them measured on the stems: the bass the loudest part (2 dB over the drums), struck with each kick and falling five semitones into its note, resting from the a of two to the and of three; the riff about 9 dB under, a buzzing mid-bass two-bar phrase on the root with its fundamental held under its partials; no held layer",
+  "varies": "the key, the tempo and the notes by seed and birds; the riff's letter among the buzzing family (A the buzz, B darker, C rawer, D the growl, E the clav) by the birds about the place (Zephyr by air, Gleam by brightness) inside the tolerance; the form the big beat arrangement's (`recipes/arrangement/big-beat.json`, the ensemble naming this row): the kit before the bass, holes and fills, the layers, the stop, the lid, the half drop, the bass falling into each strike",
+  "keeps": "the kit and the bass carry it; the bass on the kick; the riff short, low and dry; no pad",
+  "gap": "the record's second break layer, scratches and vocal chops are not written; the bass is the break bass (its sine and quiet octave are the record's), the warm struck bass family is classic c's and waits for its own ensemble",
+  "admitted": "sketch for his ear, round bigbeat-ensembles (2026-11-06): drawn at the broken driving place in about a third of its themes inside its zone; nothing merges before his word"
+ }
+}

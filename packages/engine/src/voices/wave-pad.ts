@@ -198,7 +198,8 @@ function wavePad(
   // and live, render and a seek each started it somewhere else.
   const drift = phasedLfo(ctx, S.driftHz, ((p.midi ?? 60) % 7) * 0.9);
   const driftDepth = ctx.createGain();
-  driftDepth.gain.value = lp.frequency.value * S.driftDepth;
+  // (round bird-glides) ...as deep as the note says (`driftMul`, the wear knob's door: Veil's)
+  driftDepth.gain.value = lp.frequency.value * S.driftDepth * (p.driftMul ?? 1);
   drift.connect(driftDepth);
   driftDepth.connect(lp.frequency);
   drift.start(time);
@@ -219,7 +220,7 @@ function wavePad(
       .on('veloOpen', (v) => { cur.veloOpen = v; return corner(); })
       .on('q', (v) => [[lp.Q, v]])
       .on('driftHz', (v) => [[drift.frequency, v]])
-      .on('driftDepth', (v) => [[driftDepth.gain, built * v]])
+      .on('driftDepth', (v) => [[driftDepth.gain, built * v * (p.driftMul ?? 1)]])
       .on('spread', (v) => (p.spread != null ? [] : st.layers.map(({ pn, pan }) => [pn.pan, side(pan * v * (p.spreadMul ?? 1) * edgeOf(S.layers, v * (p.spreadMul ?? 1)))] as [AudioParam, number])))
       .on('trim', (v) => {
         if (!(S.trim > 0)) return [];
@@ -352,5 +353,8 @@ export const WAVETABLE_PAD: Topology = {
   parameters: PARAMETERS,
   // D1b: the corner and its opening, the Q, the drift, the spread and the level; the frames, the morph's walk and the envelope are the build's
   live: { cutoff: 'hz', veloOpen: 'x', q: 'db', driftHz: 'hz', driftDepth: 'ratio', spread: 'ratio', trim: 'level' },
+  // (round bird-glides) the birds on a note of it: the lid, the field, the lid's drift
+  knobOf: { brightnessHz: 'cutoff' },
+  knobVia: { brightnessHz: { param: 'cutoffMul', even: true }, width: 'spreadMul', wear: 'driftMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => wavePad(row, ctx, out, time, p, settings),
 };

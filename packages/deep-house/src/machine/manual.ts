@@ -29,11 +29,12 @@ const FAMILIES = ['drum', 'noise', 'bass', 'keyboard', 'ensemble', 'vocal', 'eff
 
 /**
  * **Which entry explains a box.** A source by the family of the instrument on
- * it, an insert as an insert, every other box by its own id — which is the
- * description's own name for it and does not move.
+ * it (a frame's line of the parts not playing by its own), an insert as an
+ * insert, every other box by its own id — which is the description's own name
+ * for it and does not move.
  */
-export function manualKey(node: MachineNode, family: string | null = null): string {
-  if (node.stage === 'sources') return `lane:${family && FAMILIES.includes(family) ? family : 'other'}`;
+export function manualKey(node: MachineNode, family: string | null = null, resting = false): string {
+  if (node.stage === 'sources') return resting ? 'lane:resting' : `lane:${family && FAMILIES.includes(family) ? family : 'other'}`;
   if (node.stage === 'inserts') return 'insert';
   return node.id;
 }

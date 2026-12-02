@@ -112,14 +112,82 @@ function blankFor(node: ConvolverNode, channels: number): AudioBuffer {
  * WebKit; handing it one frame of silence does, at once.
  */
 export function letGoOfAll(list: AudioNode[]): void {
+  const drained: AudioNode[] = [];
   for (const node of list) {
     try { node.disconnect(); } catch (e) { /* already gone */ }
     if (typeof ConvolverNode !== 'undefined' && node instanceof ConvolverNode && node.buffer && node.buffer.length > 1) {
       try { node.buffer = blankFor(node, node.buffer.numberOfChannels); } catch (e) { /* a browser that will not take it */ }
     }
+    giveCurveBack(node);
+    if (drain(node)) drained.push(node);
   }
-  holdAWhile(list.slice());
+  holdAWhile(list.slice(), drained);
   list.length = 0;
+}
+
+// **A shaper or a filter let go leaves WebKit's list of nodes still ringing** (review iphone-hiss, the owner's iPhone
+// 11-23: *"after 2-3 tracks played in the playlist the sound starts be filled in with light high frequence fizz/hiss
+// noise, which slowly increasing ... I restart the app and it's all good"*).
+//
+// WebKit puts a node that has lost the wires into it on a list (`BaseAudioContext::m_tailProcessingNodes`), holds it
+// there by a reference of its own, and walks the whole list on the audio thread after every render quantum, 375
+// times a second, asking each node whether it is silent yet (`updateTailProcessingNodes`, `propagatesSilence`). A
+// node leaves when it says yes, and is never freed while it is on the list. Two kinds the engine cuts never say yes:
+//
+// - **a WaveShaperNode that still carries its curve** (`WaveShaperNode::propagatesSilence`: a curve may answer
+//   silence with sound, so only a shaper with no curve is silent);
+// - **a BiquadFilterNode that carried two channels when its input was cut.** With no wire into it the filter is
+//   one channel wide, so WebKit makes its two kernels again as one, and a new kernel's tail time is infinite until
+//   its first render (`BiquadDSPKernel::m_tailTime`). The engine has cut the filter's own wires by then, so no
+//   render ever comes.
+//
+// So every shaper and every stereo filter the engine had ever let go of stayed on that list for as long as the
+// context lived, a few hundred more with each minute of a set, and the walk grew with them. MEASURED in headless
+// WebKit (`packages/deep-house/tools/hiss-tail.ts`, 20 000 nodes of a kind cut and sampled ten seconds later): of
+// the audio thread's render samples, 215 of 227 were the walk for shapers with a curve and 1145 of 1181 for stereo
+// filters, a third of a core; none for a mono filter, a delay, a compressor, a convolver, a panner or a gain. And on
+// the featured Vibe playlist (`tools/hiss-probe.ts`): the walk was 7 % of the audio thread's render samples at the
+// end of the first track, 13 % after four, 33 % after seven and 53 % after eleven (34 minutes), and that thread ran
+// at 54-57 % of a core over the last four tracks where the same tracks cost 31-38 % without the walk; Chromium's
+// load stayed level. On a phone the walk outgrows the render quantum, the render falls behind its device, and the
+// dropouts are what is heard; a new context (a restart) starts the list again.
+//
+// So, at the cut:
+//
+// - a shaper is handed no curve (`giveCurveBack`): it answers silent at the next quantum and leaves;
+// - a filter is wired into a gain of nought that stands on the context's destination (`drain`) for `DRAIN_MS`: it
+//   is rendered there as it now is, its tail time becomes a number, and it leaves when that has passed; then it is
+//   cut from the drain and held as every cut node is, from that cut (`holdAWhile`).
+//
+// With both, in the same measures: none of the render's samples in the walk, at any track of the eleven. Nothing
+// heard changes: a node is cut from every wire before either is done, and the drain adds nought to the destination.
+// A render collects nothing (`collects`) and has no drain.
+function giveCurveBack(node: unknown): void {
+  if (typeof WaveShaperNode === 'undefined' || !(node instanceof WaveShaperNode) || !node.curve) return;
+  try { node.curve = null; } catch (e) { /* a browser that will not take it */ }
+}
+
+/** How long a filter that was cut stays wired into the silent drain, in milliseconds: a few hundred render quanta. */
+export const DRAIN_MS = 500;
+/** A playing context's drain: a gain of nought into its destination, made once, the graph's and no note's. */
+const drains = new WeakMap<BaseAudioContext, GainNode>();
+function drainOf(ctx: BaseAudioContext): GainNode {
+  let d = drains.get(ctx);
+  if (!d) {
+    // made outside any graph's or note's list: it lives as long as the context
+    const outer = into, outerNote = noteInto;
+    into = null; noteInto = null;
+    try { d = ctx.createGain(); } finally { into = outer; noteInto = outerNote; }
+    d.gain.value = 0;
+    d.connect(ctx.destination);
+    drains.set(ctx, d);
+  }
+  return d;
+}
+/** Wire a filter that has just been cut into its context's drain (the comment above); true where it was. */
+function drain(node: unknown): boolean {
+  if (typeof BiquadFilterNode === 'undefined' || !(node instanceof BiquadFilterNode) || !collects(node.context)) return false;
+  try { node.connect(drainOf(node.context)); return true; } catch (e) { return false; }
 }
 
 // **A node let go is held a while after its last wire is cut** (round crash-resume, 11-03). His Mac app's WebKit
@@ -154,30 +222,46 @@ const holding = new Set<unknown[]>();
 let heldNow = 0;
 let heldMost = 0;
 
-/** Hold `nodes`, already cut, for `HOLD_AFTER_CUT_MS`, then let the page drop them. `nodes` is the caller's to give. */
-export function holdAWhile(nodes: unknown[]): void {
+/**
+ * Hold `nodes`, already cut, for `HOLD_AFTER_CUT_MS`, then let the page drop them. `nodes` is the caller's to give.
+ * `drained` are the filters among them wired into the drain (`drain`): cut from it after `DRAIN_MS`, and the hold
+ * counted from that cut, their last.
+ */
+export function holdAWhile(nodes: unknown[], drained: AudioNode[] = []): void {
   if (!nodes.length || typeof setTimeout !== 'function') return;
   holding.add(nodes);
   heldNow += nodes.length;
   if (heldNow > heldMost) heldMost = heldNow;
-  const t = setTimeout(() => {
+  const drop = (): void => {
     holding.delete(nodes);
     heldNow -= nodes.length;
     nodes.length = 0;
-  }, HOLD_AFTER_CUT_MS);
-  // never a reason for a node process to stay up
-  (t as unknown as { unref?: () => void }).unref?.();
+  };
+  const wait = (then: () => void, ms: number): void => {
+    const t = setTimeout(then, ms);
+    // never a reason for a node process to stay up
+    (t as unknown as { unref?: () => void }).unref?.();
+  };
+  if (!drained.length) { wait(drop, HOLD_AFTER_CUT_MS); return; }
+  wait(() => {
+    for (const d of drained) { try { d.disconnect(); } catch (e) { /* already gone */ } }
+    drained.length = 0;
+    wait(drop, HOLD_AFTER_CUT_MS);
+  }, DRAIN_MS);
 }
 
 /** Cut every wire of each of `nodes`, then hold them a while (`holdAWhile`). */
 export function cutAndHold(nodes: Iterable<unknown>): void {
   const held: unknown[] = [];
+  const drained: AudioNode[] = [];
   for (const n of nodes) {
     if (!n) continue;
     try { (n as { disconnect: () => void }).disconnect(); } catch (e) { /* already gone, or not a node */ }
+    giveCurveBack(n);
+    if (drain(n)) drained.push(n as AudioNode);
     held.push(n);
   }
-  holdAWhile(held);
+  holdAWhile(held, drained);
 }
 
 /** What is held now and the most ever held at once, in nodes (a gate's and the churn tool's reading). */

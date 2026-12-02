@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "pluckSineBright",
+  "revision": 1,
+  "topology": "mallet",
+  "parameters": {
+    "partials": [
+      [
+        1,
+        1.2,
+        1
+      ],
+      [
+        2,
+        1.08,
+        0.3
+      ],
+      [
+        3,
+        0.96,
+        0.28
+      ],
+      [
+        4,
+        0.84,
+        0.22
+      ],
+      [
+        5,
+        0.72,
+        0.1
+      ],
+      [
+        6,
+        0.6,
+        0.06
+      ],
+      [
+        7,
+        0.48,
+        0.04
+      ],
+      [
+        8,
+        0.36,
+        0.03
+      ],
+      [
+        9,
+        0.24,
+        0.02
+      ],
+      [
+        10,
+        0.15,
+        0.015
+      ],
+      [
+        11,
+        0.15,
+        0.01
+      ]
+    ],
+    "attack": 0.004,
+    "release": 0.08,
+    "ringLevel": 0.55,
+    "tremoloHz": 3.6,
+    "tremoloDepth": 0,
+    "malletHz": 4000,
+    "malletLevel": 0.18,
+    "malletTime": 0.008,
+    "spread": 0.5,
+    "trim": 0.4,
+    "delay": 0,
+    "reverb": 0
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "timbres": {
+      "pluckSineBright": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.05,
+        "brightnessHz": 5000,
+        "topHz": 2750,
+        "loudnessDb": -16.0,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": [],
+    "controls": {
+      "hardness": {
+        "unit": "ratio",
+        "min": 0.5,
+        "max": 1.5,
+        "default": 1,
+        "tilt": {
+          "partials": 4.5,
+          "head": 1.5,
+          "noise": 3
+        }
+      }
+    }
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "mallets.ts",
+    "note": "The high pluck with a brighter strike and more partials.",
+    "notes": {
+      "timbres": "declared by round bigbeat-grit-voices (11-11) for the broken driving place's own voices (BY_PLACE; no list names it); loudnessDb set from the row alone on a phrase against a house voice of its lane on the same phrase (the saw pad for a held one, the struck organ for a struck one), to be measured by the fit at the merge"
+    }
+  }
+}

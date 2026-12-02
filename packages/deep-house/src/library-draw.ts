@@ -46,7 +46,7 @@ export const TURN_EVERY = 3;
  */
 export const AWAY_TURN_EVERY = 3;
 
-type Place = { birds: Partial<Spell>; tempo: [number, number] };
+type Place = { birds: Partial<Spell>; tempo: [number, number]; box?: Partial<Record<keyof Spell, [number, number]>> };
 const PLACES = PLACES_TABLE.rows as unknown as Record<string, Place>;
 /** Ten BPM is one bird step of 0.15 (`row-places.json` `tempoStep`). */
 const TEMPO_WEIGHT = PLACES_TABLE.tempoStep.bird / PLACES_TABLE.tempoStep.bpm;
@@ -223,8 +223,14 @@ export function admits(row: Recipe, spell: Spell, bpm: number = derive(spell).te
   if (reachOf(reach) <= 0 && rowPlace(row.id) && !nearestRows(Object.keys(PLACES).map(id => ({ id })), spell, bpm).some(r => r.id === row.id)) return false;
   return boxAdmits(row, spell);
 }
-/** A row's own box against the spell; a mined box is readings and admits everything. */
+/**
+ * A row's own box against the spell; a mined box is readings and admits everything. And first its place's `box`
+ * (`row-places.json`, round breaks-merge-check): the bounds the place holds a spell to, a rule and not a reading, so for
+ * every row, mined or not (the big beat rows at Spark 0.6 and over, the big beat form's own edge).
+ */
 export function boxAdmits(row: Recipe, spell: Spell): boolean {
+  const held = PLACES[row.id]?.box;
+  if (held) for (const b of BIRDS) { const r = held[b]; if (r && (spell[b] < r[0] || spell[b] > r[1])) return false; }
   if (row.origin === 'mined') return true;
   for (const b of BIRDS) {
     const r = row.birds?.[b];

@@ -148,8 +148,12 @@ test('GA1, GA2: the share — with one row admitted everywhere, and with the shi
     if (/^tracks\/(dark-sixteenths|bright-eighths) \(track/.test(String(planTheme(seed, n, { strategy: 'house-v2', spell: HOUSE }).dice.library ?? ''))) shipped++;
   assert.ok(shipped / 180 >= 0.25 && shipped / 180 <= 0.40, `${shipped} of 180 themes carry a mined whole theme at the house`);
   // 39 until round G4 (10-02) added the four downtempo/ambient rows; 43 until R1 admitted the eleven DnB rows mined from source 8;
-  // 54 until round DNB-3 (10-05) admitted two more of them, the sparse half-step and the double-kick two-step.
-  assert.equal(libraryPool(style).length, 56);
+  // 54 until round DNB-3 (10-05) admitted two more of them, the sparse half-step and the double-kick two-step;
+  // 56 until the Breaks rounds (11-06) admitted twelve big beat rows at the Breaks place's corners: the four mined from
+  // the catalog's source 12 (the held break and the pedal, the boom after the backbeat, the kick off the one, the half
+  // kit's way in) and the eight from genre knowledge (the acid line, the dusty slow break, the filtered loop, the Florida
+  // eight-oh-eight, the chopped funk break, the nu-skool roller, the rave piano, the rock riff); restated at rc-fix-rules (11-10).
+  assert.equal(libraryPool(style).length, 68);
 });
 
 // Round GA2 (Eugene, 09-26: "somehow wire those two full-song-like recipes we
@@ -269,16 +273,20 @@ test('GA3, GA5: every pattern row sits where it was audited (the places table is
   assert.deepEqual(nearestRows(DRAWABLE, HOUSE).map(r => r.id), ['tracks/dark-sixteenths', 'tracks/bright-eighths']);
   for (const [name, k] of Object.entries(AUDIT.keys) as Array<[string, any]>) {
     const spell = { ...HOUSE, ...parse(k.spell) };
-    let drawn = 0;
+    let drawn = 0, taken = 0;
     for (let seed = 1; seed <= 12; seed++) for (let n = 0; n < 3; n++) {
       const t = planTheme(seed, n, { strategy: 'house-v2', spell });
       const lib = t.dice.library;
+      // (a theme the place's ensemble plays takes no turn, the ensemble drawn before it: the struck core at the Breaks
+      // key, round bigbeat-ensembles, 11-06; restated at rc-fix-rules, 11-10)
+      const ensemble = typeof t.dice.ensemble === 'string' && !t.dice.ensemble.includes(' refused');
+      if (ensemble) { assert.equal(lib, undefined, `${name} ${seed}#${n}: ${lib} beside the ensemble`); if (libraryTurn(seed, n, spell)) taken++; continue; }
       assert.equal(!!lib, libraryTurn(seed, n, spell), `${name} ${seed}#${n}: ${lib}`);
       if (!lib) continue;
       drawn++;
       assert.ok(rowPlace(String(lib).split(' ')[0]), `${name}: ${lib} has no place`);
     }
-    assert.equal(drawn, 12, `${name}: ${drawn} themes drew`);
+    assert.equal(drawn + taken, 12, `${name}: ${drawn} themes drew, ${taken} turns the ensemble took`);
   }
 });
 
@@ -448,10 +456,18 @@ test('GA6: the mids and highs — a held lead over the high four, a climbing plu
   for (const [fam, birds] of where) {
     let on = 0;
     for (let seed = 1; seed <= 12; seed++) for (let n = 0; n < 3; n++) {
-      const t = planTheme(seed, n, { strategy: 'house-v2', spell: { ...HOUSE, ...birds }, library: [] }), tr = trace(t);
+      const t = planTheme(seed, n, { strategy: 'house-v2', spell: { ...HOUSE, ...birds }, library: [] });
+      // (a theme the place's ensemble plays is the ensemble's parts, not the composer's families, and carries no
+      // composition trace: the struck core at the broken driving place, round bigbeat-ensembles, 11-06; restated at
+      // rc-fix-rules, 11-10)
+      if (t.dice.composition === undefined && typeof t.dice.ensemble === 'string' && !t.dice.ensemble.includes(' refused')) continue;
+      const tr = trace(t);
       // (trance-1: the high four's lead is the hook since, chopped chords on the gritty supersaw: the held
       // lead's family withheld where the hook plays is the place's line all the same)
-      if (tr.selected[fam] || (fam === 'lead-line' && t.dice.hook && tr.skipped.find((x: any) => x.family === fam)?.reason === 'place')) on++;
+      // (round breaks-review, pass 2: at the broken driving place the break's own answer is the place's front, and the
+      // stab over the two-tone line plays where it leaves the stab lane's room)
+      if (tr.selected[fam] || (fam === 'lead-line' && t.dice.hook && tr.skipped.find((x: any) => x.family === fam)?.reason === 'place')
+        || (fam === 'stab-and-two-tone' && tr.selected['break-front'])) on++;
       else assert.notEqual(tr.skipped.find((x: any) => x.family === fam)?.reason, 'chance', `${fam}: a coin`);
     }
     assert.ok(on >= 8, `${fam}: ${on} of 36`);
@@ -489,6 +505,17 @@ test('GA6: the kitchen\'s voices play where a place names them and nowhere else 
     'weatherWind', 'weatherUpperAir', 'weatherRain', 'weatherRumble'],
     // trance-1: the high four's hook, chopped chords on the gritty supersaw (the hook table, `src/hook.ts`)
     'high four': ['supersawGrit'] };
+  // Restated at breaks-leftovers (11-11): since the broken drive's own voices became its default (round
+  // bigbeat-grit-voices, `src/place-voices.ts`), the row its lane-sound entry names is the place's palette: every letter
+  // of every family there (and a family's clean voice) is the place's own, drawn by the birds on its struck lane, its
+  // held lane, its bass and its seam gesture. Read from the row, so a letter added there is the place's here.
+  {
+    const PV = JSON.parse(readFileSync(new URL('../recipes/arrangement/place-voices.json', import.meta.url), 'utf8'));
+    const { places } = await import('../src/styles/deep-house-places.ts');
+    const named = new Set((places.laneSound as any[]).filter(e => e.voices).map(e => e.voices as string));
+    assert.deepEqual([...named], ['broken-driving-own'], 'one place names a row of its own voices: the broken drive');
+    own['broken drive'] = [...named].flatMap(id => Object.values(PV.rows[id].lanes).flatMap((fs: any) => fs.flatMap((f: any) => [...f.letters.map((l: any) => l.v), f.clean]))).filter(Boolean);
+  }
   const where: Array<[string, object, string]> = [
     ['fast broken', { ember: 0.95, spark: 0.85, zephyr: 0.70, root: 0.60, veil: 0.60 }, 'reeseSub'],
     ['broken drive', { ember: 0.72, spark: 0.70, tide: 0.45, zephyr: 0.65 }, 'reeseDriven'],
@@ -497,13 +524,28 @@ test('GA6: the kitchen\'s voices play where a place names them and nowhere else 
     ['high four', { ember: 0.88, root: 0.60, zephyr: 0.50, veil: 0.60 }, 'supersawLead'],
     ['bright four', { ember: 0.70, spark: 0.40, zephyr: 0.60, root: 0.60, tide: 0.45 }, 'organStab'],
   ];
+  // Restated at rc-fix-rules (11-10): where the big beat form's gate fits (a broken kit drawn forward at 100-150 BPM, the
+  // broken drive's own birds and pace) the kit plays a sampled break (`src/break-kit.ts`, round breaks-kit, 11-06): its
+  // swaps lay the break's sounds on the lanes that drew the house's (`e.drawn` names the drawn voice; the broken kit's
+  // snare, `BROKEN_KIT_SOUNDS`, likewise; and the open hat with the loose hat's ring where a held layer leads), and the
+  // ensemble the place draws (the struck core) plays its roles' own voices: both are the place's own. The driven bass is
+  // the lane's draw there, heard through the break's bass.
+  const { BROKEN_KIT_SOUNDS } = await import('../src/catalogue-v2.ts');
+  const { ENSEMBLE_LIBRARY } = await import('../src/recipes.ts');
+  const KIT = JSON.parse(readFileSync(new URL('../recipes/arrangement/break-kit.json', import.meta.url), 'utf8'));
+  const SWAPS: Record<string, string> = { ...KIT.sounds.swap, ...BROKEN_KIT_SOUNDS };
+  const bySwap = (t: any, e: any) => !!t.breakKit && e.drawn != null && (SWAPS[e.drawn] === e.voice || (!!t.heldLeads && e.voice === KIT.held.openHat));
+  const ensembleVoices = (t: any) => new Set<string>(Object.values((ENSEMBLE_LIBRARY.find(r => r.id === t.dice?.ensemble) as any)?.ensemble?.roles ?? {})
+    .flatMap((s: any) => (s.voices ?? []).map((x: any) => x.v)));
   for (const [name, birds, voice] of where) {
     let on = 0;
     for (let seed = 1; seed <= 8; seed++) {
       const t = planTheme(seed, 1, { strategy: 'house-v2', spell: at(birds), library: [] });
-      const heard = new Set(t.events.map(e => e.voice));
+      const ensemble = ensembleVoices(t);
+      const heard = new Set(t.events.filter(e => !bySwap(t, e) && !ensemble.has(e.voice)).map(e => e.voice));
       for (const e of t.events) if (topRows.has(e.voice)) assert.ok(byTop(e), `${name} ${seed}: ${e.voice} played by no top planner`);
-      if (heard.has(voice)) on++;
+      // (the lane's draw is heard through the break's bass, or through the place's own bass standing in for it: `drawn` names it)
+      if (t.events.some(e => e.voice === voice || (e.drawn === voice && (bySwap(t, e) || (own[name] ?? []).includes(e.voice))))) on++;
       // one place, one of the kitchen's voices per lane it swaps
       for (const k of kitchen) if (k !== voice && !(own[name] ?? []).includes(k) && heard.has(k)) {
         const other = where.find(w => w[2] === k);
@@ -512,7 +554,9 @@ test('GA6: the kitchen\'s voices play where a place names them and nowhere else 
     }
     // The organ is the stab's, and the climbing pluck takes the keys where the
     // air is up (the bright four's own family), so it is heard less: measured.
-    assert.ok(on >= (voice === 'organStab' ? 1 : 6), `${name}: ${voice} in ${on} of 8`);
+    // The resonant line is one of the driving four's three basses since round techno-bass-variety (the row's `draws`, about
+    // two fifths of its themes): measured 3 of these 8.
+    assert.ok(on >= (voice === 'organStab' ? 1 : voice === 'line303' ? 2 : 6), `${name}: ${voice} in ${on} of 8`);
     // a swap: as dear as the lane's incumbent or cheaper
     const lane = BY_NAME[voice].family === 'bass' ? 'sub' : voice === 'organStab' ? 'keys' : 'pad';
     assert.ok(costOfVoices([voice]) <= costOfVoices([lane]), `${voice} costs more than ${lane}`);

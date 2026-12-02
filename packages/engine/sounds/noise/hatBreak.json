@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "hatBreak",
+  "revision": 2,
+  "topology": "kit-hat",
+  "dice": 67.9,
+  "parameters": {
+    "ratios": [
+      1,
+      1.5,
+      2.08,
+      2.72,
+      3.4,
+      4.11
+    ],
+    "base": 620,
+    "detune": 16,
+    "metal": 0.44,
+    "hp": 2400,
+    "peakHz": 6600,
+    "q": 0.28,
+    "tilt": 0,
+    "lidHz": 12000,
+    "t10": 0.075,
+    "seconds": 0.8,
+    "variants": 3,
+    "variantCents": 30,
+    "attack": 0.0025,
+    "trim": 1.68,
+    "rateSpread": 0.03,
+    "gainSpread": 0.08,
+    "decaySpread": 0.14,
+    "panSpread": 0.08,
+    "velBright": 0.3,
+    "velDecay": 0.35,
+    "pan": -0.12,
+    "room": 0.05,
+    "delay": 0.05,
+    "top": 0,
+    "air": 0,
+    "airHz": 8000,
+    "tail": 0
+  },
+  "descriptor": {
+    "family": "noise",
+    "roles": [
+      "offbeat"
+    ],
+    "bus": "drums",
+    "level": "hatOpen",
+    "layer": "hats",
+    "plays": null,
+    "mono": false,
+    "treat": false,
+    "cost": "mid",
+    "timbres": {
+      "hatBreak": {
+        "family": "noise",
+        "struck": true,
+        "hold": 0.02,
+        "brightnessHz": 6600,
+        "loudnessDb": -12.9
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-sound (11-05)",
+    "module": "hats-kit.ts",
+    "note": "The broken kit's hat fitted to the big beat benchmark (round bigbeat-sound), on the private switch only (`kit=hats`, where the kit plays the loose hat). The benchmark's eighth hat falls 6 dB in 20 ms and 10 dB in 42 ms, its spectrum flat within 6 dB from 1.2 to 16 kHz; the loose hat has nearly its colour but falls 10 dB only at 117 ms and carries 8 dB less at 1.2-2 kHz. So: the loose hat with its ring a third as long (t10 0.075) and its highpass at 2.4 kHz, the shelf flat, the lid at 12 kHz. Level-matched in the tracks to the loose hat. Revision 2 (round breaks-hats, 11-23): the body 0.8 s (was 0.5), long enough for the tail a break hat's note carries (`ringTail`, `ringDb`); the first second unchanged."
+  },
+  "measured": {
+    "clickStep": 0.0049
+  }
+}

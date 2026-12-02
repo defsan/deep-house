@@ -1,0 +1,31 @@
+{
+ "schema": 1,
+ "kind": "arrangement-kick-drop",
+ "round": "kick-and-air",
+ "revision": 2,
+ "note": "The house kick's pitch drop is a grade the theme draws, not one setting: a calm, sparse theme keeps the room's own flat kick (its quiet low sub movement), a busy one with dense motifs and a driving form takes the full drop (the mined sets' diagonal from about 100 Hz onto the note), and the themes between take the drop between. The grade is read off the finished plan: how many notes the front and the bass line strike a second where the kick plays (the voices' motion), and the tempo past a relaxed pulse (a driving form). Only the house kick: a place that plays a kick of its own keeps it. Every number is a starting point for listening.",
+ "voice": "kick",
+ "motion": {
+  "says": "the front's and the bass line's distinct onsets a second over the bars the kick plays: at or under `from` the motion adds nothing to the grade, at `to` it alone makes it whole, linear between",
+  "layers": ["keys", "bass"],
+  "from": 1.2,
+  "to": 4.5
+ },
+ "tempo": {
+  "says": "a driving form: the tempo past `from` adds to the grade, a whole grade at `to`, linear between; under `from` it adds nothing",
+  "from": 115,
+  "to": 140
+ },
+ "full": {
+  "says": "the drop at a whole grade: the kick starts at `startHz` and falls onto the room's own note over `pitchTime` seconds (the sets' median kick reads 95, 83, 74, 65, 57 Hz at 0, 6, 12, 20 and 30 ms); at a grade of nought the room's own start and time play, between them the line between",
+  "startHz": 105,
+  "pitchTime": 0.055
+ },
+ "ring": {
+  "says": "the kick is short in a driving beat: its ring (the room's -34 dB point, `t34`) at most `relaxed` of the felt beat (the offbeat) at a relaxed pulse and `driving` of it at a driving one, along the tempo term above (the trance records' kicks are gone by 0.34-0.37 of the beat at 136-137 BPM, by 0.47 at 120); where the room's ring runs past it, its three decay times shrink by the one factor that lands it there. A room at its own tempo, a short room and every slow or half-time groove keep theirs",
+  "relaxed": 0.5,
+  "driving": 0.36,
+  "root": 0.717,
+  "rootSays": "the tail crowds the bass's sub, so the kick gives up as much of the cut as the bass weighs: all of it from this Root (the house's) up, none at Root nought, where the kick is the theme's whole low end"
+ }
+}

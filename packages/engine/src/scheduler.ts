@@ -61,8 +61,13 @@ export function fireEvent(ctx: BaseAudioContext, graph: V1Graph, program: Progra
   // `edgeReads`), where the graph built an edge.
   // On a playing context the note is handed doors of its own into the buses, let go when it has finished
   // (`note-scope.ts`); a render is handed the buses themselves.
-  playScoped(ctx, graph.sourceOutput(pe.voice, pe.bus, strikes(pe.voice, pe.p), doorOf(pe.voice, pe.p, program.settings)), !!pe.p?.fx,
-    (out) => voice(ctx, withMotion(ctx, withReturns(ctx, withEcho(ctx, withPartSpace(ctx, out, pe.p), pe.p), pe.p, returnDoorOf(ctx, graph), when), pe.p, when), when, pe.p, program.settings, pe.t), graph);
+  // The note's own doors go back to the graph for its source mixer (round machine-mute-names): its sends into the
+  // shared returns pass no channel, and a note fired with no mixer in is reached by the one that comes later.
+  const direct = !graph.mixing();
+  const doors = playScoped(ctx, graph.sourceOutput(pe.voice, pe.bus, strikes(pe.voice, pe.p), doorOf(pe.voice, pe.p, program.settings)), !!pe.p?.fx,
+    (out) => voice(ctx, withMotion(ctx, withReturns(ctx, withEcho(ctx, withPartSpace(ctx, out, pe.p), pe.p), pe.p, returnDoorOf(ctx, graph), when), pe.p, when), when, pe.p, program.settings, pe.t), graph,
+    { source: pe.voice, direct });
+  if (doors) graph.adoptNote(doors);
   if (pe.duck) writeDuck(graph, duckFor(graph.duckShape, pe.p), when, ctx);
 }
 

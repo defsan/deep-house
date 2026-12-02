@@ -108,7 +108,7 @@ export const SUB_LOADED_DB = -4;
  */
 export const SUB_BOTTOMS: ReadonlySet<string> = voiceClass('bottoms');
 /** A list of `voice-classes.json` as a set, every name a voice the engine has (refused at load otherwise). */
-export function voiceClass(name: 'bottoms' | 'kitKicks'): ReadonlySet<string> {
+export function voiceClass(name: 'bottoms' | 'kitKicks' | 'bassSine' | 'bassSaw' | 'bassEdged'): ReadonlySet<string> {
   const list = (VOICE_CLASSES as unknown as Record<string, unknown>)[name];
   if (!Array.isArray(list) || !list.length || list.some((v) => typeof v !== 'string' || !BY_NAME[v]))
     throw new Error(`voice-classes.json ${name}: a list of voices the engine has`);

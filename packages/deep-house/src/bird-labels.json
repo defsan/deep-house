@@ -167,7 +167,7 @@
             "upTo": {
               "between": [
                 "calls.bellGreat",
-                "held.rhodes"
+                "keys.organSine"
               ]
             },
             "says": "The air is dark, {on}.",
@@ -187,7 +187,7 @@
             "word": "warm",
             "upTo": {
               "between": [
-                "keys.pianoConcert",
+                "keys.pluckSine",
                 "keys.glass"
               ]
             },
@@ -209,7 +209,7 @@
             "upTo": {
               "between": [
                 "keys.fmBell",
-                "calls.vibes"
+                "held.grainEnsembleDark"
               ]
             },
             "says": "The air is mellow, {on}.",
@@ -229,8 +229,8 @@
             "word": "clear",
             "upTo": {
               "between": [
-                "calls.fmBell",
-                "keys.pulseLead"
+                "keys.organAmpRaw",
+                "keys.pluckGround"
               ]
             },
             "says": "The air is clear, {on}.",
@@ -250,8 +250,8 @@
             "word": "bright",
             "upTo": {
               "between": [
-                "calls.bellSmall",
-                "held.wavePad"
+                "keys.pluckGroundRaw",
+                "held.wallAmp"
               ]
             },
             "says": "The air is bright, {on}.",
@@ -829,7 +829,67 @@
     "triLead": "a triangle lead",
     "vibes": "vibes",
     "wavePad": "a wave pad",
-    "woodblockSoft": "a soft woodblock"
+    "woodblockSoft": "a soft woodblock",
+    "riffAmp": "a driven string riff",
+    "riffAmpDark": "a driven string riff",
+    "riffAmpRaw": "a driven string riff",
+    "riffAmpOpen": "a driven string riff",
+    "riffAmpCrush": "a driven string riff",
+    "riffBuzz": "a buzzing riff",
+    "riffBuzzDark": "a buzzing riff",
+    "riffBuzzRaw": "a buzzing riff",
+    "riffGrowl": "a buzzing riff",
+    "riffClav": "a buzzing riff",
+    "organAmp": "an organ through an amp",
+    "organAmpDark": "an organ through an amp",
+    "organAmpRaw": "an organ through an amp",
+    "stabDirt": "a dirty stab",
+    "stabDirtBrass": "a dirty stab",
+    "stabDirtCrush": "a dirty stab",
+    "pluckGround": "a ground pluck",
+    "pluckGroundDark": "a ground pluck",
+    "pluckGroundWood": "a ground pluck",
+    "pluckGroundRaw": "a ground pluck",
+    "swellGround": "a ground swell",
+    "swellGroundDark": "a ground swell",
+    "pluckSine": "a high pluck",
+    "pluckSineBright": "a high pluck",
+    "pluckSineRound": "a high pluck",
+    "pluckString": "a damped string pluck",
+    "wallAmp": "a driven wall",
+    "wallAmpDark": "a driven wall",
+    "padTape": "a tape pad",
+    "padTapeDark": "a tape pad",
+    "padTapeWorn": "a tape pad",
+    "padTapeClean": "a tape pad",
+    "grainEnsemble": "a bright grain pad",
+    "grainEnsembleDark": "a bright grain pad",
+    "grainEnsembleWide": "a bright grain pad",
+    "grainEnsembleSwing": "a bright grain pad",
+    "sawEnsemble": "a saw ensemble pad",
+    "grainAir": "an airy grain pad",
+    "grainAirWarm": "an airy grain pad",
+    "organSine": "a sine organ",
+    "organSineBright": "a sine organ",
+    "organSineSwell": "a sine organ",
+    "organRotary": "a rotary organ",
+    "bassGrowl": "a growling bass",
+    "bassGrowlDark": "a growling bass",
+    "bassGrowlRaw": "a growling bass",
+    "bassGrowlMoving": "a growling bass",
+    "bassWarm": "a warm struck bass",
+    "bassWarmDark": "a warm struck bass",
+    "bassWarmRaw": "a warm struck bass",
+    "bassWarmMoving": "a warm struck bass",
+    "scratchHand": "a scratch",
+    "washJet": "a jet wash",
+    "crushPluck": "a crushed metal pluck",
+    "bellDark": "a dark bell",
+    "formantCall": "a formant growl",
+    "sawStabDark": "a dark saw stab",
+    "marimbaGrit": "a gritty marimba",
+    "padHaze": "a haze pad",
+    "stringsPad": "a string pad"
   },
   "cellWords": {
     "bellGreat": "great bell",
@@ -850,6 +910,78 @@
     "pianoMute": "muted",
     "pianoUpright": "upright",
     "shakerSoft": "shaker",
-    "woodblockSoft": "woodblock"
+    "woodblockSoft": "woodblock",
+    "riffAmp": "driven string",
+    "riffAmpDark": "driven string",
+    "riffAmpRaw": "driven string",
+    "riffAmpOpen": "driven string",
+    "riffAmpCrush": "driven string",
+    "riffBuzz": "buzzing saws",
+    "riffBuzzDark": "buzzing saws",
+    "riffBuzzRaw": "buzzing saws",
+    "riffGrowl": "buzzing saws",
+    "riffClav": "buzzing saws",
+    "organAmp": "amp organ",
+    "organAmpDark": "amp organ",
+    "organAmpRaw": "amp organ",
+    "stabDirt": "dirty stab",
+    "stabDirtBrass": "dirty stab",
+    "stabDirtCrush": "dirty stab",
+    "pluckGround": "ground pluck",
+    "pluckGroundDark": "ground pluck",
+    "pluckGroundWood": "ground pluck",
+    "pluckGroundRaw": "ground pluck",
+    "swellGround": "ground swell",
+    "swellGroundDark": "ground swell",
+    "pluckSine": "high pluck",
+    "pluckSineBright": "high pluck",
+    "pluckSineRound": "high pluck",
+    "pluckString": "damped pluck",
+    "wallAmp": "driven wall",
+    "wallAmpDark": "driven wall",
+    "padTape": "tape pad",
+    "padTapeDark": "tape pad",
+    "padTapeWorn": "tape pad",
+    "padTapeClean": "tape pad",
+    "grainEnsemble": "grain pad",
+    "grainEnsembleDark": "grain pad",
+    "grainEnsembleWide": "grain pad",
+    "grainEnsembleSwing": "grain pad",
+    "sawEnsemble": "saw ensemble",
+    "grainAir": "airy pad",
+    "grainAirWarm": "airy pad",
+    "organSine": "sine organ",
+    "organSineBright": "sine organ",
+    "organSineSwell": "sine organ",
+    "organRotary": "rotary organ",
+    "bassGrowl": "growling bass",
+    "bassGrowlDark": "growling bass",
+    "bassGrowlRaw": "growling bass",
+    "bassGrowlMoving": "growling bass",
+    "bassWarm": "warm bass",
+    "bassWarmDark": "warm bass",
+    "bassWarmRaw": "warm bass",
+    "bassWarmMoving": "warm bass",
+    "scratchHand": "scratch",
+    "washJet": "jet wash",
+    "crushPluck": "metal pluck",
+    "bellDark": "dark bell",
+    "formantCall": "formant growl",
+    "sawStabDark": "dark saw stab",
+    "marimbaGrit": "gritty marimba",
+    "padHaze": "haze pad",
+    "stringsPad": "string pad"
+  },
+  "roleWords": {
+    "riffAmp": "riff",
+    "riffAmpDark": "riff",
+    "riffAmpRaw": "riff",
+    "riffAmpOpen": "riff",
+    "riffAmpCrush": "riff",
+    "riffBuzz": "riff",
+    "riffBuzzDark": "riff",
+    "riffBuzzRaw": "riff",
+    "riffGrowl": "riff",
+    "riffClav": "riff"
   }
 }

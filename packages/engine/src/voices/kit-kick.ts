@@ -202,6 +202,10 @@ export const KIT_KICK: Topology = kitTopology({
   spec: (K) => kickSpec(K),
   variant: kickVariant,
   build: kickBody,
+  // What a theme's room may voice on a row that names a voicing (round root-scale, `kitKick`): the body (the note it
+  // lands on, its fall, its level, its corner, its drive, its held head), the click's and the skin's level against it,
+  // its length and its trim. The rest (the click's and the skin's tone, the variants, the spreads) is the row's own.
+  voiced: ['hz', 'drop', 'dropTime', 'bodyLevel', 'bodyLp', 'drive', 'clickLevel', 'skinLevel', 't10', 'seconds', 'trim', 'holdS', 'releaseS', 'harmonics'],
 });
 
 export default KIT_KICK;

@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "riffClav",
+  "revision": 1,
+  "topology": "clav",
+  "parameters": {
+    "attack": 0.003,
+    "decay": 0.35,
+    "sustain": 0.7,
+    "release": 0.1,
+    "pwmWidth": 0.15,
+    "pwmDepth": 0.05,
+    "pwmHz": 0.4,
+    "pwmMix": 0.6,
+    "combRatio": 0.5,
+    "combMix": 0.15,
+    "drive": 5,
+    "oversample": "none",
+    "peakHz": 1900,
+    "peakDb": 9,
+    "peakQ": 1.0,
+    "cutoff": 2600,
+    "envMult": 1.3,
+    "envTime": 0.15,
+    "q": 4,
+    "veloOpen": 1.0,
+    "hpHz": 140,
+    "spread": 0,
+    "trim": 1
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure"
+    ],
+    "bus": "melodic",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "riffClav": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.2,
+        "brightnessHz": 1900,
+        "topHz": 4850,
+        "loudnessDb": -10.5,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "clav-key.ts",
+    "note": "A driven mid-bass riff voice for the broken places, forked from the clav and fitted against a big beat riff's time-varying spectrum: a saw pair and a wide pulse, saturated, a bell where the riff's upper hump sits, and a corner that a harder note opens.",
+    "notes": {
+      "timbres": "declared by round bigbeat-ensembles (11-06) for the struck core, the ensemble the broken driving place admits it in (BY_PLACE; no list names it): struck, a short hold, its corner the row's own; loudnessDb is an estimate between the clav's and the gritty supersaw's, to be measured (tools/loudness-fit.ts --timbres) at the merge",
+      "bus": "The melodic bus and no spread: the record's riff is near mono (side 18-23 dB under mid), and the keys bus's shared chorus would widen it."
+    }
+  }
+}

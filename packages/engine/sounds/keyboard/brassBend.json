@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "brassBend",
+  "revision": 1,
+  "topology": "fm-growl",
+  "parameters": {
+    "trim": 0.5,
+    "attack": 0.01,
+    "decay": 0.2,
+    "sustain": 0.8,
+    "release": 0.08,
+    "ratio": 1,
+    "index": [
+      3,
+      3
+    ],
+    "indexPeak": 1.6,
+    "indexTime": 0.06,
+    "wobbleHz": 5,
+    "wobbleDepth": 0,
+    "pitchDropCents": 0.01,
+    "pitchTime": 0.02,
+    "bendCents": 0,
+    "bendTime": 0,
+    "drive": 2,
+    "vowelFrom": [
+      1700,
+      2400
+    ],
+    "vowelTo": [
+      1700,
+      2400
+    ],
+    "vowelTime": 0.2,
+    "formantQ": 2,
+    "formantMix": 0.5,
+    "combMs": 3,
+    "combFeedback": 0,
+    "combMix": 0,
+    "noise": 0.1,
+    "noiseHz": 2000,
+    "noiseTime": 0.04,
+    "lpHz": 6000,
+    "hpHz": 300,
+    "edgeOpen": 1.6,
+    "detuneCents": 6,
+    "spread": 0.3,
+    "reverb": 0.1,
+    "delay": 0
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {},
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "fm-growl.ts",
+    "note": "A bending brass lead for the broken places, built against a big beat track's riff: an FM brass (one operator at the note, its index struck high and falling, the brass's blat) driven through a fixed mouth at 1.7 and 2.4 kHz, where the record's riff is loudest, sliding into its notes and bending off the long ones.",
+    "notes": {
+      "timbres": "none declared: a sketch row, held at nought (AWAITING) until his pick admits it"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "riffBuzzDark",
+  "revision": 1,
+  "topology": "supersaw-grit",
+  "parameters": {
+    "trim": 0.5,
+    "attack": 0.004,
+    "decay": 0.35,
+    "sustain": 0.65,
+    "release": 0.1,
+    "detune": 0.3,
+    "lightDetune": 1.3,
+    "centre": 1.6,
+    "spread": 0,
+    "cutoffHz": 1400,
+    "envMult": 1.5,
+    "envTime": 0.2,
+    "resonanceDb": 12,
+    "hpHz": 165,
+    "topHz": 2400,
+    "drive": 6,
+    "crushBits": 7,
+    "crushMix": 0.1,
+    "noise": 0.1,
+    "lightOpen": 1.6,
+    "lightTop": 1.5,
+    "lightLevel": 1.2,
+    "lightDrive": 0.6,
+    "edgeDrive": 0.8,
+    "octaveMix": 0
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "melodic",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "riffBuzzDark": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.2,
+        "brightnessHz": 1400,
+        "topHz": 4400,
+        "loudnessDb": -10.5,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "supersaw-grit.ts",
+    "note": "The buzzing riff's darker letter: the corner at 1.4 kHz with less resonance and a lighter drive, the filter starting higher on every note and falling onto it.",
+    "notes": {
+      "timbres": "declared by round bigbeat-ensembles (11-06) for the struck core, the ensemble the broken driving place admits it in (BY_PLACE; no list names it): struck, a short hold, its corner the row's own; loudnessDb is an estimate between the clav's and the gritty supersaw's, to be measured (tools/loudness-fit.ts --timbres) at the merge"
+    }
+  }
+}

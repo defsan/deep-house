@@ -462,12 +462,14 @@ test('ringing keyboard parts replace the rejected stabs with slow, stable notes 
     // GA4's families draw last and take what is left: a part the ringing keys
     // held the space or the budget for is theirs to lose, and theirs only.
     // (and the airy theme's keyboard and hum of 10-28, drawn last on what the texture leaves)
-    const GA4 = ['held-mid', 'perc-loop', 'lazy-kit', 'ghost-backbeat', 'bright-stab', 'lead-line', 'arp-line', 'stab-and-two-tone', 'echo-chord', 'wide-chords', 'acoustic-keys', 'hum'];
+    // (and the break's hats, round breaks-review: placed after the figure's groove, so a theme whose part took the hats keeps them)
+    const GA4 = ['held-mid', 'perc-loop', 'lazy-kit', 'ghost-backbeat', 'bright-stab', 'lead-line', 'arp-line', 'stab-and-two-tone', 'echo-chord', 'wide-chords', 'acoustic-keys', 'hum', 'break-hats'];
     const drop = (sel: Record<string, string>) => Object.fromEntries(Object.entries(sel).filter(([k]) => !GA4.includes(k)));
     const { 'ringing-keys': replacement, ...other } = next.trace.selected;
     assert.deepEqual(drop(other), drop(old.trace.selected));
     if (replacement) assert.equal(old.trace.selected.figure, undefined);
-    if (!old.trace.selected.figure) { eligible++; if (replacement) replaced++; }
+    // (round breaks-review, pass 2: where the break's own answer plays, the ringing keys stand down by their `excludes`)
+    if (!old.trace.selected.figure && !next.trace.selected['break-front']) { eligible++; if (replacement) replaced++; }
   }
   assert.ok(Math.abs(replaced / eligible - Number(family.chance)) < .06, `${replaced} of ${eligible} against a chance of ${family.chance}`);
   assert.equal(family.when, undefined, 'no condition on a proposed timbre');
@@ -752,9 +754,13 @@ test('a moving figure can gain a sparse drum companion without changing other co
   let paired=0;
   for(let seed=1;seed<=64;seed++) {
     for(const spell of [HOUSE,{...HOUSE,spark:.52},{...HOUSE,ember:0,spark:.8}]) {
-      const bias=biasFor(spell,style),next=composeParts(style,seed,bias,'medium',125)!,before=composeParts(without,seed,bias,'medium',125)!;
+      // (at 112, round breaks-review: from 115 the broken kit's own answer holds the front, the figure standing down for it)
+      const bias=biasFor(spell,style),next=composeParts(style,seed,bias,'medium',112)!,before=composeParts(without,seed,bias,'medium',112)!;
+      // (the break's hats, round breaks-review, give way to the figure's groove by design: a theme whose figure took the hats keeps them)
       const selected={...next.trace.selected};delete selected['figure-groove'];
-      assert.deepEqual(selected,before.trace.selected);
+      const was={...before.trace.selected};
+      if(next.trace.selected['figure-groove']){delete selected['break-hats'];delete was['break-hats'];}
+      assert.deepEqual(selected,was);
       if(next.trace.selected['figure-groove']) {
         paired++;
         assert.ok(next.trace.selected.figure && bias.derived.drumsOn && bias.derived.kit==='breaks');

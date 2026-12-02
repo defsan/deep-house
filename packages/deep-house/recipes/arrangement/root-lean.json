@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "kind": "arrangement-root-lean",
+ "round": "root-level",
+ "revision": 1,
+ "note": "The level Root's lean takes away, given back on the trim (his word 11-12 on the birds round's quieter tracks under Root 100 %: 'should the engine be a bit updated to rebalance the volume toward up a bit in these cases? or would it be hard to listen to various tracks in playlist when volume goes up and down too noticeably?', then 'ok, let's try'). Under the house's Root the bass line and the master's low shelf lean down (the places' `ROOT_UNDER`, the fast places' own leans), and the trim's model reads neither, so the track played up to 3.7 LU quieter at Root 0 % than its notes and its trim would have it. After the trim, as the break kit's bus and Root's scale give theirs back: what the lean takes, read off the plan, never a render. The lean itself, the balance it leaves and everything at or over the house's Root are as they were. Read by `src/root-lean.ts`; every number MEASURED (round root-level, 11-12: 126 grooves, nine tiles at seeds 1-6 and the featured tracks under Root 100 %, each at Root 0 and 50 % against the same plan with the lean held at the house, through the master at the trim the app plays, and again with the give-back's first pass for the lift's slope: the level left 0.47 LU rms and 0.18 under on the mean, 84 % of the grooves within 0.5 (the featured tracks' 89 %), against 1.16 and 24 % before; sized a little under rather than over, so the lift never buys level off the limiter).",
+ "bass": {
+  "says": "the bass line's part: its share of the window's K-weighted power as the plan reads it (`set-plan.ts` `stretchK`, the hat floor's read of every note), the line's lean and the shelf's on it, as the loudness a power sum loses (10 log10(1 - s (1 - 10^((line + shelf) / 10)))), times `weight`; the share no more than `most` (the read runs hot on a bass the mix holds down, the reese at the drop, a line the bass bus squeezes, and a level given back past the loss is a lift the limiter pays for); a theme with no drums reads its share `drumlessDb` under the read (its bass is the room, and the read stands 2-9 dB over the bass its renders measure)",
+  "most": 0.35,
+  "weight": 0.5,
+  "drumlessDb": -2
+ },
+ "shelf": {
+  "says": "the low shelf's part on the rest (the kick's body, the bed's low notes): LU lost a decibel of the shelf's lean",
+  "luPerDb": 0.12
+ },
+ "trim": {
+  "says": "decibels of trim a LU of the loss: a LU over the slope a decibel of lift gives back through the theme's glue, its drum clip and the limiter, a line in the density its place asks (`loudness.ts` `densityAmountOf`: nought on the ambient, about 0.6 on the deep groove, one on the beat-led); never more than `mostDb`",
+  "slope": {
+   "atNought": 0.952,
+   "perDensity": -0.564
+  },
+  "mostDb": 3
+ }
+}

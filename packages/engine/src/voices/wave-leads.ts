@@ -265,6 +265,9 @@ export const PULSE_LEAD: Topology = {
   id: 'pulse-lead',
   cost: 'dear',
   parameters: PULSE,
+  // (round bird-glides) the birds on a note of it, each through the note's own multiplier (`Topology.knobVia`)
+  knobOf: { brightnessHz: 'cutoff' },
+  knobVia: { brightnessHz: { param: 'cutoffMul', even: true }, width: 'spreadMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => pulseLead(row, ctx, out, time, p, settings),
 };
 
@@ -297,5 +300,8 @@ export const TRI_LEAD: Topology = {
   id: 'tri-lead',
   cost: 'mid',
   parameters: TRI,
+  // (round bird-glides) the birds on a note of it, each through the note's own multiplier (`Topology.knobVia`)
+  knobOf: { brightnessHz: 'cutoff' },
+  knobVia: { brightnessHz: { param: 'cutoffMul', even: true }, width: 'spreadMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => triLead(row, ctx, out, time, p, settings),
 };

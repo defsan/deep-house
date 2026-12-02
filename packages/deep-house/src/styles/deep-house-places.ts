@@ -269,6 +269,21 @@ const FAST_LEANS: BirdLeans = Object.freeze({
 });
 
 /**
+ * **Root under the house, everywhere else** (round bird-glides, his word 11-12 on the review's dead zones: *"good
+ * fixes"*; the Drum & Bass place's two leans above are the model): the bass's lift and the master's low shelf lean
+ * down from the house's own Root (the ring's 100 %) to its nought, in a straight line, and not at all over it (past
+ * the house Root is the scale's, `src/root-scale.ts`). Level and tone alone: the bass's sound is the one it was. Sized
+ * on the walk so twenty points of the ring are heard (the low end 1.8 dB): the line 4 dB and the shelf 5 dB down at
+ * nought, where the ring says *very thin bass*. Read by the drums' and the EQ's rows of every place but the fast ones,
+ * and by the house's own (`rootHouse`).
+ */
+const ROOT_UNDER: BirdLeans = Object.freeze({
+  centre: Object.freeze({ root: HOUSE.root }),
+  by: Object.freeze({ root: Object.freeze({ subDb: 1, lowShelfDb: 1 }) }),
+  ends: Object.freeze({ subDb: Object.freeze([-4, 0] as const), lowShelfDb: Object.freeze([-5, 0] as const) }),
+});
+
+/**
  * **Harmony by place**: the chord walk a place plays in place of the mined
  * Markov walk. Written from public knowledge of the music these places stand
  * for (as the pattern rows were); degrees are the scale's, from the tonic.
@@ -288,7 +303,13 @@ export const HARMONY: readonly HarmonyEntry[] = Object.freeze([
     { degrees: [0, 6], every: 8, loop: 16, w: 1 },                  // i-VII
     { degrees: [0, 5, 2, 6], every: 4, loop: 16, w: 1 },            // i-VI-III-VII, four bars a chord
   ] },
-  { id: 'riff-over-tonic', place: BROKEN_DRIVING, pedal: true },    // the bass riff carries the harmony
+  // the bass riff carries the harmony (round breaks-review, pass 2: the place stops reading as deep house): sevenths, not
+  // the house's ninths and elevenths; one chord in half its themes, a second chord a bar or a phrase in the rest
+  { id: 'riff-over-a-chord-or-two', place: BROKEN_DRIVING, cycles: [
+    { degrees: [0], every: 8, loop: 8, voicing: 'sevenths', w: 2 },               // the tonic alone, the riff moving over it
+    { degrees: [0, 6], every: 4, loop: 8, voicing: 'sevenths', w: 1 },            // i-VII, four bars each
+    { degrees: [0, 3], every: 4, loop: 8, voicing: 'sevenths', w: 1 },            // i-iv, four bars each
+  ] },
   { id: 'one-chord-deep', place: DEEP_STILL, pedal: true },         // one minor chord, the echo carries the motion
   { id: 'one-chord-half', place: DEEP_HALF, pedal: true },
   { id: 'minor-turn', place: SLOW_WET, cycles: [
@@ -392,7 +413,9 @@ export const TREATMENTS: readonly TreatmentEntry[] = Object.freeze([
   // Round DNB-3: liquid — the room and the echo over the filter, nothing driven or crushed.
   { id: 'washed-and-filtered', place: FAST_BROKEN, weights: { 'fx:reverb': 3, 'fx:tapeDelay': 2, 'fx:chorus': 2, 'fx:filter': 2, throw: 2,
     'fx:ladder': 0.5, 'fx:overdrive': 0, 'fx:distortion': 0, 'fx:crush': 0 } },
-  { id: 'driven-and-crushed', place: BROKEN_DRIVING, weights: { 'fx:overdrive': 3, 'fx:distortion': 2, 'fx:crush': 2, 'fx:compressor': 2 } },
+  // (round breaks-review, pass 2: the filtered loop, a break's way of building inside a groove; pass 3, his ear on the
+  // bass, "lightweight distortion?": a light grit, the distortion and the crush a third of the overdrive's weight)
+  { id: 'gritty-and-filtered', place: BROKEN_DRIVING, weights: { 'fx:overdrive': 2, 'fx:distortion': 0.5, 'fx:crush': 0.5, 'fx:compressor': 2, 'fx:filter': 3 } },
   { id: 'tape-echoes', place: DEEP_STILL, weights: { 'fx:tapeDelay': 4, throw: 3, 'fx:filter': 2, 'fx:lfoParam': 2 } },
   { id: 'tape-echoes-wobble', place: DEEP_HALF, weights: { 'fx:tapeDelay': 3, 'fx:lfoParam': 4, 'fx:filter': 2, throw: 2 } },
   { id: 'lo-fi', place: SLOW_WET, weights: { 'fx:crush': 3, 'fx:eq': 2, 'fx:tapeDelay': 2, 'fx:tremolo': 2 } },
@@ -420,6 +443,29 @@ const FAST_LINE_MOTION = Object.freeze({ wobbleBeats: 0.5, wobblePhase: 0.83, gl
 // performance review of 10-06): once the hands-on rounds set its detune to nought, its two saws cancelled to
 // exact silence, so every note of it was four oscillators sounding nothing; the table's field and its code went on
 // the review of 10-08.
+/**
+ * The trance corner's basses (round trance-bass): the line each plays on the struck saw, the sine under it (`mass`, Root's
+ * knob, so a struck line's sub weighs what the house's held one does at the same Root: one number for the three, since the
+ * live seasoning reads the draw back by its sound, which they share; each line's own level is its row's), and its weight at
+ * the Trance tile.
+ */
+const SAW_BASS_DRAWS = Object.freeze([
+  { sound: 'saw-bass', line: 'offbeat-saw', mass: 4.5, w: 0.4 },
+  { sound: 'saw-bass', line: 'rolling-saw', mass: 4.5, w: 0.35 },
+  { sound: 'saw-bass', line: 'pumped-saw', mass: 4.5, w: 0.25 },
+]);
+/** The birds on the corner's bass draw, each the one lean about the Trance tile's own value (so the dots lean it by where they stand). */
+const SAW_BASS_LEANS: BirdLeans = Object.freeze({
+  centre: Object.freeze(Object.fromEntries(BIRDS.map((b) => [b, SAW_CORNER.birds[b] ?? HOUSE[b]]))),
+  by: Object.freeze({
+    gleam: Object.freeze({ 'offbeat-saw': 0.6, 'rolling-saw': -0.6 }),
+    ember: Object.freeze({ 'rolling-saw': 2.0 }),
+    spark: Object.freeze({ 'rolling-saw': 1.5 }),
+    root: Object.freeze({ 'pumped-saw': 2.0 }),
+    loom: Object.freeze({ 'pumped-saw': 1.2 }),
+    veil: Object.freeze({ 'pumped-saw': -1.0 }),
+  }),
+});
 export const BASS_SOUND: readonly BassEntry[] = Object.freeze([
   // Round DNB-4: the line gated at both fast places — a note ends a sixteenth
   // before the next and holds a beat at the most: source 8's two-step drops
@@ -442,7 +488,23 @@ export const BASS_SOUND: readonly BassEntry[] = Object.freeze([
   { id: 'gliding-sine-line', place: FAST_BROKEN, sound: 'sine-reese', gate: FAST_BASS_GATE, ...FAST_LINE_MOTION },
   { id: 'gliding-sine-line-deep', place: FAST_BROKEN_DEEP, sound: 'sine-reese', gate: FAST_BASS_GATE, ...FAST_LINE_MOTION },
   { id: 'driven-riff-bass', place: BROKEN_DRIVING, sound: 'driven' },
-  { id: 'resonant-line', place: DRIVING_FOUR, sound: 'line303' },
+  // (round techno-acid-line, his ear 11-11 on the Techno tile: "horrible bass", "bass is non existant, just some bubling
+  // lightwight noise") the voice plays an acid line of its own, not the theme's held bass (`line`), with its sub at the
+  // place's `mass` (Root moves it from there; the tempo's lean to a lighter bass does not reach it)
+  // (round techno-bass-variety, his word 11-11 on the acid line in every theme here: "yeah let's make variety here") the
+  // acid line one of the place's three basses, drawn per theme: the plain sub rolling the sixteenths after each kick, and the
+  // sub pulsing on the offbeats under the struck chord; Spark and Zephyr lean toward the acid line, Tide (and Spark low)
+  // toward the pulse, Ember (and Zephyr low) toward the roll (`src/bass-lines.ts`, `recipes/arrangement/sub-lines.json`)
+  { id: 'resonant-line', place: DRIVING_FOUR, sound: 'line303', line: 'acid-line', mass: 4.5,
+    draws: [
+      { sound: 'line303', line: 'acid-line', mass: 4.5, w: 0.4 },
+      { sound: 'sub', line: 'rolling-line', w: 0.34 },
+      { sound: 'sub', line: 'offbeat-pulse', w: 0.26 },
+    ],
+    leans: Object.freeze({
+      centre: Object.freeze(Object.fromEntries(BIRDS.map((b) => [b, DRIVING_FOUR.birds[b] ?? HOUSE[b]]))),
+      by: Object.freeze({ spark: { 'acid-line': 2.0, 'offbeat-pulse': -1.5 }, zephyr: { 'acid-line': 1.5, 'rolling-line': -1.0 }, tide: { 'offbeat-pulse': 2.0 }, ember: { 'rolling-line': 1.5 } }),
+    }) },
   // Every other place keeps the lane's own draw, and says so: a table is read
   // by its nearest entry, so a place it leaves out would take a neighbour's.
   { id: 'own-bass-deep', place: DEEP_STILL, sound: 'own' },
@@ -452,6 +514,15 @@ export const BASS_SOUND: readonly BassEntry[] = Object.freeze([
   { id: 'own-bass-bright', place: BRIGHT_FOUR, sound: 'own' },
   { id: 'own-bass-high', place: HIGH_FOUR, sound: 'own' },
   { id: 'own-bass-floating', place: FLOATING, sound: 'own' },
+  // (round trance-bass, his word 11-12 on the review's option: "Trance gets its own bass") the trance corner's three places
+  // play a bass of their own, drawn per theme: the struck saw on the offbeat eighths (the records' bass, read off their
+  // separated bass part: a saw's harmonics to 1-2 kHz at each strike, falling across an eighth, gated before the next
+  // kick), the struck saw rolling the sixteenths after each kick (the driving side), and the long saw note the kick pumps
+  // (the supersaw record's pump); the birds lean the draw about the Trance tile's own: Gleam toward the offbeat (and away
+  // from the roll), Ember and Spark toward the roll, Root and Loom toward the pump, Veil away from it
+  // (`src/bass-lines.ts`, `recipes/arrangement/sub-lines.json`). The high four keeps its own (listed above), so only a
+  // spell inside the corner's radius plays these.
+  ...CORNER.map(([tag, at]) => ({ id: `struck-saw-bass-${tag}`, place: at, sound: 'saw-bass', line: 'offbeat-saw', mass: 4.5, draws: SAW_BASS_DRAWS, leans: SAW_BASS_LEANS })),
 ] as BassEntry[]);
 
 /**
@@ -475,8 +546,13 @@ export const LANE_SOUND: readonly LaneSoundEntry[] = Object.freeze([
   // guards' grid (seeds 1-40), every struck lead the place reached
   { id: 'organ-on-the-stab', place: BRIGHT_FOUR, lane: 'stab', sound: 'struck-organ', share: 0.5 },
   // The rest keep the lanes' own draw (see BASS_SOUND).
+  // (round breaks-review, pass 2) the broken driving place's stab an organ in half its themes, the big beat's colour
+  // (round bigbeat-grit-voices, 11-11; his ear on a Breaks theme: "this organ … amusement park like vibe") and the place's own
+  // voices in the organ's, the pads', the keys' and the bass's place, by the birds (`voices`, `src/place-voices.ts`); the way
+  // back is the private `voices=house`
   ...[FAST_BROKEN, BROKEN_DRIVING, DEEP_STILL, DEEP_HALF, SLOW_WET, DRIVING_FOUR]
-    .map((place, i) => ({ id: `own-layers-${i + 1}`, place, lane: 'pad' as const, sound: 'own' })),
+    .map((place, i) => (place === BROKEN_DRIVING ? { id: 'organ-on-the-break-s-stab', place, lane: 'stab' as const, sound: 'struck-organ', share: 0.5, voices: 'broken-driving-own' }
+      : { id: `own-layers-${i + 1}`, place, lane: 'pad' as const, sound: 'own' })),
 ] as LaneSoundEntry[]);
 
 /**
@@ -486,9 +562,9 @@ export const LANE_SOUND: readonly LaneSoundEntry[] = Object.freeze([
  * others, 12 units on a cast at 217 of 220), so it waits.
  */
 export const SOUNDS: Readonly<Record<string, string | null>> = Object.freeze({
-  reese: 'reeseBass', driven: 'reeseDriven', line303: 'line303', 'deep-reese': 'reeseDeep', crash: 'crash', 'tight-kick': 'kickTight', 'dry-snare': 'snareDry', 'high-punch-kick': 'kickPunchHigh', 'crack-snare': 'snareCrack', 'tight-hat': 'hatTight', 'shut-hat': 'hatShut',
+  reese: 'reeseBass', driven: 'reeseDriven', line303: 'line303', sub: 'sub', 'deep-reese': 'reeseDeep', crash: 'crash', 'tight-kick': 'kickTight', 'dry-snare': 'snareDry', 'high-punch-kick': 'kickPunchHigh', 'crack-snare': 'snareCrack', 'tight-hat': 'hatTight', 'shut-hat': 'hatShut',
   'knock-kick': 'kickKnock', 'wobble-reese': 'reeseWobble', 'sine-reese': 'reeseSub',
-  shimmer: 'shimmerPad', supersaw: 'supersawLead', 'struck-organ': 'organStab', siren: null, own: null,
+  shimmer: 'shimmerPad', supersaw: 'supersawLead', 'struck-organ': 'organStab', siren: null, own: null, 'saw-bass': 'bassSawStruck',
 });
 
 /**
@@ -541,7 +617,7 @@ const STILL_DEEP_FREE = place({ ember: 0, spark: 0.10, tide: 0.90, zephyr: 0.25,
 const STILL_DEEP_PIN: Place = Object.freeze({ ...STILL_DEEP_FREE, radius: 0.15 });
 /** A row of the EQ table: the house's profile with a few gains of its own. */
 const eqRow = (id: string, at: Place, own: Partial<EqProfile> = {}): EqEntry =>
-  Object.freeze({ id, place: at, profile: Object.freeze({ ...EQ_V2, ...own }) });
+  Object.freeze({ id, place: at, profile: Object.freeze({ ...EQ_V2, ...own }), leans: ROOT_UNDER });
 
 /**
  * **The master's tone by place** (round E1, Eugene: *"assume it may be
@@ -749,8 +825,20 @@ const LIQUID_BED_ROW = {
 };
 export const BED: readonly BedEntry[] = Object.freeze([
   ...[FAST_BROKEN, FAST_BROKEN_DEEP].map((place, i) => Object.freeze({ id: `a-bed-under-the-drums-${i + 1}`, place, ...LIQUID_BED_ROW })),
+  // (round breaks-review, pass 2) the broken driving place's pad a support behind the riff and the stab, as the fast broken
+  // places' is: under the house's floor, lifted where the kick leaves, so the house's pads stop leading; since pass 3
+  // only under an answer (`ceilUnderAnAnswer`), so a theme whose pad carries it (Drive - Eli's Ignition's strings) keeps it;
+  // the house's lean to both layers, its duck and its bell kept (pass 2 set the lean to nought, which took the pad out of
+  // every main where the keys played: Eli's Ignition's first main lost its strings, 80596 its bed)
+  // (pass 4, his ear on Eli's Ignition: "it feels like it's drowning in the synth pads, and drums, hats and piano somewhere
+  // far"; the pad is glue under the keys' rhythm and the kit) the bed over the bass where the drums and the bass play, no
+  // note of it under E3 (`up`, the octave a note under it goes up: pass 2's sevenths voiced a B2 under the reese); the
+  // strings' carve is the kit-in-front rule's (`src/broken-mix.ts`), not this row's
   ...[BROKEN_DRIVING, DEEP_STILL, DEEP_HALF, SLOW_WET, DRIVING_FOUR, BRIGHT_FOUR, HIGH_FOUR]
-    .map((place, i) => Object.freeze({ id: `a-fuller-bed-${i + 3}`, place, ...BED_HOUSE_ROW })),
+    .map((place, i) => Object.freeze(place === BROKEN_DRIVING ? { id: 'a-bed-behind-the-riff', place, ...BED_HOUSE_ROW,
+      padCeilDb: BED_HOUSE_ROW.padDb - 9, ceilUnderAnAnswer: true, liftDb: Object.freeze({ breakdown: 4, intro: 2 }),
+      up: Object.freeze({ octaves: 0, floor: 52, ceiling: 96, db: 0 }) }
+      : { id: `a-fuller-bed-${i + 3}`, place, ...BED_HOUSE_ROW })),
   Object.freeze({ id: 'floating-keeps-its-floor', place: FLOATING, stringsHz: DARK_STRINGS_HZ }),
   Object.freeze({ id: 'held-drone-keeps-its-floor', place: HELD_DRONE, stringsHz: DARK_STRINGS_HZ }),
   // ambient-bells (his ear, 10-17, at Spark 0.85): BELLS keeps the bed it plays at its own birds (the floating pulse's).
@@ -972,7 +1060,7 @@ export const DRUM_GRAIN_HOUSE: DrumGrainEntry = Object.freeze({ id: 'drums-grain
 // function's beat-led line (`loudness.ts` `targetOf`, −10.5 where the place asked −9 and landed −12.5).
 // `bassDb` and `limiterReleaseMs` are knobs since the liquid knobs (10-07), `push.dropLevel` since
 // the liquid desk (10-08): ranges declared in `DRUMS_KNOBS` (`places.ts`), these numbers their defaults.
-const FAST_DRUMS = { kit: 'dnb/kit-liquid-two-step', bassBodyDb: 0, push: { dropLevel: 0 }, clip: { driveDb: 0, knee: 0.6, curve: 2, mix: { driveDb: 2, knee: 0.7, curve: 2, makeupDb: 6.2 }}, sends: { reverbToneHz: 10000, roomCorr: 0.3, roomHighHz: 14000, roomLowHz: 200 }, backbeatDb: -2, kickDb: 8, bassDb: 5, kickDecay: 1, limiterReleaseMs: 90, ghostDb: -2, hatsDb: -2.5, measuredLufs: -15.22, liftDrums: { breakdown: { kick: -18, backbeat: -18, offbeat: -18 }, intro: { backbeat: -6, offbeat: -10 } }, busComp: { threshold: -6, knee: 6, ratio: 2, attack: 0.01, release: 0.08 }, throws: { everyBars: 8, chance: 0.5, delay: 0.45, reverb: 0.3 },
+const FAST_DRUMS = { kit: 'dnb/kit-liquid-two-step', bassBodyDb: 0, push: { dropLevel: 0 }, clip: { driveDb: 0, knee: 0.6, curve: 2, mix: { driveDb: 2, knee: 0.7, curve: 2, makeupDb: 6.2 }}, sends: { reverbToneHz: 10000, roomCorr: 0.3, roomHighHz: 14000, roomLowHz: 200 }, roomAir: false, backbeatDb: -2, kickDb: 8, bassDb: 5, kickDecay: 1, limiterReleaseMs: 90, ghostDb: -2, hatsDb: -2.5, measuredLufs: -15.22, liftDrums: { breakdown: { kick: -18, backbeat: -18, offbeat: -18 }, intro: { backbeat: -6, offbeat: -10 } }, busComp: { threshold: -6, knee: 6, ratio: 2, attack: 0.01, release: 0.08 }, throws: { everyBars: 8, chance: 0.5, delay: 0.45, reverb: 0.3 },
  bassComp: { threshold: -24, knee: 6, ratio: 1.4, attack: 0.03, release: 0.15 },
   duck: { lowDepthDb: -3, minimumAt: 0.02, firstLeg: 0.12, recoverBy: 0.25 },
   // the backbeat whatever the house's draw put on it (PLAN-UNIFY U1, the fast-place birds' bug 3: the clap and the rim,
@@ -998,14 +1086,23 @@ export const BREAKS: readonly BreaksEntry[] = Object.freeze([
   ]) })),
   // Every other place draws the style's own table, and says so: a table is
   // read by its nearest row, so a place left out would take the fast one's.
+  // The broken driving place's own (round breaks-review, pass 2): the beat answering itself across two bars, the
+  // second bar's kick moving, never on two or four; the snare the backbeat's (its ghosts the part's). Common shapes
+  // of the style, none of them any record's.
   ...[BROKEN_DRIVING, DEEP_STILL, DEEP_HALF, SLOW_WET, DRIVING_FOUR, BRIGHT_FOUR, HIGH_FOUR, FLOATING, HELD_DRONE]
-    .map((place, i) => ({ id: `the-style-s-own-figures-${i + 1}`, place, masks: [] })),
+    .map((place, i) => (place === BROKEN_DRIVING ? Object.freeze({ id: 'the-break-answered', place, masks: Object.freeze([
+      Object.freeze({ name: 'the break, answered', m: 'x.........x.....x.x.......x.....', s: '....x.......x.......x.......x...', b: 2, c: 3 }),
+      Object.freeze({ name: 'the break with its skip', m: 'x.........x.....x......x..x.....', s: '....x.......x.......x.......x...', b: 2, c: 2 }),
+      Object.freeze({ name: 'the push into the line', m: 'x.x.......x.....x.........x...x.', s: '....x.......x.......x.......x...', b: 2, c: 2 }),
+      Object.freeze({ name: 'half-time, answered', m: 'x.....x.........x.....x...x.....', s: '....x.......x.......x.......x...', b: 1, c: 1 }),
+    ]) }) : { id: `the-style-s-own-figures-${i + 1}`, place, masks: [] })),
 ] as BreaksEntry[]);
 export const DRUMS: readonly DrumsEntry[] = Object.freeze([
   { id: 'snare-at-the-kick-short-duck', place: FAST_BROKEN, ...FAST_DRUMS },
   { id: 'snare-at-the-kick-short-duck-deep', place: FAST_BROKEN_DEEP, ...FAST_DRUMS },
   ...[BROKEN_DRIVING, DEEP_STILL, DEEP_HALF, SLOW_WET, DRIVING_FOUR, BRIGHT_FOUR, HIGH_FOUR, FLOATING, HELD_DRONE]
-    .map((place, i) => ({ id: `room-drums-${i + 1}`, place, backbeatDb: 0, kickDecay: 1 })),
+    // (round bird-glides) ...and Root under the house leans the line down, as at the fast places (`ROOT_UNDER`)
+    .map((place, i) => ({ id: `room-drums-${i + 1}`, place, backbeatDb: 0, kickDecay: 1, leans: ROOT_UNDER })),
 ] as DrumsEntry[]);
 {
   // the line's lift, the limiter's release and the drop push, held to their declared ranges (`DRUMS_KNOBS`)
@@ -1076,6 +1173,22 @@ export const THE_HOUSE_SUBSECTIONS: SubRates = Object.freeze({
 // 2.4 small things in 16 bars, its intro 3.3, its busiest 8.
 // 10-06, hands-on: source 9 never switches its beat; it fills most phrase lines, picks up into a bar every few
 // bars in a drop's second half, drops a backbeat now and then, and lifts its open hat for a phrase's second half
+/**
+ * **The break's small things are short** (round breaks-review, pass 5; his ear 11-05 on Drive - Eli's Ignition: *"the
+ * Breaks style might not benefit from a large variety of drums as drums are more pronounced already … keep sub segment
+ * fluctuation on a smaller range, 1-2 bars or even less, to colour a boring long segment, where in beats it turned out to
+ * be flipping drums for 8-16 bar segments"*). The broken kit is the track's voice, so its main rhythm holds through each
+ * section: no switch-up, no variation over a phrase's half, no quiet player turned in or out for a phrase (the rota); the
+ * colour is a bar or less, and more of it than the house's mains take, so the rim keeps its marks: a turnaround on three in five
+ * four-bar groups (a double kick, a ghost pickup, a late clap, a hat gap), a mark on most sixteen-bar lines, a fill into
+ * most section lines. The one longer change is the hats' growth, one step: the tick on the beat from the second groove on
+ * (his word: "the hats grow: a tick on the beat … something to preserve").
+ */
+const BREAK_SUBSECTIONS: SubRates = Object.freeze({
+  switchUp: 0, switchBars: [], turnaround: 0.6, fill: 0.6, dropOut: 0.7, crash: false,
+  top: Object.freeze(TOP_IDEAS_HOUSE.filter((x) => x !== 'rota')) as unknown as SubRates['top'],
+  growMost: 1,
+});
 const MANY_SUBSECTIONS: SubRates = Object.freeze({
   switchUp: 0, switchBars: [8, 16, 16], turnaround: 0.35, fill: 0.8, dropOut: 0.2, crash: true,
   variation: 0.5, variationBars: [8], variationFloor: 16,
@@ -1109,8 +1222,12 @@ export const SUBSECTIONS: readonly SubSectionsEntry[] = Object.freeze([
   // the birds at the fast places (PLAN-UNIFY U2): Veil on the fill at a section's line
   { id: 'many-small-things', place: FAST_BROKEN, rates: MANY_SUBSECTIONS, leans: FAST_LEANS },
   { id: 'many-small-things-deep', place: FAST_BROKEN_DEEP, rates: MANY_SUBSECTIONS, leans: FAST_LEANS },
+  // (round breaks-review, pass 3; his ear on the Breaks tile: "I don't see much sub-segment marking on the outer rim"):
+  // the broken driving place draws as the house's own mains do, switch-ups, turnarounds, the hats' variations and
+  // drop-outs, where it read the near places' fill and drop-out alone (1.0 marks on the rim in 16 bars against the house's 2.8)
   ...[BROKEN_DRIVING, DEEP_STILL, DEEP_HALF, SLOW_WET, DRIVING_FOUR, BRIGHT_FOUR, HIGH_FOUR]
     .map((place, i) => (place === DEEP_HALF ? { id: 'the-drums-develop-at-half', place, rates: HALF_SUBSECTIONS, leans: HALF_LEANS }
+      : place === BROKEN_DRIVING ? { id: 'the-break-s-small-things', place, rates: BREAK_SUBSECTIONS }
       : { id: `some-small-things-${i + 1}`, place, rates: HOUSE_SUBSECTIONS })),
   // (the held drone's deep grooves at the house's pace turn their top, round top-form; its drumless themes have no top
   // to turn, and the floating pulse's entry is BELLS's borrowed row, kept as it was frozen)
@@ -1138,8 +1255,12 @@ const THE_MIX_S_SECTIONS: SectionsEntry['prefers'] = Object.freeze({
 export const SECTIONS: readonly SectionsEntry[] = Object.freeze([
   { id: 'the-mix-s-sections', place: FAST_BROKEN, prefers: THE_MIX_S_SECTIONS },
   { id: 'the-mix-s-sections-deep', place: FAST_BROKEN_DEEP, prefers: THE_MIX_S_SECTIONS },
+  // (round breaks-review) the broken driving place's build rises: the hats, then the percussion and the keys, the filter
+  // opening and a riser over its last bars, a fill or a drop-out on the last bar at most (`sections/build-rising`), five
+  // times in six; pass 2's snare roll is gone (his ear: "not aesthetic, the kicking snare")
   ...[BROKEN_DRIVING, DEEP_STILL, DEEP_HALF, SLOW_WET, DRIVING_FOUR, BRIGHT_FOUR, HIGH_FOUR, FLOATING, HELD_DRONE]
-    .map((place, i) => ({ id: `own-sections-${i + 1}`, place, prefers: Object.freeze({}) })),
+    .map((place, i) => (place === BROKEN_DRIVING ? { id: 'the-build-rolls', place, prefers: Object.freeze({ 'sections/build-rising': 5 }) }
+      : { id: `own-sections-${i + 1}`, place, prefers: Object.freeze({}) })),
   // the corner's breakdown exposes the hook (trance-1): the kick, the hats and the bass out, the held layer and the figure
   // alone (the exposed breakdown's row, weight nought everywhere else), so the riff stands without drums; at the corner's
   // three places only, so the high four keeps its hats in the breakdown (trance-2: Drive - Comet Tail)
@@ -1609,15 +1730,29 @@ export const HOOK: readonly HookEntry[] = Object.freeze([
  * was approved under) and the tempo window its salt survives, claiming its own neighbourhood only (`radius`); a third
  * of the composer's own themes there play it, the rest what the place plays without it. The conversation's place
  * stands 0.23 from the house's, so its neighbourhood is the narrower (0.2): the bright stab's window, 0.27 off, stays
- * the composer's.
+ * the composer's. **Each accepts Root past its centre** (round root-ladder, his question 11-09 on the lead voices: the
+ * struck core's zone counted Root in its distance, so past 0.92 the theme left the ensemble and the place's own draw
+ * played): the three carry a bass, and a heavier Root is the same ensemble heavier (the scale's rungs on the bass, the sub's
+ * `rootSub`), never a reason to leave it; under the centre Root counts as before.
  */
 export const ENSEMBLE: readonly EnsembleEntry[] = Object.freeze([
   { id: 'the-conversation', place: Object.freeze({ birds: Object.freeze({ ember: 0.394, tide: 0.6, zephyr: 0.53, root: 0.76, gleam: 0.4, veil: 0.58, spark: 0.38, loom: 0.578 }),
     tempo: Object.freeze([96, 112] as [number, number]), radius: 0.2 }),
-    technique: Object.freeze({ kind: 'ensemble', row: 'ensembles/the-conversation', priority: 4, foreground: false, zone: Object.freeze({ share: 0.35, radius: 0.2 }), refused: 'theme' }) },
+    technique: Object.freeze({ kind: 'ensemble', row: 'ensembles/the-conversation', priority: 4, foreground: false, zone: Object.freeze({ share: 0.35, radius: 0.2, accepts: Object.freeze({ root: 'over' as const }) }), refused: 'theme' }) },
   { id: 'body-and-distance', place: Object.freeze({ birds: Object.freeze({ ember: 0.394, tide: 0.558, zephyr: 0.7, root: 0.3, gleam: 0.7, veil: 0.7, spark: 0.16, loom: 0.3 }),
     tempo: Object.freeze([98, 112] as [number, number]), radius: 0.3 }),
-    technique: Object.freeze({ kind: 'ensemble', row: 'ensembles/body-and-distance', priority: 4, foreground: false, zone: Object.freeze({ share: 0.35, radius: 0.3 }), refused: 'theme' }) },
+    technique: Object.freeze({ kind: 'ensemble', row: 'ensembles/body-and-distance', priority: 4, foreground: false, zone: Object.freeze({ share: 0.35, radius: 0.3, accepts: Object.freeze({ root: 'over' as const }) }), refused: 'theme' }) },
+  // round bigbeat-ensembles (11-06): the big beat classics' roles that travel together, mined from the records' stems (the
+  // reading in the lab, never shipped), each at its corner of the broken driving place and its strength fading away from
+  // it (the zone's shoulder, `fade`), so the space mixes freely around it. The struck core (classic 1's drop: the break,
+  // the bass struck with each kick, the buzzing riff under) sits at the place's own key and tempo band: a third of the
+  // themes within 0.15 of it, fading to none by 0.25 (the zone's shoulder; the place names no radius, which would cut
+  // it off); its needs and its tempo window are the row's. The neighbouring places are listed without an ensemble, as
+  // the hook table lists its own: a table is read by its nearest entry, so a star and its dots on the four-floor side
+  // read one row (none) and a place left out would take this one's.
+  { id: 'the-struck-core', place: Object.freeze({ birds: Object.freeze({ ember: 0.72, spark: 0.70, tide: 0.45, zephyr: 0.65 }), tempo: Object.freeze([128, 140] as [number, number]) }),
+    technique: Object.freeze({ kind: 'ensemble', row: 'ensembles/the-struck-core', priority: 4, foreground: false, zone: Object.freeze({ share: 0.35, radius: 0.15, fade: 0.1, accepts: Object.freeze({ root: 'over' as const }) }), refused: 'theme' }) },
+  ...[BRIGHT_FOUR, DRIVING_FOUR, HIGH_FOUR, SAW_CORNER, FAST_BROKEN, FAST_BROKEN_DEEP, DEEP_STILL, DEEP_HALF].map((place, i) => ({ id: `no-ensemble-${i + 1}`, place })),
 ].map((e) => Object.freeze(e)) as EnsembleEntry[]);
 
 /**
@@ -1666,7 +1801,7 @@ function cornered<T extends PlaceEntry>(table: readonly T[]): readonly T[] {
 export const places: StylePlaces = Object.freeze({ harmony: cornered(HARMONY), form: cornered(FORM), treatments: cornered(TREATMENTS), bassSound: cornered(BASS_SOUND),
   laneSound: cornered(LANE_SOUND), sounds: SOUNDS, eq: cornered(EQ), bassDrive: cornered(BASS_DRIVE), bassDriveHouse: BASS_DRIVE_HOUSE, bed: cornered(BED), bedHouse: BED_HOUSE,
   grain: cornered(GRAIN), grainHouse: GRAIN_HOUSE, drumGrain: cornered(DRUM_GRAIN), drumGrainHouse: DRUM_GRAIN_HOUSE,
-  drums: cornered(DRUMS), breaks: cornered(BREAKS), subSections: cornered(SUBSECTIONS), subSectionsHouse: THE_HOUSE_SUBSECTIONS, sections: cornered(SECTIONS),
+  drums: cornered(DRUMS), rootHouse: ROOT_UNDER, breaks: cornered(BREAKS), subSections: cornered(SUBSECTIONS), subSectionsHouse: THE_HOUSE_SUBSECTIONS, sections: cornered(SECTIONS),
   glueSound: cornered(GLUE_SOUND), walk: cornered(WALK), roles: cornered(ROLES), glide: cornered(GLIDE),
   riff: cornered(RIFF), support: cornered(SUPPORT), keys: cornered(KEYS), development: cornered(DEVELOPMENT), ambientVoices: cornered(AMBIENT_VOICES), time: cornered(TIME),
   conversation: cornered(CONVERSATION), journey: cornered(JOURNEY), sea: cornered(SEA), air: AIR, zones: ZONES, hook: HOOK, hookRows: HOOK_ROWS, arcRows: ARC_RULES, ensemble: ENSEMBLE });

@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "kind": "arrangement-kit-air",
+ "round": "kick-and-air",
+ "revision": 1,
+ "note": "Air between the drum hits: the kit's short room longer and fuller, so the top never falls to black between its hits (the mix review read the band over 6 kHz 40-60 dB under its hits between them in the house's grooves, where the mined sets and the liquid place sit 25-35 under). The room is the kit's: the hats, the clap, the snares and the shakers send to it, the kick never. Read where the drums play by every place but one that keeps its own room (the liquid place, the airiest drums, whose sixteenths and air textures already fill the top); the birds move it as they moved the room before (Tide and Veil its length, a dense fast kit shorter), and Tide under the house takes its level down with the rest of the record's room, so a very close, dry record stays close. Every number is a starting point for listening.",
+ "seconds": {
+  "says": "the room's length at the house, in seconds, before the birds' factors (the room the house played before: 0.32)",
+  "at": 0.8,
+  "most": 1.0
+ },
+ "level": {
+  "says": "the room's return at the house (0.85 before); under the house's Tide it falls with the record's room (`wetOf`, round tide-space: 0.4 of it at Tide nought, a low Tide near the house's), over the house it stays",
+  "at": 1.1
+ }
+}

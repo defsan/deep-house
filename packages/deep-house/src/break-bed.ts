@@ -46,7 +46,8 @@ export function breakSketch(): BreakSketch {
 
 interface Ev { layer: string; voice: string; t: number; bar?: number; p: Record<string, unknown> }
 interface Sec { kind: string; startBar: number; bars: number; index: number; roll?: number; half?: true }
-interface BreakPlan { bars: number; barSeconds: number; bpm: number; events: Ev[]; arrangement: { sections: readonly Sec[] }; automation?: { partSpace?: unknown } }
+interface BreakPlan { bars: number; barSeconds: number; bpm: number; events: Ev[]; arrangement: { sections: readonly Sec[] }; automation?: { partSpace?: unknown };
+  timeline?: ReadonlyArray<{ chord?: string }> }
 
 const HELD = new Set(['pad']);
 const MELODIC = new Set(['pad', 'keys', 'bass', 'fx']);
@@ -65,6 +66,12 @@ export interface BreakRead {
    * passages are their own grammar and which the read does not model: it read them 4 to 12 dB over their renders)
    */
   beatLed: boolean;
+  /**
+   * the groove before it played a harmonic part (a held bed or the keys): a voice that can carry the break's first half
+   * (round breaks-held-loud). A groove of the kit and the bass alone carries none, and its break's new bed is all the
+   * break has above the drums
+   */
+  carried: boolean;
 }
 
 /** Each break that interrupts a groove (a breakdown right after a main or a drop): its level against it, and its new bed. */
@@ -83,9 +90,10 @@ export function readBreaks(track: BreakPlan, readK: (fromBar: number, toBar: num
       if (k != null && (loud == null || k > loud)) loud = k;
     }
     const had = voices(prev.startBar, prev.startBar + prev.bars);
+    const carried = track.events.some((e) => (HELD.has(e.layer) || e.layer === 'keys') && typeof e.p.midi === 'number' && e.t >= prev.startBar * bs - 1e-6 && e.t < s.startBar * bs - 1e-6);
     const kicked = track.events.some((e) => e.layer === 'kick' && e.t >= g0 * bs && e.t < g1 * bs);
     out.push({ section: i, from: s.startBar, to: s.startBar + s.bars, groove: [g0, g1], overDb: groove != null && loud != null ? +(loud - groove).toFixed(2) : null,
-      newBed: [...voices(s.startBar, s.startBar + s.bars)].filter((v) => !had.has(v)), half: !!s.half, beatLed: kicked && track.bpm >= row.leastBpm && !track.automation?.partSpace });
+      newBed: [...voices(s.startBar, s.startBar + s.bars)].filter((v) => !had.has(v)), half: !!s.half, beatLed: kicked && track.bpm >= row.leastBpm && !track.automation?.partSpace, carried });
   });
   return out;
 }
@@ -136,16 +144,28 @@ export function keepThin(track: BreakPlan & { breakKept?: number[] }, reads: rea
  * **Grow**: a bed the groove did not have enters low and dark and grows to its own level and tone over the stretch it
  * plays in the break (from `fromBar`, the break's first by default): each strike's gain and tone placed on the line from
  * the row's start to its end by where the strike falls.
+ *
+ * **A break with nothing to carry it grows from its first bar** (round breaks-held-loud, 11-10; his word on the Spark
+ * ring's breakdowns, the theme's own pad alone at its full level over a main with no pad in it: *"yeah need that"*). Mine
+ * (`fromHalf`) lets the groove's own voice carry a break's first half and grows the new bed under its second; where the
+ * groove played no harmonic part (the kit and the bass alone, `carried`), there is no voice to carry it, and the new bed
+ * stood alone at its full level from the break's first bar, by ear 1-3.5 dB over the groove it came out of (the 80-phon
+ * weighting; by the meter level with it). There it grows over the whole break and the build after it, from under the
+ * groove to its own level at the drop, so a breakdown never stands louder than the main it came out of.
  */
 export function growBeds(track: BreakPlan, reads: readonly BreakRead[], row: BreakBedRow = BREAK_BED, fromHalf = false): number {
   const bs = track.barSeconds, G = row.grow;
   let n = 0;
   for (const r of reads) {
     if (r.half || !r.beatLed || !r.newBed.length) continue;
-    const a = fromHalf ? r.from + Math.max(4, Math.floor((r.to - r.from) / 2)) : r.from;
-    const span = Math.max(1, r.to - a);
+    const a = fromHalf && r.carried ? r.from + Math.max(4, Math.floor((r.to - r.from) / 2)) : r.from;
+    // (a break with nothing to carry it grows through the build after it, so its bed reaches its own level at the drop:
+    // grown over the break alone it stood at its full level in the break's last bars, by ear 5 dB over the main)
+    const next = track.arrangement.sections[r.section + 1];
+    const z = fromHalf && !r.carried && next?.kind === 'build' && next.startBar === r.to ? next.startBar + next.bars : r.to;
+    const span = Math.max(1, z - a);
     for (const e of track.events) {
-      if (!r.newBed.includes(e.voice) || !HELD.has(e.layer) || e.t < a * bs - 1e-6 || e.t >= r.to * bs - 1e-6) continue;
+      if (!r.newBed.includes(e.voice) || !HELD.has(e.layer) || e.t < a * bs - 1e-6 || e.t >= z * bs - 1e-6) continue;
       const x = Math.max(0, Math.min(1, (e.t / bs - a) / span));
       const db = G.fromDb + (G.toDb - G.fromDb) * x, tone = G.toneFrom + (G.toneTo - G.toneFrom) * x;
       const end = Math.min(1, x + Number(e.p.dur ?? 0) / bs / span);
@@ -155,6 +175,49 @@ export function growBeds(track: BreakPlan, reads: readonly BreakRead[], row: Bre
     }
   }
   return n;
+}
+
+/**
+ * **A break's empty tail is carried by its grown bed** (round root-hold-form, 11-11; the open item of breaks-held-loud:
+ * four Spark mains whose breakdowns the bed rule grows ended them in eight bars of closed hats alone, about -32 LUFS, a
+ * hole before the drop). Mine lets the break's own texture play its second half; where the groove played no harmonic
+ * part (`carried` false) and the break's own texture has none either, nothing harmonic and no bass sounds from some bar
+ * to the break's end, and the new bed that was growing under the first half simply stops. Where that tail is a block or
+ * longer (`blockBars`), the bed carries it: its own strikes of the bars a half earlier (the same chord, by the
+ * timeline), laid again into the tail, so the grow line (`growBeds`, run after this) takes them on from under the groove
+ * to its own level at the drop. The hats play on; the bass stays the build's, as the form lays it. Before the grow, so
+ * the copies are the bed as drawn; returns the bars it carried.
+ */
+export function carryTails(track: BreakPlan, reads: readonly BreakRead[], row: BreakBedRow = BREAK_BED): number[] {
+  const bs = track.barSeconds, out: number[] = [];
+  const chordAt = (b: number) => track.timeline?.[b]?.chord;
+  const sounds = (e: Ev, b: number) => !e.p.gone && (HELD.has(e.layer) || ((e.layer === 'keys' || e.layer === 'bass') && typeof e.p.midi === 'number'))
+    && e.t < (b + 1) * bs - 1e-3 && e.t + Number(e.p.dur ?? 0) > b * bs + 1e-3;
+  for (const r of reads) {
+    if (r.half || !r.beatLed || r.carried || !r.newBed.length) continue;
+    // the tail: the bars from the last one anything harmonic or the bass sounds in, to the break's end
+    let last = r.to - 1;
+    while (last >= r.from && !track.events.some((e) => sounds(e, last))) last--;
+    const from = last + 1, half = Math.max(4, Math.floor((r.to - r.from) / 2));
+    if (last < r.from || r.to - from < row.blockBars) continue;
+    const bed = track.events.filter((e) => !e.p.gone && HELD.has(e.layer) && r.newBed.includes(e.voice) && e.t >= r.from * bs - 1e-6 && e.t < from * bs - 1e-6);
+    const laid: Ev[] = [];
+    for (const e of bed) {
+      const sb = Math.floor(e.t / bs + 1e-6);
+      // the strike a half (or a whole number of halves) later that lands in the tail, on the same chord
+      let k = 1;
+      while (sb + k * half < from) k++;
+      const tb = sb + k * half;
+      if (tb >= r.to || chordAt(tb) !== chordAt(sb)) continue;
+      const t = e.t + k * half * bs, dur = Math.min(Number(e.p.dur ?? 0), r.to * bs - t);
+      if (dur <= 0.05) continue;
+      laid.push({ ...e, t, ...(e.bar != null ? { bar: e.bar + k * half } : {}), p: { ...e.p, dur }, by: 'break-bed/carry' } as Ev);
+    }
+    if (!laid.length) continue;
+    track.events.push(...laid);
+    out.push(r.from);
+  }
+  return out;
 }
 
 /** The harmonic roll a breakdown bar plays under the sketch (the groove's before it), or null for its own. */

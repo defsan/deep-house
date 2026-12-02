@@ -25,6 +25,7 @@
 import { readLibrary, mergeLibraries, byRecent, saveTarget, tracksOf } from './playlists.ts';
 import type { LibraryStore, LibraryDoc, FileOut } from './playlists.ts';
 import { indexOfSound } from './playlist-play.ts';
+import { hearShellRate } from './output-rate.ts';
 
 type Message = { kind: string; [k: string]: unknown };
 interface ShellPipe {
@@ -358,6 +359,8 @@ export function startShellLibrary(d: { openFile: (f: File) => void } & LockDeps)
     keyboardOverlap = Number.isFinite(v) && v > 0 ? v : 0;
     for (const fn of keyboardListeners) fn();
   });
+  // the app's rate for an element-path context (round one-rate, `output-rate.ts`), heard before the page is ready
+  hearShellRate();
   s.send({ ev: 'ready' });
   lockSay(true);
 }

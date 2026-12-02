@@ -281,18 +281,18 @@ test('the conversation is one line of the place: taken out, BELLS plays the lane
 // coefficients sit in every program's settings; with that block left out, a program moved only where its trim or sum clip did (13 of
 // the 127 pinned plans, house mains and pulls; tmp/lab/pins.ts of the round).
 const PROTECTED: Record<string, string> = {
-  'seed=6&v=2&spell=em:0.00,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&theme=1': 'a1405abd83f2d337',
-  'seed=6&v=2&spell=em:0.00,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&theme=2': '71bd215abde45fb0', // piano-tone: the new piano; voice-homes: its ring, strings and seats (11-01)
+  'seed=6&v=2&spell=em:0.00,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&theme=1': '1cc3e29f09611b61',
+  'seed=6&v=2&spell=em:0.00,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&theme=2': 'ff3fb3942e372835', // piano-tone: the new piano; voice-homes: its ring, strings and seats (11-01)
   'seed=6&v=2&spell=em:0.00,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&theme=3': 'b0dbf91851661baa',
-  'seed=6&v=2&spell=em:0.00,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&theme=4': '41898ca47d5b4577',
-  'seed=1&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': 'bc0839a2b6313716',
-  'seed=2&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': 'cf9d138fd1b6be94',
-  'seed=3&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '6183c1ba3010f17d', // piano-tone: the new piano; voice-homes (11-01)
-  'seed=4&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': 'eb15ac1701f9e8a2',
-  'seed=5&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': 'f62469869e1874aa',
-  'seed=6&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '22b67e17f6e04101',
-  'seed=7&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': 'c9ec559cdb84693b', // piano-tone: the new piano; voice-homes (11-01)
-  'seed=8&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '7ebe6573a8e4f2f6',
+  'seed=6&v=2&spell=em:0.00,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&theme=4': '26a45d113b7b2a94',
+  'seed=1&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '409cc98fbf706cb3',
+  'seed=2&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '51a82c68b69d2f9e',
+  'seed=3&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': 'f7e2e7ed53e67df9', // piano-tone: the new piano; voice-homes (11-01)
+  'seed=4&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': 'b02faf7878a8a818',
+  'seed=5&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '3a5f065587f150db',
+  'seed=6&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '5b47307b5c29dd65',
+  'seed=7&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '229d8051c48af223', // piano-tone: the new piano; voice-homes (11-01)
+  'seed=8&v=2&spell=em:0.10,ti:0.85,ze:0.90,ro:0.50,ve:0.30,sp:0.00,lo:0.80': '76e1facb14c91884',
 };
 
 test('the protected slow spells (seed 6\'s golden, the Ambient tile) lay no conversation and play the programs they played', () => {
@@ -321,29 +321,29 @@ test('the protected slow spells (seed 6\'s golden, the Ambient tile) lay no conv
 // the 127 pinned plans, house mains and pulls; tmp/lab/pins.ts of the round).
 const TILE: Record<string, string> = {
   '1&v=2/1': '5bb825234d7f738b',
-  '1&v=2/2': '19c2802c15e02a36',
-  '2&v=2/1': 'aae60c1e5cf18ec7',
+  '1&v=2/2': 'e7d007f9725631f7',
+  '2&v=2/1': '1cea2110220e5470',
   '2&v=2/3': '3ea5df71ec76a9aa',
-  '3&v=2/1': 'a9186afac1841a30',
-  '3&v=2/2': '3054c297abcbc74c',
+  '3&v=2/1': 'baa47b6d7c8ca16b',
+  '3&v=2/2': '4f6faf8afb062f9c',
   '4&v=2/2': 'af67d4c25fd6cb2f',
   '4&v=2/3': '2c1ae92d48a85288',
-  '5&v=2/1': '86c208e403784e16',
-  '5&v=2/2': '803d8d617da627b1',
-  '6&v=2/2': '0afe7aca96cfaabe',
+  '5&v=2/1': '4872e215b9946cc3',
+  '5&v=2/2': '569314a4f836a1df',
+  '6&v=2/2': '78d769a02564b01c',
   '6&v=2/3': 'f0c46a4b69a1d664',
-  '7&v=2/1': '4a4b1468aa75f3cd',
-  '7&v=2/3': '35e55015dbde6541',
+  '7&v=2/1': '90e2ccb372060750',
+  '7&v=2/3': '55cbf6c963caf6d5',
   '8&v=2/2': '0539250ce08ff452',
   '8&v=2/3': '1b5bc7d7bdb9fc01',
-  '9&v=2/1': 'fef486fae0a200c8',
+  '9&v=2/1': '1866739ea28bd154',
   '9&v=2/3': 'fd4cf6485a44a444',
-  '10&v=2/1': 'a84d822c20ac0cd5',
+  '10&v=2/1': 'b2844260786ca9a2',
   '10&v=2/3': '87d237a522b87a14',
-  '11&v=2/2': '5eccc4b6d8cf68eb',
-  '11&v=2/3': '0b5173447f3a6a29',
-  '12&v=2/2': '17697b864b275ecb',
-  '12&v=2/3': 'c6ebac34e654428d',
+  '11&v=2/2': 'ad861763a9bb9659',
+  '11&v=2/3': '2ad1661c9f9fd19e',
+  '12&v=2/2': '812731e66ea6ffaa',
+  '12&v=2/3': 'afe7dcb4cb6db1bf',
 };
 /**
  * **The tile's twelve library turns, now the conversation** (PLAN-ZONES §4-§5: the zone's library list is empty, so a
@@ -356,17 +356,17 @@ const TILE: Record<string, string> = {
  */
 const TURNED: Record<string, string> = {
   '1&v=2/3': '88fdcf9af6d01f8e',
-  '2&v=2/2': 'b1fa22348e6d056f',
+  '2&v=2/2': 'd763348c31899adb',
   '3&v=2/3': '3388a43255424fc7',
-  '4&v=2/1': 'b006d9638ccd0b44',
-  '5&v=2/3': 'cce44f81062c0cdc',
+  '4&v=2/1': 'a897f57350bb9b35',
+  '5&v=2/3': 'f86bd389afa749fd',
   '6&v=2/1': '0476a8977b8e883a',
-  '7&v=2/2': '069360951577f5fd',
+  '7&v=2/2': 'f2ca01fc2dee31ee',
   '8&v=2/1': '44417da6bf509988',
   '9&v=2/2': '70986b3133672e28',
   '10&v=2/2': 'ecbbb6621882bb7c',
   '11&v=2/1': 'af85b4df7d23194e',
-  '12&v=2/1': 'fc670f954815e5f9',
+  '12&v=2/1': '2ea9fc5665e56a22',
 };
 
 test('at the tile every lean is nought, the 24 own themes play the programs they played, and the 12 turns the conversation', () => {

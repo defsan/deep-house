@@ -178,5 +178,8 @@ export const SAW_LEAD: Topology = {
   id: 'saw-lead',
   cost: 'dear',
   parameters: PARAMETERS,
+  // (round bird-glides) the birds on a note of it, each through the note's own multiplier (`Topology.knobVia`)
+  knobOf: { brightnessHz: 'cutoff' },
+  knobVia: { brightnessHz: { param: 'cutoffMul', even: true }, width: 'spreadMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => sawLead(row, ctx, out, time, p, settings),
 };

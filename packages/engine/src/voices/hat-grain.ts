@@ -53,19 +53,34 @@ export function tailFor(tail: number, t10: number): number {
   return tail > 0 ? tail * Math.max(0, Math.min(1, (0.08 - t10) / 0.04)) : 0;
 }
 
-/** Where -20 dB falls, as a multiple of `t10`, for a `tail` of 0 to 1. */
-export const t20Of = (tail: number): number => CHOKE_T20 + (2 - CHOKE_T20) * Math.max(0, Math.min(1, tail));
+/**
+ * Where -20 dB falls, as a multiple of `t10`, for a `tail` of 0 to 1; past one (a note's own `ringTail`, round
+ * breaks-hats) the fall from -10 dB slower than the hit's first: at two, -20 dB at three times `t10`.
+ */
+export const t20Of = (tail: number): number => (tail > 1 ? 2 + (Math.min(2, tail) - 1) : CHOKE_T20 + (2 - CHOKE_T20) * Math.max(0, Math.min(1, tail)));
+
+/** (round breaks-hats) Where a tail of `tail` reaches `depthDb` under the hit, as a multiple of `t10`: its slope from -10 to -20 dB held on. */
+const deepOf = (tail: number, depthDb: number): number => 1 + (t20Of(tail) - 1) * (Math.max(20, depthDb) - 10) / 10;
 
 /**
  * The envelope after the attack: -10 dB at `t10`, -20 at `t20Of(tail)·t10`,
  * then the record's dive to the floor (70 dB per 2.4 t10). Returns the instant
  * the floor is reached. With `tail` nought it is the record's two ramps exactly.
+ * `depthDb` (round breaks-hats, a note's own `ringDb`): the tail's slope held on
+ * past -20 dB to this far under the hit before the dive; 20 is the grain's.
  */
-export function tailRamps(param: AudioParam, time: number, peak: number, t10: number, tail: number, floor: number): number {
+export function tailRamps(param: AudioParam, time: number, peak: number, t10: number, tail: number, floor: number, depthDb = 20): number {
   param.exponentialRampToValueAtTime(peak * 0.3162, time + t10);
   if (!(tail > 0)) {
     param.exponentialRampToValueAtTime(floor, time + t10 * 3.4);
     return time + t10 * 3.4;
+  }
+  if (depthDb > 20) {
+    const deep = deepOf(tail, depthDb), at = peak * Math.pow(10, -depthDb / 20);
+    param.exponentialRampToValueAtTime(at, time + t10 * deep);
+    const after = (2.4 / 70) * Math.max(0, 20 * Math.log10(at / floor));
+    param.exponentialRampToValueAtTime(floor, time + t10 * (deep + after));
+    return time + t10 * (deep + after);
   }
   const t20 = t20Of(tail);
   param.exponentialRampToValueAtTime(peak * 0.1, time + t10 * t20);
@@ -75,9 +90,10 @@ export function tailRamps(param: AudioParam, time: number, peak: number, t10: nu
   return time + t10 * (t20 + rest);
 }
 
-/** How long a hit rings, in multiples of `t10`, for a `tail`: 3.4 at the record's. */
-export function ringOf(tail: number, peak = 1, floor = 1e-4): number {
+/** How long a hit rings, in multiples of `t10`, for a `tail` (and a `depthDb`, `tailRamps`): 3.4 at the record's. */
+export function ringOf(tail: number, peak = 1, floor = 1e-4, depthDb = 20): number {
   if (!(tail > 0)) return 3.4;
+  if (depthDb > 20) return deepOf(tail, depthDb) + (2.4 / 70) * Math.max(0, 20 * Math.log10((peak * Math.pow(10, -depthDb / 20)) / floor));
   return t20Of(tail) + (2.4 / 70) * Math.max(0, 20 * Math.log10((peak * 0.1) / floor));
 }
 

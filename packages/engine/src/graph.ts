@@ -33,6 +33,8 @@ import type { StageHow } from './stage.ts';
 import type { SourceMix } from './source-mix.ts';
 import type { VoiceOut } from './dsp.ts';
 import { cutAndHold, holdAWhile } from './graph-scope.ts';
+import { liveNotes } from './note-scope.ts';
+import type { NoteDoors } from './note-scope.ts';
 
 /** One theme's graph, as everything outside this file may know about it. */
 export interface V1Graph {
@@ -55,6 +57,13 @@ export interface V1Graph {
    * scheduled again to be heard through them.
    */
   setSourceMix(state: SourceMix): boolean;
+  /** whether a source mixer stands between a note fired now and its buses */
+  mixing(): boolean;
+  /**
+   * **A note's own doors, for the mixer** (`NoteDoors`): taken over now where a mixer is in, and found again by the
+   * mixer that comes in later while the note still sounds (`liveNotes`).
+   */
+  adoptNote(note: NoteDoors): void;
   /** the node a deck's own filters and fader hang off */
   out: GainNode;
   /** the five buses, by the name a program's events carry */
@@ -221,11 +230,15 @@ export function makeV1Graph(ctx: BaseAudioContext, settings: Settings, opts: V1G
         sources = retired;
         retired = null;
         sources.set(state);
-        return true;
-      }
-      sources = makeSourceMixer(ctx, graph.buses, state);
+      } else sources = makeSourceMixer(ctx, graph.buses, state);
+      // **the notes sounding now are the mixer's too** (round machine-mute-names): a held pad struck before the
+      // desk moved, or since it was last back at clean, went to its buses with no mixer between, and played on to
+      // its end through a Mute; its doors are taken over where it stands
+      for (const note of liveNotes(made)) sources.adopt(note);
       return true;
     },
+    mixing: () => !!sources,
+    adoptNote(note) { if (sources) sources.adopt(note); },
     out: graph.out,
     buses: graph.buses,
     duckShape: graph.duckShape,

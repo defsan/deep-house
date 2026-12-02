@@ -33,6 +33,8 @@ export interface LongMainRow {
   leastBpm: number; leastBars: number; leastSeconds: number; window: number; chance: number;
   leans: Record<string, unknown>;
   form: { half: number; build: W<number>; kinds: Record<'half' | 'build', number>; near: number; lead: number };
+  /** the groove settles first and the breaks spread (round breaks-review, passes 5-6) */
+  settle?: { bars: number; secondHalf: boolean };
 }
 export const LONG_MAIN = ROW_FILE as unknown as LongMainRow;
 
@@ -211,7 +213,12 @@ export function longMainHint(track: HintPlan, spell: Readonly<Record<string, num
       // the half-break: a phrase of the section before it (give or take half a phrase where the stretch starts off the
       // line) and a phrase of it after; where it can, one that leaves neither side still, drawn among the lines nearest
       // the stretch's middle
-      const halves = linesOf(sec, Math.max(from + 4, sec.startBar + 8), to).filter((l) => l + row.form.half + 8 <= secEnd);
+      // (the groove settles first and the breaks spread, `settle`: a half-break after `bars` of the full groove and in the
+      // main's second half, and `bars` of the groove after it where the section after is no groove)
+      const S = row.settle;
+      const least = S ? Math.max(sec.startBar + S.bars, S.secondHalf ? sec.startBar + Math.ceil(sec.bars / 2) : 0) : 0;
+      const tail = S && !(after && (after.kind === 'main' || after.kind === 'drop')) ? S.bars : 8;
+      const halves = linesOf(sec, Math.max(from + 4, sec.startBar + 8, least), to).filter((l) => l + row.form.half + tail <= secEnd);
       if (halves.length) kinds.push({ v: 'half', w: row.form.kinds.half });
       if (!kinds.length) { if (!move) hint.said.push(`${run.from}-${run.to}: no room for a half-break`); break; }
       const kind = die.weighted(kinds);

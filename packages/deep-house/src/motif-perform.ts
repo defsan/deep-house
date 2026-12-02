@@ -237,8 +237,13 @@ export function performMotif(ctx: MotifPerformer, MOTIF: PlayedMotif, g: FigureG
           // Place the entire phrase together. Folding each pitch separately
           // turns a neighbour above the register ceiling into an octave drop.
           const intervals = shaped.degrees.map(d => scaleNote(progression.root, progression.scale, c.chord.degree + d) - home);
-          const base = placeInRegister(P.bassNote(c.chord, { step: 0, interval: 0 }, S), intervals, S.register.subLow, S.register.subCeiling);
-          if (base === null) throw new PartRefused('recipe bass family does not fit the bass register');
+          // Where no octave holds the whole line in the register (a span wider than the register leaves the chord's
+          // root room for: a line over an octave fits 8 roots of 12 in a sub register of 19 semitones), the floor holds
+          // and the ceiling gives, the line whole from the first octave over the floor (round rc-fix-rules, 11-10: two
+          // breaks rows' lines refused a theme in a key their span had no room for)
+          const root = P.bassNote(c.chord, { step: 0, interval: 0 }, S);
+          const base = placeInRegister(root, intervals, S.register.subLow, S.register.subCeiling)
+            ?? root + 12 * Math.ceil((S.register.subLow - (root + Math.min(...intervals))) / 12);
           phrase = { midis: notes.map(n => base + n.semitones), seconds: notes.map(n => {
             const start = at(c.bar, n.step);
             // Sounding lengths are continuous musical durations, not onset

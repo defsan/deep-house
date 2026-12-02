@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "organRotary",
+  "revision": 1,
+  "topology": "keys",
+  "parameters": {
+    "cutoff": 600,
+    "det": 3,
+    "attack": 0.009,
+    "decay": 0.25,
+    "sustain": 0.95,
+    "formant": [
+      2444,
+      3
+    ],
+    "ratio": null,
+    "index": null,
+    "indexDecay": null,
+    "tine": null,
+    "tineIndex": null,
+    "tineDecay": null,
+    "tremolo": false,
+    "rotary": true,
+    "organ": true,
+    "pluck": false,
+    "hpHz": 110,
+    "tremoloHz": 5.2,
+    "tremoloDepth": 0.18,
+    "tremoloPan": 0.22,
+    "rotaryHz": 5.5,
+    "rotaryDepth": 0.25,
+    "edge": {
+      "level": 0,
+      "hz": 2000,
+      "decay": 0.15,
+      "tine": 3,
+      "hold": 0.3,
+      "chiff": 0,
+      "chiffHz": 4500,
+      "chiffDecay": 0.01
+    }
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "organRotary": {
+        "family": "sustained",
+        "struck": false,
+        "hold": 0.95,
+        "brightnessHz": 600,
+        "topHz": 600,
+        "loudnessDb": -15.7,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "keys.ts",
+    "note": "A held organ with a rotary for the broken places, forked from the keys' organ patch and fitted against a big beat track's opening organ figure: its lid down at 900 Hz so the high notes are nearly pure, the rotary turning.",
+    "notes": {
+      "timbres": "declared by round bigbeat-grit-voices (11-11) for the broken driving place's own voices (BY_PLACE; no list names it); loudnessDb set from the row alone on a phrase against a house voice of its lane on the same phrase (the saw pad for a held one, the struck organ for a struck one), to be measured by the fit at the merge"
+    }
+  }
+}

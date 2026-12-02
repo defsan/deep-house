@@ -10,7 +10,7 @@
   "breaks": {
    "label": "Breaks",
    "spell": "em:0.72,sp:0.70,ti:0.45,ze:0.65",
-   "from": "notes/analysis/genres-2026-09-25.md \u00a72, the Breaks key before it gave its cell to Trance; since recipes-g3 also Big Beat's key (Big Beat is not a family of genres.json)"
+   "from": "notes/analysis/genres-2026-09-25.md §2, the Breaks key before it gave its cell to Trance; since recipes-g3 also Big Beat's key (Big Beat is not a family of genres.json)"
   },
   "dub": {
    "label": "Dub",
@@ -45,12 +45,72 @@
   "dubstep": {
    "label": "Dubstep",
    "spell": "em:0.92,sp:0.10,ti:0.90,ze:0.25,ro:0.85,ve:0.15,lo:0.80",
-   "from": "GA5: the Dub key's spell with Ember at 0.92, where the curve plays 134-144 \u2014 dubstep's 140"
+   "from": "GA5: the Dub key's spell with Ember at 0.92, where the curve plays 134-144 — dubstep's 140"
   },
   "triphop": {
    "label": "Trip Hop",
    "spell": "em:0.27,sp:0.60,ti:0.55,ze:0.30,ro:0.80,ve:0.25,gl:0.20",
    "from": "src/machine/genres.json, Ambient & Downtempo / Trip Hop (round G4: the tile's tuned spell, 85 BPM on the breaks kit; the slowest key with drums, so Dub's one drop and the lo-fi row audit under it too)"
+  },
+  "breaks-slow": {
+   "label": "Breaks, the slow dark corner",
+   "spell": "em:0.46,sp:0.70,ti:0.50,ze:0.50",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-bright": {
+   "label": "Breaks, the bright corner",
+   "spell": "em:0.72,sp:0.70,ti:0.45,ze:0.75",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-heavy": {
+   "label": "Breaks, the heavy slower corner",
+   "spell": "em:0.60,sp:0.70,ti:0.45,ze:0.60,ro:0.75",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-fast": {
+   "label": "Breaks, the fast end",
+   "spell": "em:0.78,sp:0.70,ti:0.45,ze:0.65",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-funk": {
+   "label": "Breaks, the funk root",
+   "spell": "em:0.62,sp:0.70,ti:0.50,ze:0.55",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-acid": {
+   "label": "Breaks, the acid corner",
+   "spell": "em:0.75,sp:0.80,ti:0.45,ze:0.80,ve:0.60",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-loop": {
+   "label": "Breaks, the thick middle",
+   "spell": "em:0.68,sp:0.70,ti:0.50,ze:0.55,ro:0.75,ve:0.60",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-rock": {
+   "label": "Breaks, the rock corner",
+   "spell": "em:0.58,sp:0.80,ti:0.45,ze:0.50,ro:0.80",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-nuskool": {
+   "label": "Breaks, the tight electro corner",
+   "spell": "em:0.74,sp:0.70,ti:0.30,ze:0.70,ro:0.60",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-rave": {
+   "label": "Breaks, the rave corner",
+   "spell": "em:0.80,sp:0.80,ti:0.55,ze:0.75",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-florida": {
+   "label": "Breaks, the booming corner",
+   "spell": "em:0.70,sp:0.80,ti:0.35,ze:0.60,ro:0.85",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
+  },
+  "breaks-dusty": {
+   "label": "Breaks, the dusty slow edge",
+   "spell": "em:0.44,sp:0.65,ti:0.60,ze:0.40,gl:0.30",
+   "from": "round bigbeat-recipes (11-06): the corner the row names in row-places.json, so the draw reaches it there and the audit plays it there"
   }
  },
  "rows": {
@@ -323,6 +383,66 @@
    "seed": "120",
    "theme": 1,
    "key": "dnb"
+  },
+  "bigbeat/held-break-pedal": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks"
+  },
+  "bigbeat/boom-after-the-backbeat": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-slow"
+  },
+  "bigbeat/kick-off-the-one": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-bright"
+  },
+  "bigbeat/half-kit-way-in": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-heavy"
+  },
+  "bigbeat/funk-break-chopped": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-funk"
+  },
+  "bigbeat/acid-line-breaks": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-acid"
+  },
+  "bigbeat/filtered-loop-squelch": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-loop"
+  },
+  "bigbeat/rock-riff-breaks": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-rock"
+  },
+  "bigbeat/nu-skool-roller": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-nuskool"
+  },
+  "bigbeat/rave-piano-breaks": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-rave"
+  },
+  "bigbeat/florida-eight-oh-eight": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-florida"
+  },
+  "bigbeat/dusty-slow-breaks": {
+   "seed": "7",
+   "theme": 1,
+   "key": "breaks-dusty"
   }
  }
 }

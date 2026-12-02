@@ -27,7 +27,7 @@ import {
   ROOMS, VOICING_STYLES, FX_PALETTES, DENSITY_LABEL, MASK_TABLES, SIXTEENTH_MASKS,
   leadTimbresV2, sustainedLeadsV2, padPartnersV2, stabPartnersV2,
   BACKBEAT_VOICES, OFFBEAT_VOICES, SIXTEENTH_VOICES, TEXTURE_VOICES,
-  BREAK_MASKS, BREAKS_BACKBEAT_VOICES,
+  BREAK_MASKS, BREAKS_BACKBEAT_VOICES, BROKEN_KIT_SOUNDS, KIT_IN_FRONT_SOUNDS,
   TREATMENT_ROTA, FLAGGED, liveOf, candidateListsV2, layerTable,
 } from '../catalogue-v2.ts';
 import { REGISTRY as EFFECTS } from '@deep-house/engine/effects';
@@ -511,6 +511,26 @@ export const switches = Object.freeze({
    * house-v1 carries no switches and the record never asks.
    */
   halfBreaks: true,
+  /**
+   * **The kick's drop is a grade the theme draws** (round kick-and-air; his ear 11-12 on the mix review's three kicks:
+   * *"current kick could be on less busy, more ambient like deep house tracks … bright kicks could be on more dynamic
+   * (in terms of composition and voices motifs)"*). On, the house kick's start and fall run from the room's own flat
+   * kick on a calm, sparse theme to the full drop on a busy one, by how many notes the front and the bass strike a
+   * second where the kick plays and how far the tempo drives (`src/kick-drop.ts`, `recipes/arrangement/kick-drop.json`).
+   *
+   * house-v1 carries no switches and the record never asks.
+   */
+  kickDrop: true,
+  /**
+   * **Air between the drum hits** (round kick-and-air; his word 11-12: *"adding some air doesn't hurt, we have most airy
+   * drums in liquid dnb genre"*). On, where the drums play, the kit's short room is longer and fuller (0.8 s and a return
+   * of 1.1 at the house, where it was 0.32 and 0.85), the birds moving it as before and Tide under the house taking its
+   * level down with the record's room, so the top never falls to black between its hits; the liquid place keeps its own
+   * (`stereo-stage.ts` `ROOM_AIR`, `recipes/arrangement/room-air.json`).
+   *
+   * house-v1 carries no switches and the record never asks.
+   */
+  roomAir: true,
   /**
    * **The stab lane's fixed punch, its way out** (round stab-punch, his ear 11-04 on house seed 148: "similar annoying move
    * as it was with organs"; on the sketches: "D seems like is what it is … it's a go too"). On, from 70 BPM up, a theme
@@ -1536,6 +1556,10 @@ const EXPOSED = Object.freeze({ fronts: APART_FRONTS, bedDb: -8, frontDb: -3, sp
 //   own notes it reads the formant pad's K-weighted level (−11.8 against −11.9) and 1.6 dB over the saw pad, but 2-4
 //   kHz is −7.3 dB of it, against −11 to −15 for the saw, supersaw and formant pads; in the output its 2-4 kHz stood
 //   6-8 dB over golden 34's strings at the same balance against the drums.
+//   `bandAir` (his ear 11-12 on Drive - Jet Stream at Root 108 %: *"synth pads disappear"*): the bell let go from
+//   Zephyr 0.65 to nothing at 1.0. On the airy side Zephyr draws a bed for its air off the air table, which reads the
+//   bed alone (the wave pad 1589 Hz against the strings' 834); with the bell and the bed's 5 dB the wave pad it drew
+//   there played 4.3 dB under the strings it took over from and 9.6 dB darker over 3 kHz.
 // - `clip` (round drum-clip; `loudness.ts` `clipPlan`, the engine's `master.sumClip`): the moved windows' sum through a
 //   soft clip ahead of the trim, its top on the 8 dB depth line at the trim the window wants (its loudness, under the
 //   share line), and that trim no more than `mostDb` past where the saw-bed's depth line, fitted without the clip
@@ -1554,6 +1578,7 @@ const EXPOSED = Object.freeze({ fronts: APART_FRONTS, bedDb: -8, frontDb: -3, sp
 //   more: 122 → 7 in bars 56-80), the window 0.1 LU louder; the trims and the top the plan reads are unchanged.
 const FRONT = Object.freeze({
   liftDb: -1.5, mostDb: -12.5, bedMostDb: -8, beds: SYNTH_BEDS, bedDb: -5, followDb: -3.5, bpm: Object.freeze([60, 80] as const),
+  bandAir: Object.freeze([0.65, 1] as const),
   // (`under` and `bands` are the timbres' own measured facts since round sound-properties: `TIMBRES[t].underBed`, `.band`)
   under: Object.freeze(Object.keys(TIMBRES).filter((t) => TIMBRES[t].underBed === true)), makeup: Object.freeze({ keys: 0.59, pad: 0.36 }),
   peak: Object.freeze({ keys: 15, pad: 20, bass: 34 }),
@@ -1612,6 +1637,10 @@ export const catalogue = {
    * only region with a corpus (`src/catalogue-v2.ts`, rule 3 of PLAN-MAGIC-V2). */
   breakMasks: BREAK_MASKS,
   breaksBackbeatVoices: BREAKS_BACKBEAT_VOICES,
+  /** the broken kit's own snare (round snare-real): `snare` plays as `snareBreak` where the kit is broken */
+  brokenKitSounds: BROKEN_KIT_SOUNDS,
+  /** the kit in front's own sounds (round breaks-merge-check): `brightPiano` plays as `brightPianoBreak` where the kit is in front */
+  kitInFrontSounds: KIT_IN_FRONT_SOUNDS,
   /**
    * PLAN-MOTIF T1's three. **Which register states the theme is a die**, which
    * is the plan's own answer to its open question 2 — *does the bass carry the

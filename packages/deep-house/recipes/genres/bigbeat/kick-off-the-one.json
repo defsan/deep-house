@@ -1,0 +1,392 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/kick-off-the-one",
+  "revision": 4,
+  "name": "The kick off the one",
+  "scope": "track",
+  "applies": null,
+  "origin": "mined",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 1,
+          "steps": [
+            2,
+            8,
+            10,
+            15
+          ],
+          "accents": [
+            0.9,
+            1,
+            0.85,
+            0.6
+          ],
+          "families": [
+            "drum"
+          ],
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.0
+            },
+            "timing": {
+              "beats": 0.004
+            },
+            "dynamics": 0.05
+          }
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            4,
+            8,
+            12
+          ],
+          "accents": [
+            1,
+            0.16,
+            1
+          ],
+          "families": [
+            "drum"
+          ],
+          "properties": {
+            "struck": true,
+            "brightnessMin": 1500,
+            "brightnessMax": 2600
+          },
+          "prefer": {
+            "brightnessMax": 2000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.028
+            },
+            "timing": {
+              "beats": 0.004
+            },
+            "dynamics": 0.05
+          }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            15
+          ],
+          "accents": [
+            0.6,
+            0.5,
+            0.65,
+            0.5,
+            0.6,
+            0.5,
+            0.65,
+            0.5,
+            0.45
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.02,
+            "brightnessMin": 6000
+          },
+          "prefer": {
+            "brightnessMin": 7500
+          },
+          "feel": {
+            "swing": 0.57,
+            "delay": {
+              "beats": 0.03
+            },
+            "timing": {
+              "beats": 0.006
+            },
+            "dynamics": 0.1
+          }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "wave",
+          "intervals": {
+            "steps": [
+              0.5,
+              1
+            ],
+            "leaps": [
+              0,
+              0
+            ]
+          },
+          "cell": {
+            "beats": [
+              8,
+              8
+            ]
+          },
+          "onGrid": [
+            1,
+            1
+          ],
+          "range": {
+            "semitones": [
+              2,
+              5
+            ]
+          },
+          "density": [
+            2,
+            2
+          ],
+          "returns": {
+            "bars": [
+              2,
+              2
+            ]
+          },
+          "paths": [
+            {
+              "degrees": [
+                0,
+                -1,
+                -2,
+                -1
+              ],
+              "beats": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "holds": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "accents": [
+                1,
+                0.9,
+                0.95,
+                0.9
+              ]
+            }
+          ]
+        }
+      },
+      "figure": [
+        {
+          "follows": "harmony",
+          "articulation": "struck",
+          "register": "mid",
+          "families": [
+            "keyboard"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMin": 0.03,
+            "holdMax": 0.15,
+            "brightnessMin": 5000,
+            "brightnessMax": 8500
+          },
+          "prefer": {
+            "brightnessMin": 6500
+          },
+          "motif": {
+            "contour": "wave",
+            "intervals": {
+              "steps": [
+                0.5,
+                1
+              ],
+              "leaps": [
+                0,
+                0
+              ]
+            },
+            "cell": {
+              "beats": [
+                8,
+                8
+              ]
+            },
+            "onGrid": [
+              1,
+              1
+            ],
+            "range": {
+              "semitones": [
+                2,
+                5
+              ]
+            },
+            "density": [
+              4,
+              4
+            ],
+            "returns": {
+              "bars": [
+                2,
+                2
+              ]
+            },
+            "paths": [
+              {
+                "degrees": [
+                  0,
+                  0,
+                  -1,
+                  -1,
+                  -2,
+                  -2,
+                  -1,
+                  -1
+                ],
+                "beats": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "holds": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "accents": [
+                  1,
+                  0.85,
+                  0.95,
+                  0.85,
+                  1,
+                  0.85,
+                  0.95,
+                  0.85
+                ]
+              }
+            ]
+          },
+          "strength": [
+            0.5,
+            0.65
+          ],
+          "entry": {
+            "beats": [
+              0,
+              0
+            ]
+          },
+          "spacing": {
+            "bars": [
+              2,
+              2
+            ]
+          },
+          "behavior": "ostinato",
+          "range": [
+            72,
+            96
+          ],
+          "voicings": [
+            [
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "harmony": {
+      "movement": "pedal"
+    },
+    "presence": {
+      "backbeat": "supporting",
+      "figure": "background"
+    }
+  },
+  "forbids": [
+    "sustained"
+  ],
+  "weight": 0.75,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "placement": {
+    "roles": [
+      "kick",
+      "backbeat",
+      "offbeat",
+      "bassline",
+      "figure"
+    ],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": [
+      "breaks"
+    ],
+    "keepsDrums": true
+  },
+  "tempo": {
+    "bpm": [
+      124,
+      136
+    ]
+  },
+  "sections": [
+    "main",
+    "drop"
+  ],
+  "provenance": {
+    "source": "the catalog's source 12 a, a big beat record (mining id 12)",
+    "cut": "12:357+44",
+    "bars": "9-32 (verse 1, 130 BPM); the pluck alone 1-7; the bass alone 115-119",
+    "knowledge": "mined: the beat read off the drums stem sixteenth by sixteenth, the bass off the bass stem by pitch and level per sixteenth, the pluck's line off the other stem, the form and the levels off the whole; nothing sampled, no audio copied, the cut is the catalog's and stays there",
+    "kind": "ensemble: beat, bass, pluck, form",
+    "pattern": "the kick off the one: a one-bar break whose kick never lands on the one (the and of one, three and its and, and a pickup on the bar's last sixteenth), the bar line carried by the hats and the bass; the snare on two and four, 13 ms late, a lighter crack with the kick on three; eighth hats with soft sixteenths between, the ands 20-35 ms late; a legato bass that dips for a breath before every beat, carrying one falling-and-returning motif over two bars; a high, near-sine pluck carrying the same motif three octaves up; verse and chorus; the pluck alone at the head and before the last verse, the kit and the bass entering together on one bar, a seam on every eighth bar with the crack and the top up",
+    "note": "The kick at 2, 8, 10 and 15 (+21 ms) over 35 verse bars, never on 0 (ensembles.md); the snare 4 and 12 at -1/0 dB and a crack with the kick on 8 at -6; the hats' eighths -6 to 0 dB, the odd sixteenths -11 to -17, the 15 at -7. The bass is legato with the sub dropping 10-20 dB for 20-30 ms just before each beat (here a hold of 93 % of each beat), alone in the breakdown falling a semitone and a semitone and returning over two bars (read as Bb-A | Ab-Bb): here the fall is two scale steps down and back, the theme's scale setting the semitones, and the pluck's top voice walks the same shape (B B Bb Bb | G G Ab Ab on the record) three octaves up, each note struck and cut before the next. The record's drone (one note held through every verse and chorus) is the house's held layer; its chorus wall (the drone made broad and driven) is not written. The form: the pluck alone for seven bars, then the kit and the bass together on an entry bar with the crash; the seam on each eighth bar of a verse (the crack and the top up 3-4 dB) is the form's accent seam; the breakdown with the bass alone and then a half kit is the form's lid, deep; no stops.",
+    "gap": "the pluck's lower answer on the off sixteenths, the chorus wall and the two-bar turns are not written; the chromatic fall is written in scale steps",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for big beat); weighed on the round's word below until the ear admits it"
+    },
+    "admitted": "sketch for his ear, round bigbeat-recipes (2026-11-06): drawn at the Breaks key's bright corner at the pattern rows' weight so the place can be auditioned; nothing merges before his word",
+    "weighed": "round bigbeat-recipes (2026-11-06): 0.75 for the audition, the five listener rows' weight; his pick sets it",
+    "drums": "round bigbeat-drums-fix (11-06, his ear on the five: \"over complex drum beats that sound nothing like our sources\"): the cells re-read off the record's grid as a playable pattern, one or two bars: a hit only where the record has one a drummer plays (the eighth hats where the odd sixteenths sit 11-17 dB down; the ghosts at their level; no body ghost into the bar line under the bass), and the held layer forbidden: the record has none in these bars; the bass legato in half-bar notes (the record's chromatic fall and return), not restruck on every beat: the restrike's strike under the kick on beat three and the kick's own long fall right after it read as a sawing sweep (his 'saber', seed 7)"
+  }
+}

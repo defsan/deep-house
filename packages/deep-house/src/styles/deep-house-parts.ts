@@ -2,7 +2,7 @@
 // authored generalizations, not transcriptions or measured probabilities.
 // A family changes here; the sampler and the sound engine do not change.
 import type { BirdResponse, CompositionPolicy, PartFamily } from '../composition-policy.ts';
-import type { MotifBox } from '../motif.ts';
+import { motifFromPath, readMotif, type MotifBox } from '../motif.ts';
 import type { StruckFigure } from '../parts/figure.ts';
 import { partFromRecipe } from '../recipe-part.ts';
 import type { Recipe } from '../recipe.ts';
@@ -71,6 +71,18 @@ export const BODY_BANDS = { full: 0.5 - 0.65 * 0.102, heavy: 0.5 + 0.65 * 0.102 
 const stepwise = { steps: [1, 1], leaps: [0, 0] } as MotifBox['intervals'];
 const bass: MotifBox = { contour: 'pedal', intervals: stepwise, cell: { beats: [4, 4] },
   onGrid: [.2, .6], range: { semitones: [2, 5] }, density: [4, 6], returns: { bars: [2, 4] } };
+/**
+ * A one-bar bass riff as a path (round breaks-review): its scale degrees, spacings in beats, holds and accents; its box
+ * is the path's own reading, so the path is the one motif the box admits.
+ */
+const pathBox = (degrees: number[], beats: number[], holds: number[], accents: number[], returns = 1): MotifBox => {
+  const path = { degrees, beats, holds, accents };
+  const r = readMotif(motifFromPath(path, 'bass'));
+  const at = (x: number): [number, number] => [x, x];
+  return { contour: r.contour, intervals: { steps: at(r.steps), leaps: at(r.leaps) }, cell: { beats: at(r.beats) }, onGrid: at(r.onGrid),
+    range: { semitones: at(r.semitones) }, density: at(r.density), returns: { bars: [returns, returns] }, paths: [path] };
+};
+const brokenRiff = (degrees: number[], beats: number[], holds: number[], accents: number[]): MotifBox => pathBox(degrees, beats, holds, accents);
 const upper: StruckFigure = {
   follows: 'harmony', articulation: 'struck', register: 'mid', families: ['keyboard'],
   properties: { struck: true, holdMin: .04, holdMax: .2, brightnessMin: 1500, brightnessMax: 6000 },
@@ -192,6 +204,20 @@ const twoStepGhosts = [{ bars: 1, steps: [4, 7, 9, 10, 12, 14, 15], accents: [1,
  * milliseconds early. Where the fast broken kit plays, on the offbeat lane, in
  * place of the house's offbeat mask.
  */
+/**
+ * **The break's hats** (round breaks-review; pass 2, his ear: *"the drums' hats sound a bit busy"*): under a broken kit
+ * at a driving tempo the hats were the house's offbeat mask, four a bar or none, straight, so the break had no swing.
+ * They are the break's now, but light: the and of every beat with a sixteenth pickup or two, swung a little (0.55), five
+ * to eight hits a bar, so the kit with its ghosts reads fourteen to sixteen hits a bar in all (pass 1's sixteenths read
+ * twenty-three). Three figures, drawn: the offbeats with a pickup into the one; the eighths, the and leaning; the
+ * offbeats whose second bar pushes into the line.
+ */
+const hatRun = (bars: number, steps: number[], accent: (s: number) => number) => [{ bars, steps, accents: steps.map(accent),
+  families: ['noise'], properties: { struck: true, holdMax: .03, brightnessMin: 6000 }, prefer: { brightnessMin: 7500 },
+  feel: { swing: .55, delay: { beats: 0 }, timing: { beats: .005 }, dynamics: .1 } }];
+const breakOffbeatsPickup = hatRun(1, [2, 6, 10, 14, 15], (s) => (s === 15 ? .3 : .62));
+const breakEighthsLeaning = hatRun(1, [0, 2, 4, 6, 8, 10, 12, 14], (s) => (s % 4 === 2 ? .62 : .32));
+const breakOffbeatsPushed = hatRun(2, [2, 6, 10, 14, 18, 22, 26, 29, 30], (s) => (s === 29 ? .3 : s === 30 ? .7 : .6));
 const brokenEighths = [{ bars: 2, steps: [0, 2, 4, 6, 8, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 31],
   accents: [.85, 1, .85, 1, .85, .85, 1, .85, 1, .85, 1, .85, 1, .85, 1, .7],
   families: ['noise'], properties: { struck: true, holdMax: .05, brightnessMin: 6000 },
@@ -213,6 +239,39 @@ const brightStab: StruckFigure = {
   strength: [.45, .55], entry: { beats: [0, 0] }, spacing: { bars: [1, 1] },
   behavior: 'ostinato', voicings: [[-4, -2, 0]],
 };
+/**
+ * **The break's own front** (round breaks-review, pass 2; his ear on pass 1: *"the themes seem to be from deep house,
+ * just more busy drums"*): over the riff, the part that answers it, every second bar, never on top of it — the bar the
+ * riff states alone, the next answered. Three answers, drawn, each its own voice near the sound it is named for (the
+ * figure's `near`): a synth's chord stab, the clav's sixteenth
+ * lick, the formant pad or the wordless voice cut short. Short notes with air between them, a struck part's level. (The
+ * organ cannot be a figure, held and never struck; it is the stab lane's colour at the place instead, `LANE_SOUND`.)
+ */
+const answer = (o: { articulation: 'struck' | 'sustained'; families: string[]; near: string; max: number; path: [number[], number[], number[], number[]];
+  entry: number; voicings?: number[][]; duration?: number }): StruckFigure => ({
+  follows: 'harmony', articulation: o.articulation, register: 'mid', families: o.families,
+  properties: { struck: o.articulation === 'struck' },
+  near: { voice: o.near, max: o.max, falloff: .15 },
+  motif: pathBox(...o.path, 2) as StruckFigure['motif'],
+  strength: [.42, .52], entry: { beats: [o.entry, o.entry] }, spacing: { bars: [2, 2] }, behavior: 'phrase',
+  ...(o.voicings ? { voicings: o.voicings } : {}), ...(o.duration ? { duration: { beats: [o.duration, o.duration] } } : {}),
+  // (pass 3; his ear: the first break "doesn't seem in sync with the main theme") the answer stays through a breakdown,
+  // its phrases' starts and landings over the bed, so the break develops from the groove's own material
+  stays: { thin: { sections: ['breakdown'], keep: 'ends', level: .8 } },
+});
+// the synth's chord, stabbed on the and of one, the two and the three of the answering bar
+const stabAnswer = answer({ articulation: 'struck', families: ['keyboard'], near: 'fmPluck', max: .3,
+  path: [[0, 0, 0], [1.5, 1, 1], [.3, .3, .5], [.9, .8, 1]], entry: 4.5, voicings: [[-4, -2, 0]] });
+// the clav's lick into the next bar: the fifth, the fourth, the third and the root, in sixteenths with a rest
+const clavAnswer = answer({ articulation: 'struck', families: ['keyboard'], near: 'clavKey', max: .3,
+  path: [[4, 3, 2, 0], [.5, .25, .75, .5], [.2, .2, .3, .4], [1, .7, .85, .9]], entry: 6 });
+// the formant pad cut short, a vowel more than a pad: the root twice and the third on the offbeats of the answering bar
+const vowelChop = answer({ articulation: 'sustained', families: ['ensemble'], near: 'formantPad', max: .1,
+  path: [[0, 0, 2], [1.5, 1, 1], [.35, .35, .6], [.9, .8, 1]], entry: 4.5, duration: .35 });
+// the wordless voice's chop, the same cut
+const voiceChop = answer({ articulation: 'sustained', families: ['vocal'], near: 'wordlessVocal', max: .1,
+  path: [[0, 0, 2], [1.5, 1, 1], [.35, .35, .6], [.9, .8, 1]], entry: 4.5, duration: .35 });
+
 /**
  * **The mids and highs away from the house** (round GA6): the pattern rows'
  * own pitched parts, lifted into families so the composer's themes carry them
@@ -241,6 +300,20 @@ const families: PartFamily[] = [
     { id: 'pedal', weight: 1, when: { controls: { form: { min: LOOPS_FORM, max: .7 } } }, request: { bassMotif: bass } },
     { id: 'long-pedal', weight: 1, when: { controls: { form: { min: .7 } } }, request: { bassMotif: { ...bass, returns: { bars: [8, 8] } } } },
     { id: 'fall', weight: 'light', request: { bassMotif: { ...bass, contour: 'fall', density: [2, 3], onGrid: [.2, .75] } } },
+  ] },
+  // **The riff over the tonic** (round breaks-review, a sketch): the broken kit at a driving tempo holds one chord, and
+  // its bass held one note a bar under it, so nothing carried the harmony the place's pedal leaves to the bass. In most
+  // of its themes the bass plays a one-bar riff against the break instead: short notes with rests between, the root
+  // stabbed and answered by a leap. Three riffs, drawn; the rest keep the held line. Under a hundred and fifty, where
+  // the fast broken places' gliding line takes over.
+  { id: 'broken-riff', chance: .65, when: { drums: true, kits: ['breaks'], bpm: { above: 115, atMost: 150 } }, variants: [
+    // the root stabbed twice, a leap up a fourth and a fifth, back to the root, a rest before the bar line
+    { id: 'stab-and-leap', weight: 1, request: { bassMotif: brokenRiff([0, 0, 3, 4, 0, 3], [.75, .75, .5, 1, .5, .5], [.3, .3, .3, .5, .3, .25], [1, .8, .9, 1, .85, .8]) } },
+    // the root pumping on the off-sixteenths, a step under it and back, up to the third and a step down to turn the bar
+    // (a line that moves, so it reads as a wave and never as the held drone a pedal contour is)
+    { id: 'rolling-root', weight: 1, request: { bassMotif: brokenRiff([0, 0, -1, 0, 2, 1], [.5, .75, .75, .5, .75, .75], [.4, .3, .3, .4, .3, .5], [1, .75, .85, .95, .8, .9]) } },
+    // down from the fifth through the fourth and the third to the root, the answer a bar long
+    { id: 'falling-answer', weight: 1, request: { bassMotif: brokenRiff([0, 0, 4, 3, 2, 0], [.75, .25, 1, .5, .5, 1], [.3, .2, .45, .3, .3, .5], [1, .7, 1, .85, .8, .9]) } },
   ] },
   { id: 'body', chance: 'body', when: { drums: true }, variants: [
     { id: 'full', weight: 1, request: { tone: { bassline: 'full' } } },
@@ -289,7 +362,15 @@ const families: PartFamily[] = [
   ] },
   // Focus-companion style: repeated pitched figures are reserved for faster
   // tracks. Explicit recipes retain the technique at their requested tempo.
-  { id: 'figure', chance: 'figure', when: { bpm: { above: 110 } }, variants: [
+  // the break's own front (round breaks-review, pass 2): before the house's struck figure and its ringing keys, which a
+  // theme that draws the answer does not play (their `excludes`), and before the big beat stab and its line
+  { id: 'break-front', chance: .85, when: { drums: true, kits: ['breaks'], bpm: { above: 115, atMost: 150 } }, variants: [
+    { id: 'stab-answer', weight: 1, request: { struckFigures: [stabAnswer], ambience: { figure: 'intimate' } } },
+    { id: 'clav-answer', weight: 1, request: { struckFigures: [clavAnswer], ambience: { figure: 'intimate' } } },
+    { id: 'vowel-chop', weight: .5, request: { struckFigures: [vowelChop], ambience: { figure: 'spacious' } } },
+    { id: 'voice-chop', weight: .5, request: { struckFigures: [voiceChop], ambience: { figure: 'spacious' } } },
+  ] },
+  { id: 'figure', chance: 'figure', when: { bpm: { above: 110 } }, excludes: ['break-front'], variants: [
     { id: 'two-beat', weight: 1, request: { struckFigures: [upper] } },
     { id: 'one-beat', weight: 'movement', request: { struckFigures: [{ ...upper, motif: { ...upper.motif, cell: { beats: [1, 1] }, density: [16, 16] } }] } },
     { id: 'arch', weight: 'light', request: { struckFigures: [{ ...upper, motif: { ...upper.motif, contour: 'arch', range: { semitones: [3, 5] } } }] } },
@@ -323,6 +404,13 @@ const families: PartFamily[] = [
       prefer: { brightnessMax: 7000 },
     }] } } },
   ] },
+  // The break's hats (round breaks-review): the slower broken kits' offbeat lane where the figure's groove did not take
+  // it, between the fast broken beat's eighths and the lazy kit's slow band.
+  { id: 'break-hats', chance: 1, when: { drums: true, kits: ['breaks'], bpm: { above: 115, atMost: 150 } }, variants: [
+    { id: 'offbeats-and-a-pickup', weight: 1, request: { rhythm: { offbeat: breakOffbeatsPickup as any } } },
+    { id: 'eighths-leaning', weight: 1, request: { rhythm: { offbeat: breakEighthsLeaning as any } } },
+    { id: 'offbeats-pushed', weight: 1, request: { rhythm: { offbeat: breakOffbeatsPushed as any } } },
+  ] },
   { id: 'harmony', chance: 'pedal', requires: ['figure'], variants: [{ id: 'pedal', weight: 1, request: { pedalHarmony: true } }] },
   { id: 'receding-backbeat', chance: 1, requires: ['pulse'], when: { drums: true, controls: { space: { min: .6 } } }, variants: [
     { id: 'distant', weight: 1, request: { ambience: { backbeat: 'distant' }, presence: { backbeat: 'background' } } },
@@ -342,7 +430,7 @@ const families: PartFamily[] = [
   // Every note rings under a pedal (`pedal`), so each holds the chord as the whole notes did and the texture
   // they make is the one it was. Wet (the figure's spacious room), as a drone's keys are. With no grid the
   // single tones stay (the benchmark's bowls), drawn among themselves exactly as before.
-  { id: 'ringing-keys', chance: .24, excludes: ['figure'], variants: [
+  { id: 'ringing-keys', chance: .24, excludes: ['figure', 'break-front'], variants: [
     { id: 'half-notes', weight: 'movement', when: { drums: false }, request: { struckFigures: [ringingKeys(2)], ambience: { figure: 'spacious' }, presence: { figure: 'supporting', sustained: 'background' } } },
     { id: 'whole-notes', weight: 1, when: { drums: false }, request: { struckFigures: [ringingKeys(4)], ambience: { figure: 'spacious' }, presence: { figure: 'supporting', sustained: 'background' } } },
     // A sparse phrase beside the immersed pulse (one more sparse part each, where the single tones were ostinatos and

@@ -24,7 +24,7 @@ import { laneVoices, laneWeight, sourcesOf, slotOf, layerOf, percussionGates, PE
 import type { FigureGroup } from './lanes.ts';
 import Rng from './rng.ts';
 import type { Seed } from './rng.ts';
-import { BIRDS, HOUSE, HOUSE_OUTER, biasFor, houseTempoOf, knobsFor, pickerFor, scaleWeighted, tempoInFamily, drawTimbre } from './spell.ts';
+import { BIRDS, HOUSE, HOUSE_OUTER, biasFor, houseTempoOf, knobsFor, pickerFor, scaleWeighted, tempoInFamily, drawTimbre, drawSpellOf, playedSpell } from './spell.ts';
 import type { Bias, Derived, KnobSettings, Spell } from './spell.ts';
 import { shiftOf } from './lean.ts';
 import { interpretWants, maskLean, type RateWindow } from './interpret.ts';
@@ -38,7 +38,7 @@ import { prepareRhythmDevelopment, type RhythmPhase, type rhythmPickup } from '.
 import { kickPickupHits, recipeRhythmSource, rhythmGates, type RhythmPerformer } from './parts/perform-rhythm.ts';
 import { recipeRequest, type Accompaniment } from './recipe-request.ts';
 import { accompanimentOf, drawLibrary, reachOf, DRAWABLE, settleDrums, travelOf, type LibraryDrawn, type Settled } from './library-draw.ts';
-import { turnRoles } from './roles.ts';
+import { turnRoles, keepHeld } from './roles.ts';
 import type { RolesReadout } from './roles.ts';
 import { techniqueAt, drawTechnique, techniqueOrder, laneForeground, TechniqueRefused } from './technique.ts';
 import { PartRefused } from './refused.ts';
@@ -68,7 +68,7 @@ import { swellsOf, applySwells, spellVerdict } from './swell.ts';
 import { liftTexture, soloPlace, soloEvents, soloCeiling, soloMinBars, SOLO_SECTION_BARS } from './solo.ts';
 import type { HarmonicSupport } from './development-shape.ts';
 import { hatsBySection } from './hats.ts';
-import { kitSeats, stagePass, roomOf, hasBody, spreadsByPitch, touchLeanOf } from './stereo-stage.ts';
+import { kitSeats, stagePass, roomOf, hasBody, spreadsByPitch, touchLeanOf, ROOM_AIR } from './stereo-stage.ts';
 import { tideWashOf, paletteAt } from './tide-space.ts';
 import { fillSilence, bedUnderExposed } from './silence.ts';
 import { glueVerdict, isNoiseGlue } from './glue.ts';
@@ -82,7 +82,7 @@ import { planSurf, planWaves, surfRowOf, type SurfSummary } from './surf.ts';
 import { planJourney, journeyRowOf, journeySays, higherOf, leadChords, type JourneySummary } from './journey.ts';
 import { TREATMENTS as TREATMENT_ROWS, SECTION_LIBRARY as SECTION_ROWS, FORM_LIBRARY, GLIDE_LIBRARY, ENSEMBLE_LIBRARY, recipeById } from './recipes.ts';
 import { drawSectionRows, grammarWith, type SectionPin } from './sections.ts';
-import { sweepsOf, sweepCurves, glueFadesOf, type BusSweepCurves, type SweepMove } from './sweep.ts';
+import { sweepsOf, sweepCurves, fitOpeningsToCast, glueFadesOf, type BusSweepCurves, type SweepMove } from './sweep.ts';
 import { stereoPlanOf } from './stereo-plan.ts';
 import { lidOf, topsMovesOf, topsCurves, topsPlaced, TOP_LAYERS, type TopsCurves, type TopsMove } from './tops-bus.ts';
 import { widthEvents, widthLinesOf, characterOf, centreTrimDb, WIDTH_ROW, type WidthRead, type Character } from './tops-width.ts';
@@ -96,6 +96,14 @@ import { planPhraseMap, type PhraseMap } from './phrase-map.ts';
 import { applyHygiene, HYGIENE_ROWS, type HygieneResult } from './hygiene.ts';
 import { breakPulse, deepPulse, type BreakPulsePlan, type DeepPulsePlan, type PulseEvent } from './break-pulse.ts';
 import { planTopForm, holderStretches, topSummary, TOP_FORM, type TopFormPlan, type TopIdea } from './top-form.ts';
+import { kitInFront, KIT_IN_FRONT } from './broken-mix.ts';
+import { heldLeadsOf } from './break-kit.ts';
+import { rootScale } from './root-scale.ts';
+import { acidLine } from './acid-line.ts';
+import { drawnBass, playedBass, subLine, SUB_LINES } from './bass-lines.ts';
+import { bigBeatForm, bigBeatFits } from './big-beat.ts';
+import { breakKit } from './break-kit.ts';
+import { drawOwnVoices, ownVoicesAsked, ownVoicesPass, ownFrontKept, keepingOwnFront, heldLedKeeps } from './place-voices.ts';
 import { planTopLanes, isLaneIdea, type TopLanesPlan } from './top-lanes.ts';
 import { planTopVoices, type TopVoicesPlan } from './top-voices.ts';
 import { momentsOf, type Moment, type MomentsInput } from './moments.ts';
@@ -127,6 +135,20 @@ function clampedClock(riff: string, voice: string, hz: number, range: { min: num
   if (CLAMPED_CLOCKS.has(key)) return;
   CLAMPED_CLOCKS.add(key);
   if (typeof console !== 'undefined') console.warn(`riff row ${riff}: its pair clock asks ${voice} for ${hz} Hz, outside its ${range.min}-${range.max}; the pair keeps its own spacing`);
+}
+
+/**
+ * **The bars a theme's drums repeat in**, for the big beat form's core (round rc-fix-rules, 11-10): the two of a break,
+ * or the longer cells a row writes into its drum roles (the least common multiple of their `bars`, a row's drop-out bars
+ * and its roll on its last bar being its own pattern's).
+ */
+function drumPeriod(recipe: Recipe | null | undefined): number {
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+  let p = 2;
+  const rhythm = (recipe?.wants as { rhythm?: Record<string, ReadonlyArray<{ bars?: number }>> } | undefined)?.rhythm ?? {};
+  for (const role of ['kick', 'backbeat', 'offbeat', 'sixteenth', 'open'])
+    for (const c of rhythm[role] ?? []) if (Number.isSafeInteger(c?.bars) && c.bars! > 0) p = (p * c.bars!) / gcd(p, c.bars!);
+  return Math.min(p, 16);
 }
 
 // Which room this theme is in. The style declares its rooms and its catalogue
@@ -343,6 +365,8 @@ export interface EventMeta {
   drum?: 'high' | 'low';
   /** (round stab-punch) what the stab lane's way out made of this note: a phrase's call, answer or close, a breath (`swell`, a struck `ring`); plan data, never rendered */
   punch?: 'call' | 'answer' | 'close' | 'swell' | 'ring';
+  /** (round siren) a two-tone line's note: `line` as the row writes it, `call` or `answer` as the long curve plays it (`src/two-tone.ts`); plan data, never rendered */
+  twoTone?: 'line' | 'call' | 'answer';
 }
 
 /**
@@ -373,6 +397,8 @@ export interface PlanAutomation {
   returns?: Array<{ param: string; points: PlanPoint[] }>;
   /** the stereo plan by section (round stereo-motion, `src/stereo-plan.ts`): the width stage's side gain and breathing depth, as multiples of the room's */
   stereo?: { width: PlanPoint[]; depth: PlanPoint[] };
+  /** (round bigbeat-grit-2, `src/break-kit.ts`) the sampler character's share of its drive and glue by section, where a theme takes one */
+  kitRide?: Array<PlanPoint & { db: number }>;
   /** the drums' top lanes' bus moved by the form (round tops-bus, `src/tops-bus.ts`): the layers on it, its stages' lines and the rules' moves */
   tops?: TopsCurves & { layers: string[]; moves: TopsMove[];
     /** (round tops-bus-2, `src/tops-width.ts`) T22's side shelves on the bus, and what the width and air rules did */
@@ -878,15 +904,18 @@ export function knobTablesOf(track: Track): Record<string, Knobs> {
  * live seasoning of a held bird (`seasonOf`, `mix.ts`) cannot part.
  */
 export function seasoningOf(style: Style, bias: Bias, tables: Record<string, Knobs>, bass: ReadonlySet<string>, bpm: number): KnobSettings {
-  const knobs = knobsFor(bias.spell, tables, undefined, { derived: derivedFor(style, bias), bass });
+  // (the sound: the spell as it plays, Root as the link has it past the dice's hold, `playedSpell`)
+  const spell = playedSpell(bias);
+  const knobs = knobsFor(spell, tables, undefined, { derived: derivedFor(style, bias), bass });
   if (!switchOn(style, 'placeTables')) return knobs;
   const PLACED = ((style as Style & { places?: StylePlaces }).places ?? {}) as StylePlaces;
-  const bassPlaced = readPlace(PLACED, 'bassSound', bias.spell, bpm);
+  // (a row that draws its bass, round techno-bass-variety: the draw the theme played, read off the voices it drew)
+  const bassPlaced = playedBass(readPlace(PLACED, 'bassSound', spell, bpm), (s) => { const v = (PLACED.sounds ?? {})[s]; return !!v && !!tables[v]; });
   if (bassPlaced?.mass != null) {
     const voice = (PLACED.sounds ?? {})[bassPlaced.sound];
     const spec = voice ? tables[voice]?.mass : undefined;
     if (voice && spec) {
-      const set = +Math.max(spec.min, Math.min(spec.max, placedKnob({ bird: spec.bird, of: 'value', min: spec.min, max: spec.max, sense: spec.sense }, bassPlaced.mass, bassPlaced.place, bias.spell))).toFixed(4);
+      const set = +Math.max(spec.min, Math.min(spec.max, placedKnob({ bird: spec.bird, of: 'value', min: spec.min, max: spec.max, sense: spec.sense }, bassPlaced.mass, bassPlaced.place, spell))).toFixed(4);
       const row = { ...(knobs[voice] ?? {}) } as Record<string, number>;
       if (set !== spec.default) row.mass = set; else delete row.mass;
       if (Object.keys(row).length) knobs[voice] = row; else delete knobs[voice];
@@ -920,6 +949,37 @@ export const keepBassLane = (track: object, lane: Iterable<string>): void => { B
 export const keepTraces = (from: object, to: object): void => {
   for (const m of [PLACE_READS, BODY_READS, BASS_LANE] as Array<WeakMap<object, unknown>>) { const v = m.get(from); if (v !== undefined) m.set(to, v); }
 };
+
+/**
+ * **The voices a plan's seasoning was asked of** (round review-birds): the cast with knobs as the seasoning read it,
+ * kept beside the plan so a pass that brings a voice in later can season that voice and no other (`seasonLate`).
+ */
+const SEASONED = new WeakMap<object, ReadonlySet<string>>();
+/** That record, carried to a plan object another plan's fields were written into (`set-plan.ts`, the theme planned again with its hook). */
+export const keepSeasoned = (from: object, to: object): void => { const v = SEASONED.get(from); if (v !== undefined) SEASONED.set(to, v); };
+/**
+ * **A voice a later pass brought in is seasoned as the rest are** (round review-birds, 11-11). The seasoning is worked
+ * out in `generate` on the cast as it stands there, and the passes after it (the break's kit and bass, a place's own
+ * voices, a line written again; in `set-plan.ts` the drawn trance voices and the fronts) bring in voices of their own.
+ * One with knobs played at its defaults under any spell, while a held bird seasoned it (`seasonOf` reads the finished
+ * cast), so a link opened and the same link pulled to were two sounds, and Root's scale found no body on such a bass.
+ * MEASURED on the featured tracks, the tiles and six random spells: 2 028 notes in 3 of 58 themes (a trance place's
+ * plucked keys on a featured track, a break's sub on two). Here: the voices with knobs the record does not name, under
+ * the bias the theme was planned at (a zone's inert birds held: `heldByZone`), by the plan's own chain (`seasoningOf`);
+ * a voice the plan seasoned, or one whose row is written, keeps exactly what it has. A plan with no record (not this
+ * module's) is left alone.
+ */
+export function seasonLate<T extends Track>(track: T, bias: Bias, bass?: ReadonlySet<string>): void {
+  const had = SEASONED.get(track);
+  if (!had) return;
+  const late = Object.entries(tablesOf(track.style, track.events)).filter(([v]) => !had.has(v));
+  if (!late.length) return;
+  SEASONED.set(track, new Set([...had, ...late.map(([v]) => v)]));
+  const asked = seasoningOf(track.style, bias, Object.fromEntries(late),
+    bass ?? BASS_LANE.get(track) ?? new Set<string>(), track.placeBpm ?? track.bpm);
+  const add = Object.entries(asked).filter(([v]) => !track.knobs?.[v]);
+  if (add.length) track.knobs = { ...(track.knobs ?? {}), ...Object.fromEntries(add) };
+}
 
 /**
  * **The seasoning a spell asks of a theme already planned** — the plan's own
@@ -1070,7 +1130,7 @@ function compose(given: GenerateOptions, leadOnly: boolean): Track | string {
   // The theme's tempo where the set forces it (every set does), which is what
   // the nearest key is asked at (GA5); a lone theme is asked at its centre. A
   // free theme's is its address, the tempo the set drew (`placeBpm`), never its nominal 60.
-  const drawn: LibraryDrawn | null = drawLibrary(seed, { style, bias: biasFor(spell, style), form: !!developmentOf(style, development),
+  const drawn: LibraryDrawn | null = drawLibrary(seed, { style, bias: biasFor(drawSpellOf(spell, style), style), form: !!developmentOf(style, development),
     ...(opts.placeBpm ?? opts.bpm ? { bpm: (opts.placeBpm ?? opts.bpm)! } : {}), ...(reach ? { reach } : {}) },
     rows ?? undefined);
   // the turn's word on the readout; the row itself is named in the composition's trace where the theme writes it
@@ -1112,7 +1172,17 @@ function compose(given: GenerateOptions, leadOnly: boolean): Track | string {
  * as drawn, the program the check plans with the technique taken out, to the bit.
  */
 function composeTheme(opts: GenerateOptions, leadOnly: boolean, fromLibrary = false, turnRow: { id: string; scope: string } | null = null): Track | string {
-  try { return composeThemeOnce(opts, leadOnly, fromLibrary, turnRow); } catch (e) {
+  try {
+    const plan = composeThemeOnce(opts, leadOnly, fromLibrary, turnRow);
+    // (round bigbeat-grit-voices, pass 3) where the place's row says so (`heldLedKeeps`), a held-led theme keeps its own held
+    // layer and front under the place's voices: made again with those two lanes left as drawn, and played so where it is
+    // held-led as drawn too
+    if (typeof plan !== 'string' && !ownFrontKept() && (plan as Track & { heldLeads?: boolean }).heldLeads && heldLedKeeps((plan as Track & { placeVoices?: { row?: string } }).placeVoices?.row)) {
+      const kept = keepingOwnFront(() => composeThemeOnce(opts, leadOnly, fromLibrary, turnRow));
+      if (typeof kept !== 'string' && (kept as Track & { heldLeads?: boolean }).heldLeads) return kept;
+    }
+    return plan;
+  } catch (e) {
     if (!(e instanceof TechniqueRefused)) throw e;
     return composeThemeOnce({ ...opts, style: withoutTechniques(opts.style as Style & { places?: StylePlaces }, e.lane) }, leadOnly, fromLibrary, turnRow);
   }
@@ -1175,6 +1245,10 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     return !why;
   };
   const bias = wanted.bias;
+  // **The spell as it plays** (round root-hold-form): the dice read `bias.spell`, Root held past the top of the clean sub
+  // where it climbs (`biasFor`); the sound Root moves reads Root as the link has it: the knobs (`seasoningOf`), the low
+  // end's lift and tone the place rows lean by Root, the bass drive's row and lean, the ensemble's sub, the scale
+  const PLAYED = playedSpell(bias);
   const RANGE = bias.ranges;
   const CAT = style.catalogue;
   /** the style's hand grammar (`src/hand-phrase.ts`); house-v1 has none */
@@ -1232,7 +1306,8 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // `at` is the tempo the legacy tables are addressed at (`placeBpm`, the theme's address: its own tempo, or a free
   // theme's drawn one, never its nominal 60; read only once it is set below); inside a zone no read is by tempo,
   // and the zone itself is the spell's (its tempo band on derive()'s centre), never this
-  const placeAt = <K extends PlaceLane>(lane: K, at: number = placeBpm) => readPlace(PLACED, lane, bias.spell, at, ZONE, placeTrace);
+  // (a sound table, the low end's tone and drive, is read at the spell as it plays: `PLAYED`)
+  const placeAt = <K extends PlaceLane>(lane: K, at: number = placeBpm, spell: Spell = bias.spell) => readPlace(PLACED, lane, spell, at, ZONE, placeTrace);
   // what this theme offers a technique's needs (`src/needs.ts`); the drums' place is read only where a need asks for it
   const needsCtx: NeedsContext = { derived: DERIVED, get kitRow() { return !!(placesOn && placeAt('drums')?.kit); } };
   const kit = DERIVED ? DERIVED.kit : FOUR_FLOOR;
@@ -1360,6 +1435,20 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     placed[laneSound.lane] = true;
     drawn[laneSound.lane] = placedTimbre;
     if ((laneSound.lane === 'pad') === leadSustained) { drawn.lead = placedTimbre; placed.lead = true; }
+  }
+  // **The place's own voices** (round bigbeat-grit-voices, `src/place-voices.ts`, `recipes/arrangement/place-voices.json`):
+  // where the nearest place's lane-sound entry names a row, the held and the struck lane take the scene, family and letter
+  // the birds draw from it, in the place of the lane's sound above and pinned as it is; off a stream of its own, after
+  // every die above. The bass and the seam gesture are the plan's last pass (`ownVoicesPass`, below). Under the
+  // private `voices=house` (the way back) nothing reads.
+  const OWN = placesOn && laneSound?.voices && ownVoicesAsked() ? drawOwnVoices(laneSound.voices, bias.spell, seed, PLAYED) : null;
+  if (OWN) for (const lane of ['pad', 'stab'] as const) {
+    const v = OWN.lanes[lane]?.v;
+    if (!v) continue;
+    if (!TIMBRES[v] || (lane === 'pad' ? shape.padTimbre : shape.stabTimbre) || !passes('own voice', lane, v, drawn[lane] || null)) { delete OWN.lanes[lane]; continue; }
+    placed[lane] = true;
+    drawn[lane] = v;
+    if ((lane === 'pad') === leadSustained) { drawn.lead = v; placed.lead = true; }
   }
   // **The hook** (round trance-1, `src/hook.ts`): where the hook table (or the house's leak) plays the gate or the riff,
   // the figure lane is the struck, gritty supersaw's and plays the hook alone — the stab swapped after every die above,
@@ -1934,7 +2023,8 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     // the voice the style resolves it to (`SOUNDS`); a word that resolves to
     // nothing yet (the kitchen's voice not landed) leaves the lane's own draw.
     ...(() => {
-      const B = placesOn ? placeAt('bassSound') : null;
+      // (a row that draws its bass: the theme's draw, `src/bass-lines.ts`)
+      const B = placesOn ? drawnBass(placeAt('bassSound'), seed, bias.spell) : null;
       const voice = B ? SOUNDS[B.sound] : null;
       return voice ? admit('bass sound', Object.fromEntries(style.lanes.filter((l) => l.role === 'bassline' && l.voices).map((l) => [l.id, voice]))) : {};
     })(),
@@ -3467,6 +3557,7 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   const handVoices = new Set(HAND_ROW?.voices ?? []);
   const TOP: TopFormPlan | null = topIdeas.length ? planTopForm({ seed, sections: arrangement.sections, spell: bias.spell as unknown as Record<string, number>,
     bpm, ideas: topIdeas.filter((x): x is TopIdea => !isLaneIdea(x)), drawn: subsDrawn, keep: topPickups,
+    ...(subRates?.growMost != null ? { growMost: subRates.growMost } : {}),
     theme: {
       sixteenths: sixteenthsPlay && scene !== 'drone-forward' && !heldRolesEarly.has('sixteenth')
         && LANES.some((l) => l.role === 'sixteenth' && !!l.gate && !handVoices.has(voiceOf(l))),
@@ -4235,13 +4326,16 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
         for (let b = Math.max(0, e.bar); b <= Math.max(e.bar, z); b++) bedAir[b] = 1;
       }
     }
-    return planPhrasing({ row: PHRASING_ROWS.ring, seed, spell: bias.spell, bpm, time: time!, map: phraseMap!, sections: arrangement.sections, bars,
+    return planPhrasing({ row: PHRASING_ROWS.ring, seed, spell: bias.spell, ...(bias.played ? { played: bias.played } : {}), bpm, time: time!, map: phraseMap!, sections: arrangement.sections, bars,
       bed: (b) => ({ hold: bedHold[b] ?? 0, air: !!bedAir[b] }),
       openHits: events.filter((e) => O.has(e.layer) && OPEN.has(e.voice) && e.bar != null).map((e) => ({ bar: e.bar as number, step: e.step ?? 0 })),
       glueWould: (slot, line, n) => glueWould(slot, line, n),
       // the open hat's ring to -10 dB (its row's own, or the room's field it names): a tight hat in the open slot rings none
       openRing: Math.max(0, ...[...OPEN].map(ringOf)),
       drawn: subs, treatments: TREATMENT_ROWS, four: !breakRow, kit: (b) => kitAt[b] ?? kitAt[bars], keep: pickupBars, held: heldRoles,
+      // a row that says so keeps its drums as the record's (round bigbeat-drums-fix; the row's own fact since
+      // rc-fix-rules, 11-10: read off `origin` and the break kit it had reached every mined Drum & Bass row too)
+      keepsDrums: recipe?.placement?.keepsDrums === true,
       ...(hatSceneAt ? { scene: (b: number) => hatSceneAt?.[b] ?? null } : {}),
       openShared: LANES.some((l) => l.role === 'offbeat' && l.slot !== 'open' && OPEN.has(voiceOf(l))),
       gestured: (b) => gestures.some((t) => Math.abs(t - b * barSeconds) <= near),
@@ -4651,11 +4745,19 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   const castVoice = (e: PlanEvent) => e.drawn ?? e.voice;
   // the layers a role's lanes play on, for the passes below
   const layersOfRole = (...roles: string[]): Set<string> => new Set(LANES.filter((l) => roles.includes(l.role)).map((l) => layerOf(voiceOf(l))));
-  if (drumsRow && (drumsRow.backbeatDb || drumsRow.bassDb || drumsRow.kickDb)) {
+  // (round bird-glides) Root on the low end: the place's own row's leans, or the house's where no place stands nearer
+  // (`rootHouse`). Not where a technique owns the foreground and gives Root its own meaning there (a zone's lanes, the
+  // struck conversation's size, the sea, the journey)
+  const rootOwned = !!(ZONE || convRow || journeyRow || seaRow);
+  const rootHouse = placesOn && !rootOwned ? PLACED.rootHouse : undefined;
+  const drumLeans = rootOwned ? undefined : drumsRow ? drumsRow.leans : rootHouse;
+  const subLean = leanShift(drumLeans, 'subDb', PLAYED);
+  if ((drumsRow && (drumsRow.backbeatDb || drumsRow.bassDb || drumsRow.kickDb)) || subLean) {
     const lifts = new Map<string, number>();
-    // the birds on the line's lift (PLAN-UNIFY U2: Root, the low end's weight, inside ±2 dB at the fast places; nought at the tile)
-    const subDb = (drumsRow.bassDb ?? 0) + leanShift(drumsRow.leans, 'subDb', bias.spell);
-    for (const [role, db] of [['backbeat', drumsRow.backbeatDb], ['bassline', subDb], ['kick', drumsRow.kickDb ?? 0]] as const)
+    // the birds on the line's lift (PLAN-UNIFY U2: Root, the low end's weight, inside ±2 dB at the fast places; nought at
+    // the tile; everywhere else down from the house's Root to its nought, round bird-glides)
+    const subDb = (drumsRow?.bassDb ?? 0) + subLean;
+    for (const [role, db] of [['backbeat', drumsRow?.backbeatDb ?? 0], ['bassline', subDb], ['kick', drumsRow?.kickDb ?? 0]] as const)
       if (db) for (const l of LANES.filter((l) => l.role === role)) lifts.set(voiceOf(l), dbToGain(db));
     for (const e of events) { const g = lifts.get(e.voice); if (g) e.p = { ...e.p, gain: (e.p.gain ?? 1) * g }; }
   }
@@ -4998,6 +5100,17 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     const soundOnly = new Set(drumsRow.soundOnly ?? []);
     if (swap.size) for (const e of events) { const v = swap.get(e.voice); if (v) { const g = shift.get(e.voice)!; if (g !== 1) e.p = { ...e.p, gain: (e.p.gain ?? 1) * g }; if (soundOnly.has(e.voice)) e.drawn = e.voice; e.voice = v; } }
   }
+  // **The broken kit's own sounds** (round snare-real): where the kit is broken and the break kit plays (the big beat
+  // form's gate, `bigBeatFits`: a broken kit drawn forward at 100-150 BPM; round breaks-merge-check, 11-09: a broken kit
+  // laid back, Vibe - Deep Dive's at 97 BPM and Spark 0.45, keeps the house's snare), the snare it drew plays as the
+  // break's snare, on the events themselves and as a sound only (the cast counts the drawn voice); after the place's own
+  // drums, so a snare a place already swapped (the crack) stays the place's
+  const brokenSounds = kit === 'breaks' && bigBeatFits(!!breakRow, bpm, bias.spell.spark) ? (CAT as { brokenKitSounds?: Readonly<Record<string, string>> }).brokenKitSounds : undefined;
+  if (brokenSounds) for (const e of events) { const v = brokenSounds[e.voice]; if (v && BY_NAME[v]) { e.drawn = e.drawn ?? e.voice; e.voice = v; } }
+  // **The kit in front's own sounds** (round breaks-review, pass 4; forked in breaks-merge-check): where the kit is in
+  // front (`kitInFront`), the bright piano plays as its pluck, a sound only, as the broken kit's snare does
+  const frontSounds = kitInFront(!!breakRow, bpm, bias.spell.spark) ? (CAT as { kitInFrontSounds?: Readonly<Record<string, string>> }).kitInFrontSounds : undefined;
+  if (frontSounds) for (const e of events) { const v = frontSounds[e.voice]; if (v && BY_NAME[v]) { e.drawn = e.drawn ?? e.voice; e.voice = v; } }
   // **The phrase plan, after the kit** (liquid-space, 10-11, `src/phrase-development.ts`): what the plan placed once
   // the drums are final — in the manual's order, the bass's dips on the snares the kit really struck, then the one
   // auxiliary part, then the effects, then the surface.
@@ -5113,8 +5226,12 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     {
       const sectionKind = (bar: number) => (arrangement.sections.find((x) => bar >= x.startBar && bar < x.startBar + x.bars) ?? arrangement.sections[arrangement.sections.length - 1]).kind;
       const keysMix = (bar: number) => { let at = keysPlan!.sections[0]; for (const x of keysPlan!.sections) if (x.startBar <= bar) at = x; return at.levelDb; };
+      // a row that forbids the sustained role forbids it here too: an ambient detail on a held voice (the wave pad at the
+      // slow corner) is not laid under a mined Breaks recipe whose record holds nothing (round bigbeat-drums-fix)
+      const noHeld = (recipe?.forbids ?? []).includes('sustained');
       for (const a of ambientEvents(voicesPlan, { barSeconds, spell: bias.spell as unknown as Record<string, number>, sectionKind, seed: String(seed) })) {
         if (a.bar < 0 || a.bar >= bars) continue;
+        if (noHeld && a.role === 'detail' && BY_NAME[a.voice]?.roles.includes('sustained')) continue;
         if (a.keysLayer) {
           const { levelDb, ...p } = a.p as { levelDb: number } & NoteParams;
           for (const L of keysPlan!.layers) {
@@ -5305,7 +5422,12 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // the stage from the drums and bass"*): where the drums and the bass play — every
   // section that does not lift — the harmonic lanes' notes an octave or two up and under
   // where they were; a lifted section keeps its bed.
-  if (placesOn && bedRow?.up) {
+  // **Where a held layer leads** (round breaks-drive, 11-10, `heldLeadsOf` in `src/break-kit.ts`): the kit in front and a
+  // held lane sounding through the first groove's first phrase; the bed and the strings then stay as the theme drew them,
+  // and the form and the kit pass read the same fact off the plan (`heldLeads`)
+  const HELD_LANES = layersOfRole('sustained');
+  const HELD_LEADS = placesOn && !request.treatment && kitInFront(!!breakRow, bpm, bias.spell.spark) && heldLeadsOf(events, arrangement.sections, barSeconds, HELD_LANES);
+  if (placesOn && bedRow?.up && !HELD_LEADS) {
     const U = bedRow.up;
     const bed = layersOfRole('sustained', 'figure');
     const flat = arrangement.sections.filter((s) => !s.lift);
@@ -5317,8 +5439,11 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     // at that instant is dropped, its length kept on the one that stays.
     const struck = new Map<string, PlanEvent>();
     const twice = new Set<PlanEvent>();
+    // (round bigbeat-ensembles, 11-06) an ensemble role whose register the row names keeps it: the register is the
+    // mined salt (the struck core's riff lives at the bottom, over the sub, where the place's floor would fold it up)
+    const ownRegister = (e: PlanEvent) => { const role = (e as { ensemble?: string }).ensemble; return !!role && ensembleBlock?.roles?.[role]?.register !== undefined; };
     for (const e of events) {
-      if (!e.layer || !bed.has(e.layer) || typeof e.p?.midi !== 'number' || e.role === 'sparse-keys' || e.role === 'detail') continue;
+      if (!e.layer || !bed.has(e.layer) || typeof e.p?.midi !== 'number' || e.role === 'sparse-keys' || e.role === 'detail' || ownRegister(e)) continue;
       const bar = e.t / barSeconds + 1e-6;
       if (!flat.some((s) => bar >= s.startBar && bar < s.startBar + s.bars)) continue;
       // the ambient bed's notes are in their final register already (its own register policy): level only
@@ -5565,7 +5690,7 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // lane table says who the bass lane is — a role and not a name.
   const bassLane = new Set(LANES.filter((l) => l.role === 'bassline').map((l) => voiceOf(l)));
   const knobs = seasoningOf(style, bias, knobTables, bassLane, placeBpm);
-  const bassPlaced = placesOn ? placeAt('bassSound') : null;
+  const bassPlaced = placesOn ? drawnBass(placeAt('bassSound'), seed, bias.spell) : null;
 
   // **The bass's gate by place** (round DNB-4, `BassEntry.gate`): where the
   // nearest bass row states one, every note of the line ends a little before
@@ -5635,15 +5760,21 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // profile moved by the nearest row of the style's EQ table, written into the
   // theme's room so its settings carry it -- and the program's settings hash
   // with them. Nothing is written where the row is the house's.
-  const eqRowPlaced = placesOn && switchOn(style, 'eqByTheme') ? placeAt('eq') : null;
-  const eqPlaced: EqProfile | null = eqRowPlaced
+  const eqRowPlaced = placesOn && switchOn(style, 'eqByTheme') ? placeAt('eq', placeBpm, PLAYED) : null;
+  const eqOfRow: EqProfile | null = eqRowPlaced
     ? placedProfile(eqRowPlaced, eqProfileOf(style.base.master),
       eqProfileOf({ ...style.base.master, ...((pre.params as { master?: Partial<EqProfile> } | undefined)?.master ?? {}) }))
     : null;
   // **Root in the low end's tone** (U2b, his ear 10-13 on the Drum & Bass tile's Root sweep: "less bass (if ears are
   // tired) but still good DnB!! We could technically connect Root to EQ"): the row's lean on the master's low shelf,
   // nought at the tile's own Root, so the tile's settings are the ones they were
-  const shelfLean = eqPlaced ? leanShift(eqRowPlaced?.leans, 'lowShelfDb', bias.spell) : 0;
+  // (round bird-glides) ...and at every other place Root under the house leans it down (the row's own leans, the house's
+  // where the row is the house's): a row whose profile is the house's then writes the room's own profile with the lean
+  const eqLeans = rootOwned ? undefined : eqRowPlaced ? eqRowPlaced.leans : switchOn(style, 'eqByTheme') ? rootHouse : undefined;
+  const shelfLean = leanShift(eqLeans, 'lowShelfDb', PLAYED);
+  const eqPlaced: EqProfile | null = shelfLean
+    ? { ...(eqOfRow ?? eqProfileOf({ ...style.base.master, ...((pre.params as { master?: Partial<EqProfile> } | undefined)?.master ?? {}) })) }
+    : eqOfRow;
   if (eqPlaced && shelfLean) eqPlaced.lowShelfDb = +(eqPlaced.lowShelfDb + shelfLean).toFixed(3);
 
   // **The bass drive in parallel by place** (round B1, `placeTables`): the
@@ -5657,10 +5788,10 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // Round EQ-1: where no row of the table stands nearer than the house's own
   // place, the house's own row plays (`bassDriveHouse`, as `subSectionsHouse`
   // does for the small things).
-  const bassDriveRow = placesOn ? placeAt('bassDrive') ?? PLACED.bassDriveHouse ?? null : null;
+  const bassDriveRow = placesOn ? placeAt('bassDrive', placeBpm, PLAYED) ?? PLACED.bassDriveHouse ?? null : null;
   const bassMidis = bassDriveRow ? events.filter((e) => e.layer === 'bass' && Number.isFinite(e.p?.midi)).map((e) => e.p.midi as number).sort((a, b) => a - b) : [];
   const bassRegisterHz = bassMidis.length ? midiToHz(bassMidis[Math.floor(0.1 * (bassMidis.length - 1))]) : 0;
-  const bassDrivePlaced = bassDriveFor(bassDriveRow, bias.spell, bassRegisterHz);
+  const bassDrivePlaced = bassDriveFor(bassDriveRow, PLAYED, bassRegisterHz);
 
   // **The bed by place** (round EQ-2): the row read above, into the theme's
   // room -- the keys' and the pad's levels raised to the row's floor where
@@ -5669,20 +5800,29 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // presence bell on the harmonic bus, the strings' corner where the place
   // keeps its own -- and nothing where the row leaves a field out, so a
   // theme whose room already stands where the row asks resolves as it did.
+  const ceilingsHold = !bedRow?.ceilUnderAnAnswer
+    || (!!parts.bassMotif && (parts.struckFigures?.length ?? 0) > 0 && scene !== 'drone-forward');
   const bedLevels = bedRow ? {
     ...(bedRow.keysDb != null && S.levels.keys < bedRow.keysDb ? { keys: bedRow.keysDb } : {}),
     ...(bedRow.padDb != null && S.levels.pad < bedRow.padDb ? { pad: bedRow.padDb } : {}),
     ...(bedRow.pianoDb != null && S.levels.piano < bedRow.pianoDb ? { piano: bedRow.pianoDb } : {}),
-    // the ceilings (round DNB-3): a room over the place's ceiling comes down to it
-    ...(bedRow.keysCeilDb != null && S.levels.keys > bedRow.keysCeilDb ? { keys: bedRow.keysCeilDb } : {}),
-    ...(bedRow.padCeilDb != null && S.levels.pad > bedRow.padCeilDb ? { pad: bedRow.padCeilDb } : {}),
-    ...(bedRow.pianoCeilDb != null && S.levels.piano > bedRow.pianoCeilDb ? { piano: bedRow.pianoCeilDb } : {}),
+    // the ceilings (round DNB-3): a room over the place's ceiling comes down to it -- where the row asks, only under an
+    // answer (`ceilUnderAnAnswer`: the bass a phrase, a struck part answering, the held layer not the drone in front)
+    ...(ceilingsHold && bedRow.keysCeilDb != null && S.levels.keys > bedRow.keysCeilDb ? { keys: bedRow.keysCeilDb } : {}),
+    ...(ceilingsHold && bedRow.padCeilDb != null && S.levels.pad > bedRow.padCeilDb ? { pad: bedRow.padCeilDb } : {}),
+    ...(ceilingsHold && bedRow.pianoCeilDb != null && S.levels.piano > bedRow.pianoCeilDb ? { piano: bedRow.pianoCeilDb } : {}),
   } : {};
+  // the carve as a fact of the plan (the release review, 11-10): the trim's give-back reads it, not the corner's number,
+  // which a link's `strings` or a row's own corner can also land on
+  const KIT_CARVE = !!bedRow && bedRow.stringsHz == null && !HELD_LEADS && kitInFront(!!breakRow, bpm, bias.spell.spark) && S.strings.cutoffHz > KIT_IN_FRONT.stringsHz;
   const bedOverrides = bedRow ? {
     // over the sixteenths' lean's shaker level and never instead of it: the two
     // are one `levels` key in the literal below
     ...(Object.keys(bedLevels).length ? { levels: { ...(leanLevels || {}), ...bedLevels } } : {}),
     ...(bedRow.stringsHz != null && bedRow.stringsHz !== S.strings.cutoffHz ? { strings: { cutoffHz: bedRow.stringsHz } } : {}),
+    // **the kit in front** (round breaks-review, pass 5, `src/broken-mix.ts`): a broken kit at the house's pace, its figure
+    // the drive, carves the strings under it, where the row keeps no corner of its own
+    ...(KIT_CARVE ? { strings: { cutoffHz: KIT_IN_FRONT.stringsHz } } : {}),
     ...(bedRow.bellDb ? { harmonicBell: { ...BED_BELL, db: bedRow.bellDb } } : {}),
   } : {};
   const duckDepth = {
@@ -5743,7 +5883,8 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     const levels = { ...roomLevels, ...bedLevels } as Record<string, number>;
     const isKick = (v: string) => !!BY_NAME[v]?.roles.includes('kick'), isSnare = (v: string) => !!BY_NAME[v]?.roles.includes('backbeat');
     const degreeAt = (bar: number) => chordAtBar(progression, bar).degree;
-    const arranged = producerRow ? arrange({ row: producerRow, seed: String(seed), spell: bias.spell as unknown as Record<string, number>, sections: arrangement.sections,
+    const arranged = producerRow ? arrange({ row: producerRow, seed: String(seed), spell: bias.spell as unknown as Record<string, number>,
+      ...(bias.played ? { played: bias.played as unknown as Record<string, number> } : {}), sections: arrangement.sections,
       bars, drop: firstDrop, landings: arrivals, phraseBars: time!.phraseBars, time: time!, events, barSeconds, isKick, scale, tonic: rootPc, degreeAt, bedVoice }) : null;
     const played = playPassage({ row: arranged?.row ?? passageRow, events, bars, barSeconds, beat, drop: firstDrop, tonic: rootPc, scale,
       landings: arrivals.map((l) => l.bar), degreeAt,
@@ -6031,7 +6172,7 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
         .map((s) => [s, +(Number(e.p[s]) * k).toFixed(4)])) } });
   }
   const ensembleLevel = (recipe as { ensemble?: EnsembleBlock } | null)?.ensemble?.level;
-  const rootDb = ensembleBlock ? ensembleRoot(ensembleBlock, (bias.spell as unknown as Record<string, number>).root) : 0;
+  const rootDb = ensembleBlock ? ensembleRoot(ensembleBlock, PLAYED.root) : 0;
   if (ensembleLevel || rootDb) {
     const now = (mergeParams(structuredClone(style.base) as unknown as Record<string, unknown>, (track.paramOverrides || {}) as Record<string, unknown>) as { levels: Record<string, number> }).levels;
     const shift: Record<string, number> = { ...(ensembleLevel ?? {}) };
@@ -6161,9 +6302,21 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // are read, so the arc moves no section's floor or bell; before the hygiene, whose fades ride over it.
   const arcRow = PAD_ARC_ROWS.ring;
   const arcSlow = bpm < arcRow.leastBpm;
+  // **...and the last long main's own change** (round breaks-review, pass 6; his ear 11-05 on Drive - Eli's Ignition's
+  // ring: "two breaks disproportionately gravitate to the beginning of the track without any significant update in sound
+  // of the latest longer groove segment"): a held drone over a broken beat keeps its pad as written, but for the form's
+  // last long main after a breakdown, where the strings rise to their crest and settle (the arc's own shape, after the
+  // drop's energy), so the groove's last stretch has a change that is not a drum pattern
+  const droneOverBreak = (scene === 'drone-forward' || scene === 'drone-back') && !!breakRow;
+  const lastLong = droneOverBreak ? (() => {
+    const firstBreak = arrangement.sections.find((x) => x.kind === 'breakdown');
+    const late = arrangement.sections.filter((x) => arcRow.sections.includes(x.kind) && x.bars >= arcRow.leastPhrases * 8 && !!firstBreak && x.startBar > firstBreak.startBar);
+    return late.length ? late[late.length - 1] : null;
+  })() : null;
+  const arcSections = droneOverBreak ? (lastLong ? arrangement.sections.filter((x) => x === lastLong || !arcRow.sections.includes(x.kind)) : null) : arrangement.sections;
   const padArc = switchOn(style, 'padArc') && (!arcSlow || arcRow.slow.on) && time && phraseMap && !passage && !devPlan
-    && !((scene === 'drone-forward' || scene === 'drone-back') && !!breakRow) ? applyPadArc({
-      row: arcRow, slow: arcSlow, events, barSeconds, spell: bias.spell as unknown as Record<string, number>, map: phraseMap, sections: arrangement.sections,
+    && !!arcSections ? applyPadArc({
+      row: arcRow, slow: arcSlow, events, barSeconds, spell: bias.spell as unknown as Record<string, number>, map: phraseMap, sections: arcSections,
       phrasing: phrasing ? { segments: phrasing.segments, cooldowns: phrasing.cooldowns } : null,
       // the held bed: a pad note of a bar or more (a figure's short strikes on the pad lane are a part's rhythm, not the bed)
       isPad: (e) => e.layer === 'pad' && typeof e.p.midi === 'number' && !e.part && !e.role && !e.p.gone && !ambientNotes.has(e) && Number(e.p.dur) >= barSeconds - 1e-6,
@@ -6320,6 +6473,9 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // said on the plan (`sound.roles`) and `roles=classic` puts it back. Every
   // place but the one whose row asks is the theme it was.
   turnRoles(track, placesOn ? placeAt('roles') : null, SOUNDS);
+  // ...and every table after it writes the events round the line the hold took, so its record is written again over
+  // the events as they stand at the end (`keepHeld`)
+  const heldAgain = keepHeld(track);
 
   // **A redraw only where the front sounds** (the review of 10-13): a theme whose keys are played by another voice
   // (a part's own timbre) or not at all never sounded the front, and its dice say what they said before the redraw,
@@ -6434,10 +6590,13 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   // keep their stage and lane, and go down only with their bed. Scaled from nothing to the whole over `bpm` (off the
   // slow side, and no cliff a set's drift can cross), and off a passage the producer arranges. Written into the notes last, with the reed's, so the floors and the bell read the bed as it
   // was, and the loudness trim, planned after this, reads the notes at the level they play.
-  const FRONT: { mostDb?: number; liftDb?: number; bedDb?: number; followDb?: number; bedMostDb?: number; beds?: readonly string[]; bpm?: readonly [number, number]; under?: readonly string[]; bands?: Readonly<Record<string, { hz: number; db: number; q: number; levelDb: number }>> } | null = CAT.front ?? null;
+  const FRONT: { mostDb?: number; liftDb?: number; bedDb?: number; followDb?: number; bedMostDb?: number; beds?: readonly string[]; bpm?: readonly [number, number]; under?: readonly string[]; bands?: Readonly<Record<string, { hz: number; db: number; q: number; levelDb: number }>>; bandAir?: readonly [number, number] } | null = CAT.front ?? null;
   // ...in full from the top of `bpm`, not at all from its foot, and in a straight line between, so a set that drifts a
   // little faster every theme never crosses a cliff
   const frontShare = FRONT?.bpm ? Math.max(0, Math.min(1, (bpm - FRONT.bpm[0]) / (FRONT.bpm[1] - FRONT.bpm[0]))) : 1;
+  // ...and how far Zephyr stands into the bell's airy side, nothing at its foot, the whole at its top, a line between
+  const zephyr = spell?.zephyr ?? HOUSE.zephyr;
+  const airOver = FRONT?.bandAir ? Math.max(0, Math.min(1, (zephyr - FRONT.bandAir[0]) / (FRONT.bandAir[1] - FRONT.bandAir[0]))) : 0;
   if (FRONT && frontShare > 0 && !(passage && producerRow)) {
     // every move written onto the note and kept beside it (`frontDb`), so the loudness trim gives the theme back what
     // the rule took out of it
@@ -6470,10 +6629,13 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
       // ...and a bed whose timbre is denser in a band than the others, that band taken down with a bell (`bands`, the
       // engine's `p.band`); its level is written beside the note for the loudness trim (`bandDb`), the gain unmoved
       // (gated as the step is: the drawn bed's own notes, a synth bed's, and never a second pad of that timbre)
+      // ...the bell let go along Zephyr's airy side (`bandAir`): from its foot the bird draws a bed for its air (the
+      // air table reads the bed alone, the bell unheard), and a bell there took back the top it was drawn for
       const band = synthBed && FRONT.beds!.includes(e.voice) ? FRONT.bands?.[e.voice] : undefined;
-      if (band) {
-        (e.p as Record<string, unknown>).band = { hz: band.hz, db: +(band.db * frontShare).toFixed(3), q: band.q };
-        e.bandDb = +(band.levelDb * frontShare).toFixed(3);
+      const bandShare = frontShare * (1 - airOver);
+      if (band && bandShare > 0) {
+        (e.p as Record<string, unknown>).band = { hz: band.hz, db: +(band.db * bandShare).toFixed(3), q: band.q };
+        e.bandDb = +(band.levelDb * bandShare).toFixed(3);
       }
     }
     // the fronts: one the stage and the room move goes down with a synth bed by `followDb`; any other (the
@@ -6818,7 +6980,9 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
   }
 
   if (LANE_PLAN?.summary) track.topLanes = { summary: LANE_PLAN.summary, lean: LANE_PLAN.lean?.id ?? null, ...(LANE_PLAN.lean ? { leanBars: LANE_PLAN.lean.bars } : {}), breath: LANE_PLAN.breath?.id ?? null,
-    pan: LANE_PLAN.pan?.id ?? null, wash: LANE_PLAN.wash?.roomScale ?? null, ...(LANE_PLAN.level?.ceilingDb != null ? { ceilingDb: LANE_PLAN.level.ceilingDb } : {}) };
+    pan: LANE_PLAN.pan?.id ?? null, wash: LANE_PLAN.wash?.roomScale ?? null,
+    // (the kit in front, round breaks-review pass 5: a broken kit's hats are its motor, their ceiling lifted by the rule)
+    ...(LANE_PLAN.level?.ceilingDb != null ? { ceilingDb: LANE_PLAN.level.ceilingDb + (kitInFront(!!breakRow, bpm, bias.spell.spark) ? KIT_IN_FRONT.hatLiftDb : 0) } : {}) };
   // **The stage** (round stereo-room, `stereo-stage.ts`): each piano part about its own middle, each sparse struck
   // front into the plate (the theme's shared return `front`), and the kit's top in a room by the birds; over the
   // events as they play, last.
@@ -6826,8 +6990,11 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     const staged = stagePass(track.events as Parameters<typeof stagePass>[0], bpm, bias.spell as unknown as Record<string, number>, bias.derived.drumsOn, hasBody);
     const kitOn = track.events.some((e) => e.layer === 'hats' || e.layer === 'shaker' || e.layer === 'clap');
     const place = ((track.paramOverrides as { sends?: Record<string, number> }).sends ?? {});
+    // (round kick-and-air) the kit's air, where a grid of drums plays (a drumless place's woodblock keeps its room), the
+    // style takes it and the place's drums row does not keep its own room
+    const roomAir = bias.derived.drumsOn && switchOn(style, 'roomAir') && drumsRow?.roomAir !== false ? ROOM_AIR : null;
     const room = kitOn ? roomOf(bias.spell as unknown as Record<string, number>, place,
-      { roomSeconds: S.sends.roomSeconds, roomHighHz: S.sends.roomHighHz, kitRoom: (S.space as { kitRoom?: number }).kitRoom ?? 0 }, staged.dense) : null;
+      { roomSeconds: S.sends.roomSeconds, roomHighHz: S.sends.roomHighHz, kitRoom: (S.space as { kitRoom?: number }).kitRoom ?? 0 }, staged.dense, roomAir) : null;
     const returns = (track.paramOverrides as { returns?: Record<string, unknown> }).returns;
     // **The ghosts' place, the hats' wash** (round top-lanes, T21 and T31, `src/top-lanes.ts`): every hit between the
     // eighths (the sixteenth lane's own, the closed hat's ghosts and pickups) placed by the theme's column round an
@@ -6963,6 +7130,78 @@ function composeThemeOnce({ style, seed = 1, minutes = 2, preset = 'auto', bpm: 
     }
   }
 
+  // **Big beat: the whole form at the place** (round bigbeat pass 2, `src/big-beat.ts`, `recipes/arrangement/big-beat.json`):
+  // where the kit is broken and drawn forward (Spark at the kit's edge or over) at the breaks' pace (the file's window;
+  // the house's four-floor kit and the slow, laid-back broken kits take none), the benchmark's techniques drawn by the
+  // birds over the plan as it stands (the kit before the bass, the seams, the layers on the lines, the stop, the lidded
+  // break, the half drop, the struck bass, the outro's mirror, the drums above the riff), each hit a copy of one the bar
+  // plays. Last of all: the small things, the pulse and the tops' moves above are the plan's own, and the form re-lays
+  // only the bars it names.
+  if (HELD_LEADS) Object.assign(track, { heldLeads: true, heldLanes: [...HELD_LANES].sort() });
+  if (KIT_CARVE) Object.assign(track, { kitCarve: true });
+  if (placesOn && !request.treatment && bigBeatFits(!!breakRow, bpm, bias.spell.spark))
+    bigBeatForm(track, { seed, spark: bias.spell.spark, scaleName: track.key?.scaleName ?? null, recipeId: recipe?.id ?? null, period: drumPeriod(recipe) });
+  // **The kit in front plays a sampled break** (round breaks-kit, `src/break-kit.ts`, `recipes/arrangement/break-kit.json`):
+  // the kick, the hats and the backbeat fitted to the big beat benchmark, at its balance, through the break's bus (the
+  // grit, the pump, the room); after the form, so every hit it laid plays the break's sound. The form's gate (a broken
+  // kit drawn forward at 100-150 BPM), not the top form's 88-116: the benchmark itself runs at 136
+  // **Root as one scale past the house** (rounds root-scale and root-scale-default, `src/root-scale.ts`,
+  // `recipes/arrangement/root-scale.json`): the clean sub, the drive and the overdrive as rungs of character at one
+  // level, on every theme with drums. The kit pass plays the kit as at the house and reads no Root, so one mechanism
+  // reads Root past the house.
+  const rootLift = (root: number = PLAYED.root): number => {
+    const atHouse = { ...PLAYED, root: HOUSE.root } as typeof PLAYED, at = { ...PLAYED, root } as typeof PLAYED;
+    return (ensembleBlock ? ensembleRoot(ensembleBlock, root) - ensembleRoot(ensembleBlock, HOUSE.root) : 0)
+      + (drumLeans ? leanShift(drumLeans, 'subDb', at) - leanShift(drumLeans, 'subDb', atHouse) : 0)
+      + (eqPlaced && eqLeans ? leanShift(eqLeans, 'lowShelfDb', at) - leanShift(eqLeans, 'lowShelfDb', atHouse) : 0);
+  };
+  // **Root's lean on the low end, under the house** (round root-level): what the line's lift and the master's low shelf
+  // stand at against the house's own Root, beside the plan, for the level the trim gives back (`src/root-lean.ts`,
+  // after the trim, which reads neither); nothing at or over the house's Root
+  if (PLAYED.root < HOUSE.root) {
+    const atHouse = { ...PLAYED, root: HOUSE.root } as typeof PLAYED;
+    const subDb = drumLeans ? leanShift(drumLeans, 'subDb', PLAYED) - leanShift(drumLeans, 'subDb', atHouse) : 0;
+    const shelfDb = eqPlaced && eqLeans ? leanShift(eqLeans, 'lowShelfDb', PLAYED) - leanShift(eqLeans, 'lowShelfDb', atHouse) : 0;
+    if (subDb < 0 || shelfDb < 0) Object.assign(track, { rootLean: { subDb: +Math.min(0, subDb).toFixed(3), shelfDb: +Math.min(0, shelfDb).toFixed(3) } });
+  }
+  if (placesOn && !request.treatment && bigBeatFits(!!breakRow, bpm, bias.spell.spark))
+    breakKit(track, (from, to) => offShift(style, roomLevels, from, to), { spell: PLAYED });
+  // (round bigbeat-grit-voices) the place's own voices on the finished plan: the riff on its root, the letters' levels, the
+  // birds' edge and light, the bass and the seam gesture; after the kit pass (its bass, its balance), before Root's scale
+  // (which reads the bass that plays)
+  if (OWN && !request.treatment) ownVoicesPass(track, OWN, 60 / bpm, (t) => TIMBRES[t]);
+  // (round eli-build-filter) the form's openings on the melodic bus laid inside the band the bus's voices have, read off
+  // the finished plan's voices (`fitOpeningsToCast`, src/sweep.ts): a place's voices with their top baked in move with a
+  // breakdown's opening and a build's as the house's do; a bus a voice with no measured top plays on is left as written
+  {
+    const fitted = fitOpeningsToCast({ moves: sweepMoves, macro: track.automation.macroFilter, arrangement, events: track.events,
+      lanes: LANES, barSeconds, bars, seamFloor: style.set.seamFloor });
+    if (fitted.fits.length) track.automation = { ...track.automation, sweep: sweepCurves(fitted.moves, barSeconds) };
+  }
+  // **The resonant line's own grammar** (round techno-acid-line, `src/acid-line.ts`): where the nearest bass row names a
+  // line, the lane's bars written again as that line (an acid line: sixteenths with rests, accents, slides, an octave,
+  // the filter's hand across the section), only inside the bars the lane plays; before Root's scale, which reads the bass
+  // An ensemble whose roles hold the bass keeps its own line (its salt: the mined body-and-distance plays here at
+  // 98-112 BPM, its bass syncopated and never meeting the pulse; the plain sub's draw is the lane's own voice, so the
+  // swap's admission does not stand in the way as it does for the acid line's)
+  const ensembleBass = !!ensembleBlock && Object.values(ensembleBlock.roles ?? {}).some((r) => 'layer' in r && r.layer === 'bass');
+  if (placesOn && !request.treatment && !ensembleBass && bassPlaced?.line === 'acid-line' && SOUNDS[bassPlaced.sound])
+    acidLine(track, { seed, voice: SOUNDS[bassPlaced.sound]!, birds: bias.spell });
+  // ...and the plain sub's struck lines where the row's draw names one (round techno-bass-variety, `src/bass-lines.ts`)
+  if (placesOn && !request.treatment && !ensembleBass && bassPlaced?.line && SUB_LINES.includes(bassPlaced.line) && SOUNDS[bassPlaced.sound])
+    subLine(track, { seed, line: bassPlaced.line, voice: SOUNDS[bassPlaced.sound]!, birds: bias.spell });
+  // **A voice a later pass brought in is seasoned as the rest are** (round review-birds, `seasonLate`): the break's kit
+  // and bass, the place's own voices, a line written again; before Root's scale, which reads the bass that plays and
+  // its body (`massSpec`, `knobsAt`: the tables with the late voices in them)
+  SEASONED.set(track, new Set(Object.keys(knobTables)));
+  seasonLate(track, bias, bassLane);
+  for (const [v, k] of Object.entries(tablesOf(style, track.events))) knobTables[v] ??= k;
+  if (placesOn && !request.treatment)
+    rootScale(track, { spell: PLAYED, seed, drumsOn: !!DERIVED?.drumsOn, rootLiftAt: rootLift, shift: (from, to) => offShift(style, roomLevels, from, to),
+      massSpec: (v) => knobTables[v]?.mass,
+      knobsAt: (root) => seasoningOf(style, biasFor({ ...PLAYED, root }, style), knobTables, bassLane, placeBpm) });
+
+  heldAgain();
   BASS_LANE.set(track, bassLane);
   PLACE_READS.set(track, placeTrace);
   return track;

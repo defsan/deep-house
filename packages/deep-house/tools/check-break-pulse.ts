@@ -93,7 +93,9 @@ test('the birds steer the approach where more than one fits: Vibe - Solar Wind a
   const at = (set: Record<string, number>) => (quiet(() => played(withSpell(link, set))) as any).plan.breakPulse;
   assert.equal(at({}).carrier, 'half-time');
   assert.equal(at({ ti: 0.10 }).carrier, 'hats');
-  assert.equal(at({ ti: 0.70, ro: 0.95 }).carrier, 'pump');
+  // (Tide 0.80 since the Root scale, 11-11: Root past the house holds the arrangement's dice at the house, so Root 0.95
+  // leans the pump only as far as the house's top; Tide 0.70 at Root 0.95 now draws the hats)
+  assert.equal(at({ ti: 0.80, ro: 0.95 }).carrier, 'pump');
   // the pump has no weight of its own: at the house's middle it is never drawn where a drum carrier fits
   const w = at({ ti: 0.5, ro: 0.5 }).weights;
   assert.equal(w.pump, 0);

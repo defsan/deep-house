@@ -36,7 +36,9 @@ import { timbrePhrase } from './bird-labels.ts';
 import { surfRowOf } from './surf.ts';
 
 /** Where a moment was written. */
-export type MomentSource = 'phrasing' | 'house' | 'glue' | 'arc' | 'producer' | 'development' | 'sea' | 'conversation' | 'keys';
+export type MomentSource = 'phrasing' | 'house' | 'glue' | 'arc' | 'producer' | 'development' | 'sea' | 'conversation' | 'keys'
+  // big-beat (`src/big-beat.ts`): the form's gestures drawn at the place
+  | 'big-beat';
 /**
  * One moment: its mark kind, its bars (`to` exclusive; a stroke at a line has `to` equal to `from`), its words, and its
  * source. A bar emptied from a sixteenth to its line, and a build of a beat or two, stand at their real length: `from`

@@ -625,7 +625,12 @@ export function tranceDrawn<T extends Track>(track: T, spell: Spell, entries: Re
 
   // --- the kit and the bass: the opening, the strips, the rolling bass -------------------------------------------------
   const bassTpl = track.events.filter((e) => e.layer === 'bass');
-  const rolling = on.has('rolling-bass');
+  // **The place's own bass line plays** (round trance-bass): where the corner's bass row drew the theme a line (the
+  // struck saw's offbeats, its roll or its pump, `src/bass-lines.ts`), that is the theme's bass, so the colour's own
+  // rolling bass is not written over it (the colour stays in the draw, so every other colour a theme draws is where it
+  // was), and the bass follows the bed's harmony by moving each bar's notes with its chord, its turns and moves kept
+  const lined = !!(track as Track & { subLine?: unknown }).subLine;
+  const rolling = on.has('rolling-bass') && !lined;
   let events = kept.filter((e) => {
     if (e.bar == null) return true;
     if (e.bar < openEnd && (e.layer === 'kick' || e.layer === 'bass' || e.layer === 'clap')) return false;
@@ -651,6 +656,27 @@ export function tranceDrawn<T extends Track>(track: T, spell: Spell, entries: Re
           p: { ...tpl, midi: r, dur: sixteenth * (roll ? 0.85 : 1.7), vel: v * 0.95 } } as unknown as PlanEvent);
       }
     }
+  } else if (front !== 'saw-riff' && lined) {
+    // a drawn line moves with the chord: each bar's notes by the step from the theme's own chord root to the bed's (none
+    // where the bed plays the theme's own chords), the bar's lowest kept inside the octave the line's home was folded into
+    const low = new Map<number, number>(), high = new Map<number, number>();
+    for (const e of events) if (e.layer === 'bass' && Number.isFinite(Number(e.p.midi))) {
+      low.set(e.bar, Math.min(low.get(e.bar) ?? 127, Number(e.p.midi))); high.set(e.bar, Math.max(high.get(e.bar) ?? 0, Number(e.p.midi)));
+    }
+    const floor = Math.min(...low.values()), ceil = floor + 11;
+    const shiftOf = (bar: number) => {
+      let shift = chordAt(bar).rootPc - pc(chordAtBar(track.progression, bar).rootMidi);
+      shift = ((shift % 12) + 12) % 12; if (shift > 6) shift -= 12;
+      const l = (low.get(bar) ?? floor) + shift;
+      return l > Math.max(ceil, low.get(bar) ?? ceil) ? shift - 12 : l < floor ? shift + 12 : shift;
+    };
+    events = events.map((e) => {
+      if (e.layer !== 'bass' || !Number.isFinite(Number(e.p.midi))) return e;
+      const shift = shiftOf(e.bar);
+      if (!shift) return e;
+      const n = Number(e.p.midi) + shift;
+      return { ...e, note: noteName(n), p: { ...e.p, midi: n, ...(e.p.slideFrom != null ? { slideFrom: Number(e.p.slideFrom) + shift } : {}) } } as PlanEvent;
+    });
   } else if (front !== 'saw-riff') {
     // the bass follows the bed's harmony (the saw's loop is gone with the saw): each note to its chord's root, the
     // nearest octave, its slide moved with it

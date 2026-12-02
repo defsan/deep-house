@@ -238,14 +238,19 @@ function readRows() {
     const style = plan.style, M = style.settings.loudness;
     const w = trimWindow(plan, style);
     if (w.from !== r.from) throw new Error(`${r.link}: the trim is fitted at bar ${w.from} and was measured at ${r.from}: measure again`);
-    const f = loudnessFeatures(plan, style);
-    const target = trimTargetLufs(plan, style), pred = predictedLufs(plan, style), need = target - pred;
+    // read as tools/check.ts reads the shortfall (round breaks-held-loud): the plan before a split (`unsplit`, whose trim
+    // this one carries), and a theme the break kit plays against its own aim, the model's less the room it keeps under
+    // the limiter (`breakKit.dynamicsDb`, his pick 11-09), which the report read without
+    const first = plan.unsplit ?? plan;
+    const f = loudnessFeatures(first, style);
+    const dyn = Number(plan.breakKit?.dynamicsDb ?? 0);
+    const target = trimTargetLufs(first, style) + dyn, pred = predictedLufs(first, style), need = target - pred;
     const s = trimSlope(f, style, need);
     return { ...r, f, plan, target, pred, need, s, trim: plan.trimDb as number, m: measured(r), room: headroomDb(plan, style), limit: headroomLimit(plan, style), marginDb: M.headroom.marginDb, clampDb: M.clampDb };
   });
 }
-// (the house mains: a cut through the house's own measured slope where the block holds one, `trimSlope`)
-const shortOf = (r: { target: number; pred: number }, trim: number, M: { slopeUp: number; slopeDown: number; houseSlopeDown?: number }) => r.target - (r.pred + trim * (trim >= 0 ? M.slopeUp : M.houseSlopeDown ?? M.slopeDown));
+// (a trim through the window's own slope, `trimSlope`, as tools/check.ts reads it: by band, the beat-led sliding)
+const shortOf = (r: { target: number; pred: number; f: any; plan: any }, trim: number, _M?: unknown) => r.target - (r.pred + trim * trimSlope(r.f, r.plan.style, trim));
 
 function doFit() {
   const rows = readRows().filter((r) => r.f.frontLossDb > 0);
@@ -320,7 +325,31 @@ function report() {
   console.log(`${named.length} themes more than ${SHORT_LU} LU under: ${count('depth')} held by their loudest block, ${count('share')} by the share, ${count('clamp')} by the clamp, ${count('margin')} by the model's margin only`);
   if (has('names')) {
     const from = +arg('from', '1')!, to = +arg('to', '12')!;
-    const keep = named.filter((x) => { const s = +new URLSearchParams(x.link).get('seed')!; return s >= from && s <= to; });
+    const inRange = (link: string) => { const s = +new URLSearchParams(link).get('seed')!; return s >= from && s <= to; };
+    const keep = named.filter((x) => inRange(x.link));
+    // `--places a,b` (round breaks-held-loud): only those places' names are written again, from the rows read; every other
+    // name stays as it was measured, the note kept and the places' new reading said at its end (`--says`)
+    const places = arg('places') ? arg('places')!.split(',') : null;
+    if (places) {
+      const was = JSON.parse(fs.readFileSync(NAMES, 'utf8')) as { note: string; measuredAt: string; shortLu: number; themes: Array<{ link: string; place: string }> };
+      // (in place: a name read again where it stood, a new one after the last of its place, a name no longer past the line gone)
+      const fresh = new Map(keep.filter((x) => places.includes(x.place)).map((x) => [x.link, x]));
+      const out: Array<{ link: string; place: string }> = [];
+      for (const x of was.themes) {
+        if (!(places.includes(x.place) && inRange(x.link))) { out.push(x); continue; }
+        const y = fresh.get(x.link);
+        if (y) { out.push(y); fresh.delete(x.link); }
+      }
+      for (const y of fresh.values()) {
+        let at = -1;
+        out.forEach((x, i) => { if (x.place === y.place) at = i; });
+        if (at < 0) out.push(y); else out.splice(at + 1, 0, y);
+      }
+      fs.writeFileSync(NAMES, JSON.stringify({ ...was, note: was.note + (arg('says') ? ' ' + arg('says') : ''), themes: out }, null, 1) + '\n');
+      const left = was.themes.filter((x) => places.includes(x.place) && inRange(x.link) && !keep.some((y) => y.link === x.link)).map((x) => `${x.place} ${new URLSearchParams(x.link).get('seed')}`);
+      console.log(`wrote ${places.join(', ')}: ${keep.filter((x) => places.includes(x.place)).length} names (seeds ${from}-${to})${left.length ? `; left: ${left.join(', ')}` : ''}, to ${path.relative(ROOT, NAMES)}`);
+      return;
+    }
     fs.writeFileSync(NAMES, JSON.stringify({
       note: 'Written by tools/headroom-front.ts --report --names: the grid\'s house mains (seeds ' + `${from}-${to}` + ', theme 0) the trim leaves more than ' + SHORT_LU + ' LU under their target, each with its window measured at nought: how far its own headroom (15 % of the blocks, the loudest 8 dB over; a window with a sum clip, the depth its clip could give at its cap) would take it, and why it stays (depth: its loudest block, the clap\'s hit as a rule, past what the clip may take; share: the kick and the bed; either one when the measured headroom leaves it within ' + ABOUT_LU + ' LU of the line or past it; clamp; margin: the model\'s margin for its own error, its measured headroom would give it back). tools/check.ts fails on a theme past the line that is not named here, and on a name that is no longer past it.',
       measuredAt: JSON.parse(fs.readFileSync(OUT, 'utf8')).measuredAt,

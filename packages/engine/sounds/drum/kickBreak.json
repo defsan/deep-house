@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "kickBreak",
+  "revision": 1,
+  "topology": "kit-kick",
+  "dice": 168.3,
+  "parameters": {
+    "hz": 58,
+    "drop": 3.5,
+    "dropTime": 0.03,
+    "bodyLevel": 0.85,
+    "bodyLp": 900,
+    "drive": 0,
+    "clickHz": 1100,
+    "clickQ": 0.5,
+    "clickDecay": 0.025,
+    "clickLevel": 2.5,
+    "t10": 0.09,
+    "seconds": 0.5,
+    "variants": 2,
+    "variantCents": 6,
+    "attack": 0.0004,
+    "trim": 0.517,
+    "rateSpread": 0.012,
+    "gainSpread": 0.05,
+    "decaySpread": 0.07,
+    "velBright": 0.1,
+    "velDecay": 0.2,
+    "skinHz": 560,
+    "skinLevel": 3.0,
+    "skinDecay": 0.015,
+    "holdS": null,
+    "releaseS": null,
+    "wobbleCents": null,
+    "harmonics": [
+      0.18,
+      0.05,
+      0.02
+    ]
+  },
+  "descriptor": {
+    "family": "drum",
+    "roles": [
+      "kick"
+    ],
+    "bus": "kick",
+    "level": "kick",
+    "layer": "kick",
+    "plays": null,
+    "mono": true,
+    "treat": false,
+    "cost": "cheap",
+    "timbres": {
+      "kickBreak": {
+        "family": "drum",
+        "struck": true,
+        "hold": 0,
+        "brightnessHz": 220,
+        "loudnessDb": -13.4
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-sound (11-05)",
+    "module": "kit-kick.ts",
+    "note": "The broken kit's kick fitted to the big beat benchmark (round bigbeat-sound), on the private switch only (`kit=kick`). The benchmark's kick (the coherent average of 103 hits in its drops, the bed taken off) falls from about 200 Hz to 147 in 8 ms, 107 at 16, 90 at 24, 80 at 40 and 60 by 60 ms, its energy centred near 96-108 Hz with the second harmonic 4-9 dB under; the house kick sits at 58 falling to 46 Hz, its second harmonic 13 dB under and nothing above 150 Hz. So: 58 Hz from 3.5 times it over 50 ms, harmonics 2-4 at 0.45, 0.12 and 0.06 (an even body, not a drive's odd ones), the body open to 900 Hz, a short click at 3.5 kHz. Level-matched in the tracks to the house kick."
+  },
+  "measured": {
+    "clickStep": 0
+  }
+}

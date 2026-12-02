@@ -33,6 +33,7 @@ import { backgroundSpace, DEFAULT_SPACES, type BackgroundSpace } from './backgro
 import type { Settings } from './settings.ts';
 import type { AutomationLine, CurvePoint, DuckPoint } from './program.ts';
 import { qFor } from './effects/filter.ts';
+import { crushCurve, overdriveCurve } from './effects/curves.ts';
 import { build as tapeDelay } from './effects/tape-delay.ts';
 import { build as bassDrive } from './effects/bass-drive.ts';
 import { buildHarmonicEdge, type HarmonicEdgeStage } from './effects/harmonic-edge.ts';
@@ -249,6 +250,9 @@ export const SWEEP_FILTER = { resonanceDb: 2, lpOpenHz: 20000, hpOpenHz: 30 } as
  *   top lanes -> tops (the bus's door) -+-> lp.dry --------------+-> shelf (8 kHz) -> gate -> drums
  *                                       +-> lp.filter -> lp.wet -+
  *
+ * (round breaks-hats) Where the kit's bus says `topsAround`, the gate lands past the kit's chain, in its clip: the
+ * hats layered over a glued break rather than squeezed with it.
+ *
  * The low-pass is a sweep stage (the melodic bus's own shape): the clean biquad between a dry and a wet gain, engaged
  * by a crossfade at its open corner, so a parked stage is the bus to the sample; Butterworth (no peak at the corner:
  * a closing hat must not whistle). The shelf at nought decibels is the identity, and the gate at one is a wire. The
@@ -337,6 +341,10 @@ export interface ThemeGraph {
   air: BiquadFilterNode;
   presence: BiquadFilterNode;
   glue: DynamicsCompressorNode | GainNode;
+  /** the kit's bus (round breaks-kit, `master.kitBus`): the pump's gain the kicks write (`kitDuck.gain`), where built */
+  kitDuck: GainNode | null;
+  /** (round bigbeat-grit-2) the roughed chain's amounts a plan rides by the form: the drive's two gains, the glue's threshold, where built */
+  kitRide: { drive: { in: GainNode; out: GainNode } | null; glue: { threshold: AudioParam; makeup: GainNode } | null };
   bassComp: DynamicsCompressorNode;
   push: { wet: GainNode; body: BiquadFilterNode; sub: GainNode };
   /**
@@ -1196,7 +1204,122 @@ function graphOf(ctx: BaseAudioContext, settings: Settings, opts: GraphOptions, 
     const C = own ?? P.master.drumClip;
     return C && C.driveDb > 0 ? clipNodes(C, into, mono) : into;
   };
-  drums.connect(clipOf(macro, false));
+  // **The kit's bus** (round breaks-kit, `master.kitBus`): the group as one sampled break, between the bus and its
+  // clip: the grit (a staircase's error, high-passed, mixed under the dry), then the pump the kicks write on `kitDuck`. Absent, the bus goes straight to its clip as it always did.
+  const KB = P.master.kitBus;
+  let kitDuck: GainNode | null = null;
+  // (round breaks-hats) where the tops bus lands: the drums' bus, or past the kit's chain into its clip (`topsAround`)
+  let topsInto: AudioNode = drums;
+  // (round bigbeat-grit-2) the roughed chain's amounts by the form, where a plan writes lines on them (`kitRide.*`): the
+  // drive's gain into the curve and its gain back, and the glue's threshold; the same nodes the chain is, no other path
+  const kitRide: { drive: { in: GainNode; out: GainNode } | null; glue: { threshold: AudioParam; makeup: GainNode } | null } = { drive: null, glue: null };
+  {
+    let tail: AudioNode = drums;
+    // (round bigbeat-grit) the whole group as one sampled break, abused: the sampler (the group held at `rateHz`, a
+    // staircase of `bits` at the level it went in, the top dulled at `lpHz`), the desk's drive (an asymmetric curve, so
+    // the hits fatten with their seconds as well as their thirds) and its compressor (the glue: a slow release, the kit
+    // breathing between its hits), each built only where a row asks; the kick joins the group first where it asks
+    // (`kick`: below, the kick's bus into the drums' instead of the low sum)
+    const SA = KB?.sampler;
+    if (SA) {
+      const into = ctx.createGain();
+      into.gain.value = dbToGain(SA.inDb ?? 0);
+      tail.connect(into);
+      let at: AudioNode = into;
+      if (SA.rateHz && SA.rateHz < ctx.sampleRate && limiterReady.has(ctx) && typeof AudioWorkletNode === 'function') {
+        const hold = new AudioWorkletNode(ctx, 'sample-hold', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { rateHz: SA.rateHz } });
+        at.connect(hold);
+        at = hold;
+      }
+      if (SA.bits) {
+        const stairs = ctx.createWaveShaper();
+        stairs.curve = crushCurve(SA.bits);
+        at.connect(stairs);
+        at = stairs;
+      }
+      const back = ctx.createGain();
+      back.gain.value = dbToGain(-(SA.inDb ?? 0));
+      at.connect(back);
+      at = back;
+      if (SA.lpHz) {
+        for (let i = 0; i < 2; i++) {
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = SA.lpHz;
+          lp.Q.value = qFor('lowpass', 0);
+          at.connect(lp);
+          at = lp;
+        }
+      }
+      tail = at;
+    }
+    const DR = KB?.drive;
+    if (DR && DR.driveDb > 0) {
+      const up = ctx.createGain();
+      up.gain.value = dbToGain(DR.driveDb);
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = overdriveCurve(DR.k ?? 2, DR.asym ?? 0.3);
+      shaper.oversample = '2x';
+      const down = ctx.createGain();
+      down.gain.value = dbToGain(DR.outDb ?? -DR.driveDb);
+      tail.connect(up);
+      up.connect(shaper);
+      shaper.connect(down);
+      tail = down;
+      kitRide.drive = { in: up, out: down };
+    }
+    const GL = KB?.glue;
+    if (GL) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = GL.threshold;
+      comp.knee.value = GL.knee;
+      comp.ratio.value = GL.ratio;
+      comp.attack.value = GL.attack;
+      comp.release.value = GL.release;
+      const makeup = ctx.createGain();
+      makeup.gain.value = dbToGain(GL.makeupDb ?? 0);
+      tail.connect(comp);
+      comp.connect(makeup);
+      tail = makeup;
+      kitRide.glue = { threshold: comp.threshold, makeup };
+    }
+    const G = KB?.grit;
+    if (G && G.mixDb > -90) {
+      const sum = ctx.createGain();
+      const drive = ctx.createGain();
+      drive.gain.value = dbToGain(G.driveDb);
+      const stairs = ctx.createWaveShaper();
+      stairs.curve = crushCurve(G.bits);
+      const less = ctx.createGain();
+      less.gain.value = -1;
+      const err = ctx.createGain();
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = G.hpHz;
+      hp.Q.value = 0.7;
+      const wet = ctx.createGain();
+      wet.gain.value = dbToGain(G.mixDb - G.driveDb);
+      tail.connect(sum);
+      tail.connect(drive);
+      drive.connect(stairs);
+      stairs.connect(err);
+      drive.connect(less);
+      less.connect(err);
+      err.connect(hp);
+      hp.connect(wet);
+      wet.connect(sum);
+      tail = sum;
+    }
+    if (KB?.pump && KB.pump.depthDb < 0) {
+      kitDuck = ctx.createGain();
+      kitDuck.gain.value = 1;
+      tail.connect(kitDuck);
+      tail = kitDuck;
+    }
+    const kitClip = clipOf(macro, false);
+    tail.connect(kitClip);
+    if (KB?.topsAround) topsInto = kitClip;
+  }
 
   // The kick and the bass share one bus and one compressor, so they read as
   // one instrument rather than two things that happen at the same time.
@@ -1270,7 +1393,10 @@ function graphOf(ctx: BaseAudioContext, settings: Settings, opts: GraphOptions, 
 
   const kickBus = ctx.createGain();
   kickBus.gain.value = 1;
-  kickBus.connect(P.master.drumClip?.low ? lowSum : clipOf(lowSum, true));
+  // (round bigbeat-grit) a kit bus that takes the kick (`master.kitBus.kick`): the kick in the sampled break with the
+  // rest of the group, through its sampler, drive and glue, so the hits squeeze each other as one recording does
+  if (P.master.kitBus?.kick) kickBus.connect(drums);
+  else kickBus.connect(P.master.drumClip?.low ? lowSum : clipOf(lowSum, true));
 
   // "Kick and bass mono" is the first rule in the file, and it was an
   // assumption about the voices rather than a property of the bus. It is now
@@ -1587,7 +1713,7 @@ function graphOf(ctx: BaseAudioContext, settings: Settings, opts: GraphOptions, 
     dry.connect(shelf);
     wet.connect(shelf);
     shelf.connect(gate);
-    gate.connect(drums);
+    gate.connect(topsInto);
     // (round tops-bus-2) the width stage, spliced between the shelf and the gate on its first read
     let width: TopsBus['width'] | null = null;
     const widthOf = (): TopsBus['width'] => {
@@ -1898,6 +2024,8 @@ function graphOf(ctx: BaseAudioContext, settings: Settings, opts: GraphOptions, 
     air: chain.air,
     presence: chain.presence,
     glue,
+    kitDuck,
+    kitRide,
     bassComp,
     push: { wet: pushWet, body: bassBody, sub: subPush },
     bassDrive: bassDriveFx,

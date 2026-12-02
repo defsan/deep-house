@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "pluckSine",
+  "revision": 1,
+  "topology": "mallet",
+  "parameters": {
+    "partials": [
+      [
+        1,
+        1.2,
+        1
+      ],
+      [
+        2,
+        1.08,
+        0.22
+      ],
+      [
+        3,
+        0.96,
+        0.2
+      ],
+      [
+        4,
+        0.84,
+        0.16
+      ],
+      [
+        5,
+        0.72,
+        0.05
+      ],
+      [
+        6,
+        0.6,
+        0.03
+      ],
+      [
+        7,
+        0.48,
+        0.02
+      ],
+      [
+        8,
+        0.36,
+        0.012
+      ],
+      [
+        9,
+        0.24,
+        0.008
+      ],
+      [
+        10,
+        0.15,
+        0.006
+      ],
+      [
+        11,
+        0.15,
+        0.004
+      ]
+    ],
+    "attack": 0.004,
+    "release": 0.08,
+    "ringLevel": 0.55,
+    "tremoloHz": 3.6,
+    "tremoloDepth": 0,
+    "malletHz": 900,
+    "malletLevel": 0.04,
+    "malletTime": 0.008,
+    "spread": 0.5,
+    "trim": 0.4,
+    "delay": 0,
+    "reverb": 0
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "timbres": {
+      "pluckSine": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.05,
+        "brightnessHz": 3000,
+        "topHz": 1400,
+        "loudnessDb": -16.1,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": [],
+    "controls": {
+      "hardness": {
+        "unit": "ratio",
+        "min": 0.5,
+        "max": 1.5,
+        "default": 1,
+        "tilt": {
+          "partials": 4.5,
+          "head": 1.5,
+          "noise": 3
+        }
+      }
+    }
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "mallets.ts",
+    "note": "A high near-sine pluck for the broken places' intros and breaks, forked from the soft mallet and fitted against a big beat pluck riff: the note itself and a few quiet harmonics, struck and falling, cut before the next.",
+    "notes": {
+      "timbres": "declared by round bigbeat-grit-voices (11-11) for the broken driving place's own voices (BY_PLACE; no list names it); loudnessDb set from the row alone on a phrase against a house voice of its lane on the same phrase (the saw pad for a held one, the struck organ for a struck one), to be measured by the fit at the merge"
+    }
+  }
+}

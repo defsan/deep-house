@@ -98,6 +98,8 @@ export interface TopFormInput {
   drawn: readonly SubSection[];
   /** bars another small thing owns whole (the rhythm development's pickups) */
   keep?: ReadonlySet<number>;
+  /** how many small things the hats gain across the track, where the place says (`SubRates.growMost`); absent, every groove one more */
+  growMost?: number;
   row?: Readonly<TopFormRow>;
 }
 
@@ -277,7 +279,8 @@ export function planTopForm(I: TopFormInput): TopFormPlan {
       if (gi < 1) return;
       if (heard) level++;
       heard = false;
-      const g = level;
+      // (where the place says, the growth stops at its step and the later grooves keep it: round breaks-review, pass 5)
+      const g = Math.min(level, I.growMost ?? Infinity);
       const steps = g >= 2 ? [...G.tick.steps, ...G.pickup.steps] : G.tick.steps;
       const mask = Array.from({ length: 16 }, (_, i) => (G.tick.steps.includes(i) ? '+' : g >= 2 && G.pickup.steps.includes(i) ? 'p' : '.')).join('');
       const letters: Record<string, Letter> = { '+': { level: G.tick.level }, p: { level: G.pickup.level } };

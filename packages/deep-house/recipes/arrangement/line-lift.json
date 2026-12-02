@@ -1,0 +1,33 @@
+{
+ "schema": 1,
+ "kind": "arrangement-line-lift",
+ "round": "trance-bass-level",
+ "revision": 1,
+ "note": "The level a struck saw line adds over the plain sub it plays in place of, taken back on the trim (his word 11-12 on the trance places' offbeat and rolling basses playing 0.5-1.9 LU over the level before them: 'yeah this could be polished'; the point is an even playlist across genres). The saw's top, thrown open on each note and falling across it, is loudness the trim's model does not read: the model lowers the trim about 0.85 dB for the line whatever it plays, so the long notes the kick pumps land level (0.2 LU over on the mean) and the struck eighths and sixteenths 0.9 and 1.1 LU over, more the higher the line sits and the heavier Root plays its sine. After the trim, as Root's give-back and the break kit's bus are: what the line adds, read off the plan, never a render. The bass's sound, its level in the mix and its balance are as they were; only the theme's level moves. Read by `src/line-lift.ts`; every number MEASURED (round trance-bass-level, 11-12: 81 grooves, the corner's three tiles at seeds 1-30 and 1-10, twelve more rolling themes, the Trance tile at Root 130 % and a featured drop, each against the same theme with the plain sub in the line's place, through the master at the trim the app plays).",
+ "lines": {
+  "says": "LU a line adds in the grooves at the register's centre (`at`) and the trim's Root (`rootAt`), by the line row it plays (`recipes/arrangement/sub-lines.json`); a line not listed adds nothing (the plain sub's own lines)",
+  "offbeat-saw": 0.38,
+  "rolling-saw": 0.6,
+  "pumped-saw": -0.05
+ },
+ "register": {
+  "says": "LU a semitone the line's notes sit over `at` in the grooves, their mean (the saw's top weighs more the higher it is struck; the register the plain sub played adds nothing)",
+  "at": 33,
+  "luPerSemitone": 0.151
+ },
+ "root": {
+  "says": "LU a unit of Root as it plays over `at` (the sine under the saw, Root's knob, read by the model as the plain sub's would be)",
+  "at": 0.62,
+  "luPerUnit": 1.79
+ },
+ "line": {
+  "says": "the second version: the line itself down where it plays, the lift over `luPerDb` decibels (MEASURED: two decibels off every note of the line took 0.54 LU off the grooves on the mean, 0.29-0.80, over 24 grooves and a featured drop, and nothing off the breakdowns and intros), never more than `mostDb` (where the line's low band, 2.35 dB over the plain sub's today, would meet it); `voice` the line's voice",
+  "voice": "bassSawStruck",
+  "luPerDb": 0.27,
+  "mostDb": 2.5
+ },
+ "trim": {
+  "says": "decibels of trim a LU of the lift: a LU over what a decibel of trim moves the grooves by at the theme's density, Root's give-back's slope (`root-lean.json`'s `trim.slope`, read by `levelSlopeOf`: 0.42 LU a decibel at the trance places, measured here going down on 56 grooves as root-level measured it going up); never a lift, never past `mostLu`",
+  "mostLu": 2.5
+ }
+}

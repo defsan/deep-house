@@ -160,8 +160,9 @@ test('the September faults: a place\'s swap of a lane\'s sound passes the recipe
   const kb = generate({ style: v2, seed: 1, bars: 64, bpm: 140, spell: spellOf({ ember: .88, root: .6, zephyr: .5, veil: .6 }), recipe: probe({}, ['keyboard']) }) as any;
   assert.equal(kb.events.filter((e: any) => BY_NAME[e.voice]?.family === 'keyboard').length, 0);
   assert.ok(kb.admission?.some((a: any) => a.at === 'lane sound' && a.why === 'the recipe forbids keyboard'));
-  // tone: the place's bass would be a voice without the character's controls, so the lane keeps one with them
-  const heard = ['full', 'defined'].map((tone) => generate({ style: v2, seed: 1, bars: 64, bpm: 128,
+  // tone: the place's bass would be a voice without the character's controls, so the lane keeps one with them (seed 2:
+  // the driving four's bass a draw of three since round techno-bass-variety, and seed 1's is the plain sub's line, no swap)
+  const heard = ['full', 'defined'].map((tone) => generate({ style: v2, seed: 2, bars: 64, bpm: 128,
     spell: spellOf({ ember: .75, root: .6, zephyr: .5, veil: .6 }), recipe: probe({ tone: { bassline: tone } }, []) }) as any);
   for (const t of heard) assert.ok(t.admission?.some((a: any) => a.at === 'bass sound' && /tone/.test(a.why)));
   const bass = (t: any) => JSON.stringify(t.events.filter((e: any) => e.layer === 'bass'));

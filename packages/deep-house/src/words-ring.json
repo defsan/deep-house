@@ -2208,6 +2208,9 @@
   "double kick": {
    "ja": "ダブルキック"
   },
+  "the kit lands": {
+   "ja": "キットが入る"
+  },
   "drop-out": {
    "ja": "ドロップアウト"
   },
@@ -2399,6 +2402,162 @@
   },
   "snare held": {
    "ja": "スネア抜き"
+  },
+  "a driven string riff": {
+   "ja": "歪んだ弦のリフ"
+  },
+  "driven string": {
+   "ja": "歪んだ弦"
+  },
+  "a buzzing riff": {
+   "ja": "バズるリフ"
+  },
+  "buzzing saws": {
+   "ja": "バズるソウ"
+  },
+  "an organ through an amp": {
+   "ja": "アンプを通したオルガン"
+  },
+  "amp organ": {
+   "ja": "アンプオルガン"
+  },
+  "a dirty stab": {
+   "ja": "ダーティなスタブ"
+  },
+  "dirty stab": {
+   "ja": "ダーティスタブ"
+  },
+  "a ground pluck": {
+   "ja": "グラインドプラック"
+  },
+  "ground pluck": {
+   "ja": "グラインドプラック"
+  },
+  "a ground swell": {
+   "ja": "グラインドスウェル"
+  },
+  "ground swell": {
+   "ja": "グラインドスウェル"
+  },
+  "a high pluck": {
+   "ja": "高いプラック"
+  },
+  "high pluck": {
+   "ja": "高いプラック"
+  },
+  "a damped string pluck": {
+   "ja": "ミュートした弦のプラック"
+  },
+  "damped pluck": {
+   "ja": "ミュートプラック"
+  },
+  "a driven wall": {
+   "ja": "歪んだウォールパッド"
+  },
+  "driven wall": {
+   "ja": "ウォールパッド"
+  },
+  "a tape pad": {
+   "ja": "テープパッド"
+  },
+  "tape pad": {
+   "ja": "テープパッド"
+  },
+  "a bright grain pad": {
+   "ja": "ブライトなグレインパッド"
+  },
+  "a saw ensemble pad": {
+   "ja": "ソウ・アンサンブルパッド"
+  },
+  "saw ensemble": {
+   "ja": "ソウ・アンサンブル"
+  },
+  "an airy grain pad": {
+   "ja": "エアリーなグレインパッド"
+  },
+  "airy pad": {
+   "ja": "エアリーパッド"
+  },
+  "a sine organ": {
+   "ja": "サインオルガン"
+  },
+  "sine organ": {
+   "ja": "サインオルガン"
+  },
+  "a rotary organ": {
+   "ja": "ロータリーオルガン"
+  },
+  "rotary organ": {
+   "ja": "ロータリーオルガン"
+  },
+  "a crushed metal pluck": {
+   "ja": "ビットクラッシュした金属プラック"
+  },
+  "metal pluck": {
+   "ja": "メタルプラック"
+  },
+  "a dark bell": {
+   "ja": "ダークなベル"
+  },
+  "dark bell": {
+   "ja": "ダークベル"
+  },
+  "a formant growl": {
+   "ja": "フォルマントのグロウル"
+  },
+  "formant growl": {
+   "ja": "フォルマントグロウル"
+  },
+  "a dark saw stab": {
+   "ja": "ダークなソウスタブ"
+  },
+  "dark saw stab": {
+   "ja": "ダークソウスタブ"
+  },
+  "a gritty marimba": {
+   "ja": "ザラついたマリンバ"
+  },
+  "gritty marimba": {
+   "ja": "ザラつきマリンバ"
+  },
+  "a haze pad": {
+   "ja": "もやのパッド"
+  },
+  "haze pad": {
+   "ja": "もやパッド"
+  },
+  "a string pad": {
+   "ja": "ストリングスパッド"
+  },
+  "string pad": {
+   "ja": "ストリングスパッド"
+  },
+  "a growling bass": {
+   "ja": "うなるベース"
+  },
+  "growling bass": {
+   "ja": "うなるベース"
+  },
+  "a warm struck bass": {
+   "ja": "ウォームなベース"
+  },
+  "warm bass": {
+   "ja": "ウォームベース"
+  },
+  "a scratch": {
+   "ja": "スクラッチ"
+  },
+  "scratch": {
+   "ja": "スクラッチ"
+  },
+  "a jet wash": {
+   "ja": "ジェットウォッシュ"
+  },
+  "jet wash": {
+   "ja": "ジェットウォッシュ"
+  },
+  "riff": {
+   "ja": "リフ"
   }
  },
  "genres": {

@@ -198,6 +198,39 @@ export interface StyleTable {
      * Absent, or a ratio of one, nothing is built.
      */
     busComp?: { threshold: number; knee: number; ratio: number; attack: number; release: number };
+    /**
+     * **The kit's bus** (round breaks-kit): the drums' bus (the snare, the hats, the cymbals and the kit's room, the
+     * kick on its own low bus as ever) treated as one sampled break (no glue: the kit measured as squashed as the
+     * benchmark's already):
+     *   grit  the sampler's: the error a staircase of `bits` makes of the bus driven `driveDb` into it (the steps, and
+     *         past full scale the clip: an overloaded sampler's), high-passed at `hpHz` and mixed back at `mixDb` under
+     *         the bus, so what is added is the hash a coarse sample carries in its top and its tails, never the signal
+     *         twice
+     *   pump  the group dipped under every kick: held at one for `holdS` (a hit on the kick keeps its front), down to
+     *         `depthDb` by `minimumAt`, back by `recoverBy` beats; written per kick with the sidechain (`duckShape`)
+     * Each part absent builds nothing; the whole absent, the bus is the bus.
+     */
+    kitBus?: {
+      /**
+       * (round bigbeat-grit) the group as a big beat producer's sampler and desk had it, the whole of it and not its
+       * top: `kick` the kick's bus into the group (out of the low sum); the `sampler` (`inDb` the level it was sampled
+       * at, held at `rateHz`, a staircase of `bits`, the top dulled at `lpHz` by two Butterworth low-passes); the
+       * `drive` (an asymmetric curve, `k` its knee and `asym` its lower half's lean, `driveDb` in and `outDb` back,
+       * minus the drive where absent); the `glue` (a compressor on the group and its make-up)
+       */
+      kick?: boolean;
+      sampler?: { inDb?: number; rateHz?: number; bits?: number; lpHz?: number };
+      drive?: { driveDb: number; k?: number; asym?: number; outDb?: number };
+      glue?: { threshold: number; knee: number; ratio: number; attack: number; release: number; makeupDb?: number };
+      grit?: { bits: number; driveDb: number; hpHz: number; mixDb: number };
+      pump?: { depthDb: number; holdS: number; minimumAt: number; recoverBy: number };
+      /**
+       * (round breaks-hats) the top lanes join the group after its chain, into its clip: the kit's hats layered over the
+       * break rather than squeezed with it, so a glue the kick and the snare drive never takes their tails down (the
+       * composer puts a break's hats on the tops bus where this is set)
+       */
+      topsAround?: boolean;
+    };
     airHz: number; airDb: number;
     presenceHz: number; presenceDb: number; presenceQ: number;
     lowMidHz: number; lowMidDb: number; lowMidQ: number;

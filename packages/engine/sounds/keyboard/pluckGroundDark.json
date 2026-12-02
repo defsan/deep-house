@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "pluckGroundDark",
+  "revision": 1,
+  "topology": "grit-body",
+  "parameters": {
+    "trim": 1.945,
+    "seconds": 3.0,
+    "level": 0.25,
+    "ceiling": 0.9,
+    "ring": 0.05,
+    "takes": 2,
+    "every": 1,
+    "muteUnder": 0,
+    "fit": false,
+    "attack": 0.003,
+    "decay": 1.0,
+    "sustain": 0.08,
+    "release": 0.5,
+    "lpHz": 3000,
+    "lpEnvMul": 1,
+    "lpEnvTime": 0.05,
+    "lpSteep": false,
+    "veloOpen": 0.4,
+    "lightOpen": 1.5,
+    "edgeOpen": 1.3,
+    "hpHz": 130,
+    "detuneCents": 0,
+    "spread": 0.35,
+    "offset": 0,
+    "fallSemis": 0,
+    "fallTime": 0.05,
+    "cacheLimit": 48,
+    "reverb": 0.3,
+    "delay": 0.16,
+    "string": {
+      "pick": 0.22,
+      "bright": 0.5,
+      "damp": 0.75,
+      "decay": 3.2,
+      "muteDecay": 3.2,
+      "muteDamp": 0.55,
+      "fifth": 0,
+      "octave": 0.12,
+      "strum": 0.004
+    },
+    "wander": {
+      "cents": 0,
+      "hz": 1,
+      "walkCents": 3,
+      "jitterCents": 3
+    },
+    "breath": [
+      0.3,
+      0.6
+    ],
+    "amp": {
+      "hpHz": 120,
+      "midHz": 900,
+      "midDb": 3,
+      "gainDb": 8,
+      "stages": 1,
+      "bias": 0.6,
+      "toneHz": 1800
+    },
+    "cabinet": {
+      "lowHz": 120,
+      "lowQ": 0.8,
+      "highHz": 1500,
+      "bells": [
+        [
+          900,
+          3,
+          1.2
+        ]
+      ]
+    },
+    "ground": {
+      "rateHz": 5000,
+      "bits": 7,
+      "grains": 0.5,
+      "grainTime": 0.045,
+      "back": 0.12,
+      "drive": 0.5,
+      "lpHz": 1700
+    },
+    "grind": [
+      0.15,
+      0.8
+    ]
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "mid",
+    "timbres": {
+      "pluckGroundDark": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.15,
+        "brightnessHz": 1500,
+        "topHz": 3200,
+        "loudnessDb": -12.9,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-grit-voices",
+    "module": "grit-body.ts",
+    "note": "The ground pluck, darker: a duller string, a lower band, a lower rate.",
+    "notes": {
+      "timbres": "loudnessDb measured in the round (the voice alone on a two-bar phrase against the gritty supersaw riff on the same phrase, whose stated loudness it is set from), to be measured again by the fit at the merge"
+    }
+  }
+}

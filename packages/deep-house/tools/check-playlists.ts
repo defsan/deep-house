@@ -81,7 +81,9 @@ export function playlistChecks(check, must) {
     const one = FEATURED[0].links[0];
     const less = { ...file, rows: file.rows.filter((r) => r.link !== one) };
     must(featuredUnfrozen(less).includes(one), `a digest without ${one} does not name it`);
-    must(rows.every((r) => r.group === 'featured' && FEATURED.some((f) => f.links.includes(r.link))), 'a featured row is not a featured link');
+    // (a link a cut shipped as featured and the playlists have since re-tuned stays a row: a listener's saved copy plays it)
+    const notFeatured = rows.filter((r) => !(r.group === 'featured' && FEATURED.some((f) => f.links.includes(r.link))));
+    must(!notFeatured.length, `a featured row is not a featured link: ${notFeatured.map((r) => r.link).join(', ')}`);
     return `${loose.length ? `${loose.length} not yet blessed: ${loose.join(', ')}` : 'every featured link frozen'}; ${rows.length} rows of the featured group beside the grid's`;
   });
   check('tools/feature.ts: a share link becomes an entry (its id, its name, its links as the page writes them, its labels), written over the entry of its id in place, or at a place asked; a new one takes its key from --key, a replaced one keeps its own', () => {
@@ -713,7 +715,9 @@ export function playlistChecks(check, must) {
     const WORDS = {
       Vibe: ['Deep House', 'Liquid', 'Deep House', 'Drone', 'Deep House', 'Drone', 'Deep House', 'Downtempo', 'Liquid', 'Ambient Dub', 'Ambient Dub', 'Chillstep'],
       // Drive 4 (Tailwind) reads Trance since the dark trance place became one of Trance's dots (trance-drawn's third pass)
-      Drive: ['Breaks & Big Beat', 'Tech House', 'Tech House', 'Trance', 'Chillstep', 'Chillstep', 'Dub Techno', 'Deep House'],
+      // (his word 11-11: Magnetar the trance place, Dark Matter Chillstep; his order of 12-01, Whistler third at the Breaks
+      // place it plays, where Regolith left)
+      Drive: ['Breaks & Big Beat', 'Tech House', 'Breaks & Big Beat', 'Trance', 'Tech House', 'Chillstep', 'Trance', 'Chillstep', 'Chillstep', 'Dub Techno', 'Deep House'],
       // Ambient 1 (Moon Tide) Psybient since the Map's Om and Field (ambient-field, 10-31: any new lit star in the family
       // shares the votes of the rows it plays, and Psybient's sea row stood 0.08 over Dark Ambient's); his word pending
       Ambient: ['Psybient', 'Waves', 'Drone', 'Waves', 'Dark Ambient', 'Bells', 'Bells', 'Drone', 'Downtempo', 'Waves', 'Waves'],

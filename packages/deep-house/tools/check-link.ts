@@ -667,8 +667,9 @@ test('(i) every written link in the grid plays the program it was blessed with',
   // tenth moves no die seed 1's first theme rolls and no knob it plays. For the
   // hours of EQ-1 (10-03) it was not — the house's own place drew the parallel
   // bass drive, whose tone is Gleam's knob (B1) — until EQ-5 took the drive
-  // off the house on Eugene's word ("not for deep house").
-  assert.deepEqual(same, ['seed=1&v=2&spell=gl:0.10'], `v2 pulls that play the house: ${same.join(', ')}`);
+  // off the house on Eugene's word ("not for deep house"). Since the merges of 11-12 (the birds' dead zones filled, the
+  // kick's drop graded, blessed with their rows) Gleam at a tenth plays its own program too: no pull is the house.
+  assert.deepEqual(same, [], `v2 pulls that play the house: ${same.join(', ')}`);
   // And the check can fail: one hash altered is one row named.
   const tampered = { ...file, rows: file.rows.map((r, i) => (i === 7 ? { ...r, hash: '0'.repeat(64) } : r)) };
   const caught = linkDigest.verify(tampered).moved;
@@ -719,16 +720,19 @@ test('(i) a row a cut shipped is frozen, and a digest moved since the cut states
     const faults = linkDigest.sinceCut(file, now);
     assert.ok(faults.some((f) => f.startsWith('frozen:') && f.includes(file.rows[i3].link)), faults.join('\n'));
   }
-  // A shipped row dropped from the grid is refused too.
-  const dropped = { ...reasoned, rows: file.rows.filter((_, i) => i !== 5) };
+  // A shipped row dropped from the grid is refused too, but a featured one the playlists no longer carry leaves (11-12).
+  const i5 = file.rows.findIndex((r) => r.group !== 'featured');
+  const dropped = { ...reasoned, rows: file.rows.filter((_, i) => i !== i5) };
   assert.ok(linkDigest.sinceCut(file, dropped).some((f) => f.includes('no longer in the digest')));
+  const iF = file.rows.findIndex((r) => r.group === 'featured');
+  if (iF >= 0) assert.ok(!linkDigest.sinceCut(file, { ...reasoned, rows: file.rows.filter((_, i) => i !== iF) }).some((f) => f.includes('no longer in the digest')), 'a featured row left the playlists and the freeze kept it');
   // A row added since the cut (a new engine's) needs a stated reason, and passes with one.
   const extra = { ...file.rows[0], link: 'seed=1&v=3', strategy: 'house-v3' };
   const added = { ...file, rows: [...file.rows, extra] };
   assert.ok(linkDigest.sinceCut(file, added).some((f) => f.includes('no blessing was added')));
   assert.deepEqual(linkDigest.sinceCut(file, { ...added, blessings: [...file.blessings, 'v3 joins the grid'] }), []);
   // The stated window (Eugene, 09-26, "go for it", for v2.0.0; 10-11 for v2.1.0; 10-12 for v2.2.0; 10-15 for v2.2.1; 10-16 for v2.2.2; 10-17 for v2.2.3;
-  // 10-28 for v2.3.2, merging round length-2: "The length around is great ... so we can merge it now"; 10-31 for v2.4.0,
+  // 11-11 for v2.5.0, the Breaks pre-release merged into local; 10-28 for v2.3.2, merging round length-2: "The length around is great ... so we can merge it now"; 10-31 for v2.4.0,
   // merging the liquid keys round: "All … sound good"): a shipped row may play
   // otherwise when the newest blessing counts it, and only then; a dropped row
   // is refused inside it as outside. Both strategies alike since V1-1 (10-02):
@@ -736,7 +740,7 @@ test('(i) a row a cut shipped is frozen, and a digest moved since the cut states
   // (`recordMovedWords`, gone); house-v1 is a composing preset, not a byte
   // lock, and a shared mixing path that moves its rows is counted with the rest.
   const w = linkDigest.WINDOW;
-  assert.equal(w.since, '2026-10-31');
+  assert.equal(w.since, '2026-11-11');
   assert.match(w.reason, /sacrifices with known golden tracks/);
   assert.ok(!('strategy' in w), 'the window names a strategy, and it covers both');
   const v2 = file.rows.findIndex((r) => r.strategy === 'house-v2'), v1 = file.rows.findIndex((r) => r.strategy === 'house-v1');

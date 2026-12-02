@@ -222,6 +222,8 @@ export interface PlanAutomation {
   returns?: Array<{ param: string; points: CurvePoint[] }>;
   /** the stereo plan by section (round stereo-motion, `src/stereo-plan.ts`): the width stage's side gain and breathing depth, as multiples of the room's */
   stereo?: { width: CurvePoint[]; depth: CurvePoint[] };
+  /** (round bigbeat-grit-2) the sampler character's share of the kit bus's drive and glue, by section */
+  kitRide?: Array<CurvePoint & { db?: number }>;
   /**
    * the drums' top lanes' bus, moved by the form (round tops-bus, `src/tops-bus.ts`): the layers that land on it, and
    * its low-pass stage (a corner and an engagement, as a sweep stage's), its shelf in dB and its gate, each where a
@@ -1105,7 +1107,9 @@ export function stageParams(track: PlannedTheme, rows: StageRow[], style: Style 
         if (row.age.bass === 0 && bar > 0) mul *= G.bassChangeOpen;
       }
       if (row.front === 'bass') mul *= G.bassFrontOpen;
-      p.cutoffMul = mul;
+      // (a line that writes its own hand on the body, `src/bass-lines.ts`, keeps it under the stage's: until round
+      // acid-leftovers the stage's factor replaced it, so that hand never sounded)
+      p.cutoffMul = (typeof base.cutoffMul === 'number' && Number.isFinite(base.cutoffMul) ? base.cutoffMul : 1) * mul;
       out.push(p);
       continue;
     }
@@ -2081,6 +2085,23 @@ function automationOf(track: PlannedTheme, settings: Settings): AutomationLine[]
     if (returnSide !== undefined && returnSide !== 1)
       lines.push({ param: 'returnForm.offset', curve: 'linear', points: returnFormPoints(a.stereo).map((p) => ({ t: p.t, value: +(p.value * returnSide).toFixed(5) })) });
   }
+  // The sampler character by the form (round bigbeat-grit-2, `src/break-kit.ts`): the kit bus's drive and glue as a share
+  // of the rung's, the level held (what the drive gives up going in is given back after the curve). A line only where
+  // the plan rides and the settings build the stage.
+  const KB = settings.master.kitBus;
+  if (a.kitRide && a.kitRide.length > 1 && KB) {
+    const D = KB.drive, G = KB.glue;
+    if (D && D.driveDb > 0) {
+      const back = D.outDb ?? -D.driveDb;
+      lines.push({ param: 'kitRide.drive.in.gain', curve: 'linear', points: pts(a.kitRide, (f) => +dbToGain(D.driveDb * f).toFixed(6)) });
+      lines.push({ param: 'kitRide.drive.out.gain', curve: 'linear', points: pts(a.kitRide, (f) => +dbToGain(back + D.driveDb * (1 - f)).toFixed(6)) });
+    }
+    if (G) {
+      lines.push({ param: 'kitRide.glue.threshold', curve: 'linear', points: pts(a.kitRide, (f) => +(G.threshold * f).toFixed(3)) });
+      // the make-up by the share, less what an eased chain gives back (`db`, the plan's: nought where open)
+      lines.push({ param: 'kitRide.glue.makeup.gain', curve: 'linear', points: a.kitRide.map((p) => ({ t: p.t, value: +dbToGain((G.makeupDb ?? 0) + (p.db ?? 0)).toFixed(6) })) });
+    }
+  }
   // The theme's shared returns: a line into one the settings build, and none where they build none.
   for (const L of a.returns ?? []) if (settings.returns?.[L.param.split('.')[1]] && L.points.length > 1) lines.push({ param: L.param, curve: 'linear', points: pts(L.points) });
   return lines;
@@ -2160,6 +2181,9 @@ export function compilePerformance(
   // (round tops-bus) the top lanes ride their own bus where the plan moves it, and only there: a door into the drums'
   const topsOn = topsMoves(plan.automation?.tops);
   const topLayers = new Set(topsOn ? plan.automation!.tops!.layers : []);
+  // (round breaks-hats) a kit bus whose top lanes join it after its chain (`master.kitBus.topsAround`): the kit's hats on
+  // the tops bus whether or not the plan moves it, so the glue the kick and the snare drive never squeezes their tails
+  if (settings.master.kitBus?.topsAround) topLayers.add('hats');
   for (let i = 0; i < plan.events.length; i++) {
     const ev = plan.events[i];
     const d = BY_NAME[ev.voice];

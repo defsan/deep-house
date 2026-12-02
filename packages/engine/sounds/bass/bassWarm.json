@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "bassWarm",
+  "revision": 2,
+  "topology": "reese",
+  "parameters": {
+    "trim": 0.35,
+    "attack": 0.008,
+    "release": 0.09,
+    "detune": 0.01,
+    "middle": 0.7,
+    "saws": 4,
+    "cutoffHz": 1300,
+    "resonanceDb": 3,
+    "movementHz": 0.1,
+    "movementDepth": 0,
+    "cutoffDepth": 0,
+    "levelDepth": 0,
+    "sub": 0.9,
+    "sawFloor": 0.5,
+    "hpHz": 24,
+    "clip": {
+      "drive": 0.9,
+      "out": 1.25,
+      "hardness": 3,
+      "bend": 0.3
+    },
+    "subHarmonics": null,
+    "pair": null,
+    "entry": null,
+    "dipRecovery": 0.08
+  },
+  "descriptor": {
+    "family": "bass",
+    "roles": [
+      "bassline"
+    ],
+    "bus": "sub",
+    "level": "sub",
+    "layer": "bass",
+    "plays": null,
+    "mono": true,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {},
+    "dispatches": [],
+    "mood": [],
+    "controls": {
+      "movementHz": {
+        "unit": "hz",
+        "min": 0.05,
+        "max": 8,
+        "default": 0.1
+      },
+      "movementPhase": {
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": null
+      }
+    }
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "reese-driven.ts",
+    "note": "A warm struck bass for the broken places, forked from the driven reese and fitted against a big beat main's bass: close saws and a quiet sine under a low corner (about six times the note), clipped warm, no movement, mono.",
+    "notes": {
+      "timbres": "none declared: a sketch row, held at nought (AWAITING) until his pick admits it",
+      "sub": "the sine under the saws three times its first level (round bigbeat-grit-voices, his ear on a theme of short struck notes: 'no bass in it at all'): on that theme's own notes its sub band stood 3.1 dB under the break bass's, now level with it, the saws where they were"
+    }
+  }
+}

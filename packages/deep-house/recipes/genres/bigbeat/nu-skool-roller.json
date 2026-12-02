@@ -1,0 +1,288 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/nu-skool-roller",
+  "revision": 1,
+  "name": "The nu-skool roller",
+  "scope": "track",
+  "applies": null,
+  "origin": "listener",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 2,
+          "steps": [
+            0,
+            10,
+            16,
+            23,
+            26
+          ],
+          "accents": [
+            1,
+            0.9,
+            1,
+            0.75,
+            0.9
+          ],
+          "families": [
+            "drum"
+          ]
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            4,
+            12
+          ],
+          "accents": [
+            1,
+            1
+          ],
+          "families": [
+            "drum"
+          ],
+          "properties": {
+            "struck": true,
+            "brightnessMin": 1500,
+            "brightnessMax": 2600
+          },
+          "prefer": {
+            "brightnessMax": 2000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.0
+            },
+            "timing": {
+              "beats": 0.002
+            },
+            "dynamics": 0.03
+          }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            2,
+            6,
+            10,
+            14
+          ],
+          "accents": [
+            0.6,
+            0.6,
+            0.6,
+            0.6
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.02,
+            "brightnessMin": 6000
+          },
+          "prefer": {
+            "brightnessMin": 7500
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.0
+            },
+            "timing": {
+              "beats": 0.002
+            },
+            "dynamics": 0.03
+          }
+        }
+      ],
+      "sixteenth": [
+        {
+          "bars": 2,
+          "steps": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            29,
+            31
+          ],
+          "accents": [
+            0.3,
+            0.3,
+            0.3,
+            0.4,
+            0.3,
+            0.3,
+            0.3,
+            0.3,
+            0.45
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.03
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.0
+            },
+            "timing": {
+              "beats": 0.002
+            },
+            "dynamics": 0.04
+          }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "pedal",
+          "intervals": {
+            "steps": [
+              0,
+              1
+            ],
+            "leaps": [
+              0,
+              1
+            ]
+          },
+          "cell": {
+            "beats": [
+              4,
+              4
+            ]
+          },
+          "onGrid": [
+            0.3,
+            1
+          ],
+          "range": {
+            "semitones": [
+              2,
+              9
+            ]
+          },
+          "density": [
+            6,
+            6
+          ],
+          "returns": {
+            "bars": [
+              1,
+              1
+            ]
+          },
+          "paths": [
+            {
+              "degrees": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                4
+              ],
+              "beats": [
+                0.5,
+                0.5,
+                0.75,
+                0.75,
+                0.75,
+                0.75
+              ],
+              "holds": [
+                0.45,
+                0.45,
+                0.7,
+                0.7,
+                0.7,
+                0.5
+              ],
+              "accents": [
+                1,
+                0.75,
+                0.85,
+                0.85,
+                0.85,
+                0.8
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "harmony": {
+      "movement": "pedal"
+    },
+    "presence": {
+      "backbeat": "supporting",
+      "sixteenth": "background"
+    },
+    "tone": {
+      "bassline": "defined"
+    }
+  },
+  "forbids": [],
+  "weight": 0.5,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "placement": {
+    "roles": [
+      "kick",
+      "backbeat",
+      "offbeat",
+      "sixteenth",
+      "bassline"
+    ],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": [
+      "breaks"
+    ]
+  },
+  "tempo": {
+    "bpm": [
+      128,
+      140
+    ]
+  },
+  "sections": [
+    "main",
+    "drop"
+  ],
+  "provenance": {
+    "pattern": "the nu-skool roller: a tight, programmed two-step break (the kick on the one and the and of three, the second bar adding the a of two; the snare exactly on two and four, no ghosts; the hats on the ands with a sparse sixteenth tick on the a of each beat, nothing swung, nothing late), under a rolling bass line that re-strikes the root on a dotted grid (two eighths then dotted eighths) with the fifth on the last, defined and clean",
+    "knowledge": "public knowledge of the genre: the pattern as drummers, producers and tutorials commonly write it; no recording was sampled, transcribed from audio or mined",
+    "note": "The opposite of the funk corner: no swing, no delay, no ghosts, every hit on the grid; the life is in the bass's dotted roll against the straight kit (the 3-3-3-3-2-2 of the sixteenths) and the sixteenth tick's pickup into each bar. The electro edges (a short, clicky kick and a dry snare) are the kit's own and the birds' (Tide low); the bass clean (defined).",
+    "corner": "the tight, dry, electro corner: 128-140, Tide low (0.3), Zephyr bright (0.7), Root mid (0.6), no swing",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for breaks); it leans (0.5) until an audit says it reaches"
+    }
+  }
+}

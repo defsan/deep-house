@@ -35,7 +35,8 @@ export function showingOf(key: string, node: MachineNode | null, snap: MachineSn
   const e = ENTRIES[key];
   if (!e) return null;
   const lane = node && node.stage === 'sources' ? snap.lanes.find((l) => `lane:${l.id}` === node.id) : null;
-  const inst = lane ? lane.playing.join(' · ') : '';
+  // the instruments in words, as the strip names them (`plain.ts`)
+  const inst = lane && !lane.shown.rest ? lane.shown.made : '';
   const f = (t: string) => (node ? fill(t, node, inst) : t);
   const lines: string[] = [];
   if (snap.strategy === 'house-v1' && e.v1) lines.push(f(e.v1));

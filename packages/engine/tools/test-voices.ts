@@ -77,9 +77,9 @@ const SRC = path.join(HERE, '..', 'src');
 const ROOTS: Record<string, string> = { '/src/': SRC, '/tools/': HERE, '/sounds/': path.join(HERE, '..', 'sounds') };
 // Above the suites' 6977 and beside the engine suite's 7023 and the ear's 7024,
 // and never 6975, the dev server.
-const PORT = 7045;
-
 const arg = (k: string, d: string | null = null): string | null => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; };
+// (`--port`: a round beside another round's run of this gate takes a port of its own)
+const PORT = Number(arg('port') ?? 7045);
 const ONLY = arg('only');
 const BLESS = process.argv.includes('--bless');
 const AB = process.argv.includes('--ab');
@@ -676,6 +676,18 @@ const KNOB_SCENES: Array<{ voice: string; scene: string; table: 'K2' | 'K4' | 'K
   { voice: 'organStab', scene: 'organStab', table: 'KV1', module: null },
   // round DNB-2: the deep reese's mass, on its own row of the same table
   { voice: 'reeseDeep', scene: 'reeseDeep', table: 'KV1', module: null },
+  // round bird-glides: the voices in front answer the birds (the piano's colour, strike and width; the pads' lid, field
+  // and drift; the struck bars' hardness; the synth leads' lid)
+  { voice: 'piano', scene: 'piano', table: 'K2', module: null },
+  { voice: 'formantPad', scene: 'formantPad', table: 'K2', module: null },
+  { voice: 'supersawPad', scene: 'supersawPad', table: 'K2', module: null },
+  { voice: 'fmBell', scene: 'fmBell', table: 'K2', module: null },
+  { voice: 'sawLead', scene: 'sawLead', table: 'K2', module: null },
+  { voice: 'wavePad', scene: 'wavePad', table: 'K4', module: null },
+  { voice: 'sawPad', scene: 'sawPad', table: 'K4', module: null },
+  { voice: 'vibes', scene: 'vibes', table: 'K4', module: null },
+  { voice: 'triLead', scene: 'triLead', table: 'K4', module: null },
+  { voice: 'pulseLead', scene: 'pulseLead', table: 'K4', module: null },
 ];
 
 /** One end of one knob, as the page read it. */

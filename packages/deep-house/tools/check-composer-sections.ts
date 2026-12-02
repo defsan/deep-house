@@ -303,7 +303,12 @@ test('S8: Root moves a drums-off bass — mass on the sub, a figure and a body b
   assert.ok(mass[0] < mass[1] && mass[1] < mass[2] && mass[2] > 1.5, `mass ${mass.join(', ')}`);
   // Every step moves the low end, so the ledger says so; the same plan twice does not.
   assert.ok(lowEndDiffers(at[0], at[1]) && lowEndDiffers(at[1], at[2]));
-  assert.equal(lowEndDiffers(at[1], planTheme('26925', 2, { strategy: 'house-v2', spell: off(0.7), library: [] })), false);
+  assert.equal(lowEndDiffers(at[1], planTheme('26925', 2, { style: houseTables, preset: 'auto', spell: off(0.7), library: [] })), false);
+  // (since bird-glides, 11-12: under the house's Root the place tables lean the bass line down, a gain on its notes, so
+  // house-v2 at Root 0.7 is the tables' plan with that lean and nothing else on the low end)
+  const leant = planTheme('26925', 2, { strategy: 'house-v2', spell: off(0.7), library: [] });
+  const noGain = (t: Plan) => ({ ...t, events: t.events.map(e => e.layer === 'bass' && e.p && 'gain' in (e.p as object) ? { ...e, p: (({ gain: _g, ...rest }) => rest)(e.p as { gain?: number }) } : e) } as Plan);
+  assert.ok((leant as { rootLean?: { subDb: number } }).rootLean?.subDb! < 0 && !lowEndDiffers(noGain(at[1]), noGain(leant)), 'house-v2 at Root 0.7 moves the low end past Root\'s lean');
   // A drummed theme: Root reaches the sub's mass and the figure is the one the drums' families drew.
   const house = [0, 1].map(r => planTheme(1, 0, { strategy: 'house-v2', spell: { ...HOUSE, root: r } }));
   assert.ok(!sel(house[0])['bass-free'] && !sel(house[1])['bass-free'] && (house[0].knobs?.sub?.mass ?? 1) < 1 && (house[1].knobs?.sub?.mass ?? 1) > 1);

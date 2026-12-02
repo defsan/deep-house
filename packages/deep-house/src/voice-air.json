@@ -805,6 +805,302 @@
     "Trance, Zephyr 0.60, seed 1 theme 1, midi 69: 1025 Hz, -6.5 dB",
     "Techno, Zephyr 0.80, seed 5 theme 3, midi 80: 1411 Hz, -5.0 dB"
    ]
+  },
+  "riffBuzz": {
+   "hz": 1561,
+   "over1500": -2.2,
+   "flat": 0.009,
+   "at": [
+    "Breaks, Zephyr 0.70, seed 1 theme 1, midi 40: 1696 Hz, -1.8 dB",
+    "Breaks, riffBuzz's birds, Zephyr 0.65, seed 2 theme 2, midi 41: 1300 Hz, -3.6 dB",
+    "Breaks, riffBuzz's birds, Zephyr 0.65, seed 1 theme 2, midi 35: 1561 Hz, -2.2 dB"
+   ]
+  },
+  "riffBuzzDark": {
+   "hz": 995,
+   "over1500": -6.4,
+   "flat": 0.006,
+   "at": [
+    "Breaks, Zephyr 0.40, seed 2 theme 2, midi 41: 995 Hz, -6.4 dB",
+    "Breaks, riffBuzzDark's birds (zephyr 0.35), Zephyr 0.35, seed 8 theme 2, midi 40: 1061 Hz, -6.0 dB",
+    "Breaks, riffBuzzDark's birds (zephyr 0.35), Zephyr 0.35, seed 9 theme 2, midi 36: 991 Hz, -6.6 dB"
+   ]
+  },
+  "riffBuzzRaw": {
+   "hz": 1596,
+   "over1500": -2.1,
+   "flat": 0.009,
+   "at": [
+    "Breaks, Zephyr 0.70, seed 1 theme 3, midi 42: 1596 Hz, -2.1 dB",
+    "Breaks, riffBuzzRaw's birds (zephyr 0.9), Zephyr 0.90, seed 8 theme 2, midi 40: 1495 Hz, -2.6 dB",
+    "Breaks, riffBuzzRaw's birds (zephyr 0.9), Zephyr 0.90, seed 2 theme 2, midi 39: 1706 Hz, -1.7 dB"
+   ]
+  },
+  "riffGrowl": {
+   "hz": 1678,
+   "over1500": -1.7,
+   "flat": 0.01,
+   "at": [
+    "Breaks, Zephyr 0.70, seed 2 theme 1, midi 31: 1075 Hz, -5.6 dB",
+    "Breaks, riffGrowl's birds (spark 0.92), Zephyr 0.65, seed 8 theme 2, midi 40: 1678 Hz, -1.7 dB",
+    "Breaks, riffGrowl's birds (spark 0.92), Zephyr 0.65, seed 2 theme 2, midi 41: 1755 Hz, -0.8 dB"
+   ]
+  },
+  "riffClav": {
+   "hz": 1011,
+   "over1500": -4.9,
+   "flat": 0.011,
+   "at": [
+    "Breaks, riffClav's birds (root 0.95), Zephyr 0.65, seed 9 theme 2, midi 43: 1011 Hz, -4.9 dB",
+    "Breaks, riffClav's birds (root 0.95), Zephyr 0.65, seed 2 theme 2, midi 41: 854 Hz, -5.9 dB",
+    "Breaks, riffClav's birds (root 0.95), Zephyr 0.65, seed 12 theme 3, midi 43: 1131 Hz, -4.1 dB"
+   ]
+  },
+  "riffAmp": {
+   "hz": 1543,
+   "over1500": -3.4,
+   "flat": 0.01,
+   "at": [
+    "Breaks, Zephyr 0.70, seed 2 theme 3, midi 46: 1635 Hz, -2.5 dB",
+    "Breaks, riffAmp's birds, Zephyr 0.65, seed 8 theme 1, midi 40: 1530 Hz, -3.5 dB",
+    "Breaks, riffAmp's birds, Zephyr 0.65, seed 10 theme 3, midi 47: 1543 Hz, -3.4 dB"
+   ]
+  },
+  "riffAmpDark": {
+   "hz": 840,
+   "over1500": -12.3,
+   "flat": 0.001,
+   "at": [
+    "Breaks, Zephyr 0.40, seed 2 theme 3, midi 46: 888 Hz, -12.3 dB",
+    "Breaks, riffAmpDark's birds (zephyr 0.35), Zephyr 0.35, seed 7 theme 2, midi 43: 643 Hz, -20.0 dB",
+    "Breaks, riffAmpDark's birds (zephyr 0.35), Zephyr 0.35, seed 3 theme 3, midi 43: 840 Hz, -12.2 dB"
+   ]
+  },
+  "riffAmpRaw": {
+   "hz": 1764,
+   "over1500": -2.3,
+   "flat": 0.027,
+   "at": [
+    "Breaks, riffAmpRaw's birds (root 0.95), Zephyr 0.65, seed 2 theme 3, midi 46: 1923 Hz, -1.5 dB",
+    "Breaks, riffAmpRaw's birds (root 0.95), Zephyr 0.65, seed 8 theme 1, midi 40: 1710 Hz, -2.6 dB",
+    "Breaks, riffAmpRaw's birds (root 0.95), Zephyr 0.65, seed 10 theme 3, midi 47: 1764 Hz, -2.3 dB"
+   ]
+  },
+  "riffAmpOpen": {
+   "hz": 2154,
+   "over1500": -1.2,
+   "flat": 0.029,
+   "at": [
+    "Breaks, riffAmpOpen's birds (gleam 0.75), Zephyr 0.65, seed 2 theme 3, midi 46: 2154 Hz, -1.2 dB",
+    "Breaks, riffAmpOpen's birds (gleam 0.75), Zephyr 0.65, seed 7 theme 2, midi 43: 2235 Hz, -1.0 dB",
+    "Breaks, riffAmpOpen's birds (gleam 0.75), Zephyr 0.65, seed 8 theme 1, midi 40: 2044 Hz, -1.5 dB"
+   ]
+  },
+  "riffAmpCrush": {
+   "hz": 1577,
+   "over1500": -3,
+   "flat": 0.009,
+   "at": [
+    "Breaks, riffAmpCrush's birds (veil 0.8), Zephyr 0.65, seed 2 theme 3, midi 48: 1577 Hz, -2.9 dB",
+    "Breaks, riffAmpCrush's birds (veil 0.8), Zephyr 0.65, seed 4 theme 3, midi 38: 1610 Hz, -3.0 dB",
+    "Breaks, riffAmpCrush's birds (veil 0.8), Zephyr 0.65, seed 7 theme 2, midi 45: 887 Hz, -10.8 dB"
+   ]
+  },
+  "organAmp": {
+   "hz": 943,
+   "over1500": -9.7,
+   "flat": 0.008,
+   "at": [
+    "Breaks, Zephyr 0.70, seed 3 theme 1, midi 70: 943 Hz, -9.7 dB",
+    "Breaks, organAmp's birds, Zephyr 0.65, seed 6 theme 1, midi 70: 986 Hz, -8.4 dB",
+    "Breaks, organAmp's birds, Zephyr 0.65, seed 7 theme 1, midi 62: 729 Hz, -10.8 dB"
+   ]
+  },
+  "organAmpDark": {
+   "hz": 608,
+   "over1500": -16.7,
+   "flat": 0.003,
+   "at": [
+    "Breaks, Zephyr 0.40, seed 1 theme 2, midi 67: 421 Hz, -18.8 dB",
+    "Breaks, organAmpDark's birds (zephyr 0.35), Zephyr 0.35, seed 2 theme 1, midi 72: 739 Hz, -13.5 dB",
+    "Breaks, organAmpDark's birds (zephyr 0.35), Zephyr 0.35, seed 3 theme 1, midi 70: 608 Hz, -16.7 dB"
+   ]
+  },
+  "organAmpRaw": {
+   "hz": 1054,
+   "over1500": -6.9,
+   "flat": 0.018,
+   "at": [
+    "Breaks, organAmpRaw's birds (root 0.95), Zephyr 0.65, seed 3 theme 1, midi 70: 1054 Hz, -7.6 dB",
+    "Breaks, organAmpRaw's birds (root 0.95), Zephyr 0.65, seed 6 theme 1, midi 80: 1600 Hz, -2.5 dB",
+    "Breaks, organAmpRaw's birds (root 0.95), Zephyr 0.65, seed 7 theme 1, midi 62: 1003 Hz, -6.9 dB"
+   ]
+  },
+  "stabDirt": {
+   "hz": 1192,
+   "over1500": -5.4,
+   "flat": 0.03,
+   "at": [
+    "Breaks, Zephyr 0.70, seed 6 theme 3, midi 61: 1039 Hz, -6.6 dB",
+    "Breaks, stabDirt's birds, Zephyr 0.65, seed 10 theme 2, midi 66: 1192 Hz, -5.1 dB",
+    "Breaks, stabDirt's birds, Zephyr 0.65, seed 11 theme 2, midi 66: 1215 Hz, -5.4 dB"
+   ]
+  },
+  "stabDirtBrass": {
+   "hz": 1647,
+   "over1500": -2,
+   "flat": 0.024,
+   "at": [
+    "Breaks, stabDirtBrass's birds (spark 0.92), Zephyr 0.65, seed 6 theme 3, midi 61: 1575 Hz, -2.3 dB",
+    "Breaks, stabDirtBrass's birds (spark 0.92), Zephyr 0.65, seed 11 theme 1, midi 61: 1683 Hz, -2.0 dB",
+    "Breaks, stabDirtBrass's birds (spark 0.92), Zephyr 0.65, seed 28 theme 2, midi 60: 1647 Hz, -2.0 dB"
+   ]
+  },
+  "stabDirtCrush": {
+   "hz": 1148,
+   "over1500": -6,
+   "flat": 0.091,
+   "at": [
+    "Breaks, stabDirtCrush's birds (root 0.95), Zephyr 0.65, seed 6 theme 3, midi 61: 976 Hz, -8.0 dB",
+    "Breaks, stabDirtCrush's birds (root 0.95), Zephyr 0.65, seed 10 theme 2, midi 66: 1148 Hz, -5.9 dB",
+    "Breaks, stabDirtCrush's birds (root 0.95), Zephyr 0.65, seed 11 theme 2, midi 66: 1185 Hz, -6.0 dB"
+   ]
+  },
+  "pluckGround": {
+   "hz": 1108,
+   "over1500": -6,
+   "flat": 0.002,
+   "at": [
+    "Breaks, Zephyr 0.80, seed 6 theme 2, midi 66: 1103 Hz, -7.6 dB",
+    "Breaks, pluckGround's birds, Zephyr 0.65, seed 14 theme 2, midi 58: 1160 Hz, -5.4 dB",
+    "Breaks, pluckGround's birds, Zephyr 0.65, seed 20 theme 1, midi 64: 1108 Hz, -6.0 dB"
+   ]
+  },
+  "pluckGroundDark": {
+   "hz": 848,
+   "over1500": -11,
+   "flat": 0.002,
+   "at": [
+    "Breaks, Zephyr 0.40, seed 1 theme 1, midi 60: 838 Hz, -10.9 dB",
+    "Breaks, pluckGroundDark's birds (zephyr 0.35), Zephyr 0.35, seed 1 theme 3, midi 66: 898 Hz, -14.1 dB",
+    "Breaks, pluckGroundDark's birds (zephyr 0.35), Zephyr 0.35, seed 4 theme 1, midi 59: 848 Hz, -11.0 dB"
+   ]
+  },
+  "pluckGroundWood": {
+   "hz": 921,
+   "over1500": -6.1,
+   "flat": 0.001,
+   "at": [
+    "Breaks, pluckGroundWood's birds (gleam 0.75), Zephyr 0.65, seed 1 theme 1, midi 69: 897 Hz, -6.1 dB",
+    "Breaks, pluckGroundWood's birds (gleam 0.75), Zephyr 0.65, seed 4 theme 1, midi 71: 981 Hz, -5.3 dB",
+    "Breaks, pluckGroundWood's birds (gleam 0.75), Zephyr 0.65, seed 10 theme 2, midi 76: 921 Hz, -8.7 dB"
+   ]
+  },
+  "pluckGroundRaw": {
+   "hz": 1397,
+   "over1500": -3.8,
+   "flat": 0.011,
+   "at": [
+    "Breaks, pluckGroundRaw's birds (root 0.95), Zephyr 0.65, seed 20 theme 1, midi 74: 1669 Hz, -2.8 dB",
+    "Breaks, pluckGroundRaw's birds (root 0.95), Zephyr 0.65, seed 24 theme 1, midi 70: 1309 Hz, -6.2 dB",
+    "Breaks, pluckGroundRaw's birds (root 0.95), Zephyr 0.65, seed 27 theme 3, midi 63: 1397 Hz, -3.8 dB"
+   ]
+  },
+  "swellGround": {
+   "hz": 945,
+   "over1500": -8.3,
+   "flat": 0.001,
+   "at": [
+    "Breaks, Zephyr 0.90, seed 5 theme 2, midi 61: 945 Hz, -8.3 dB"
+   ]
+  },
+  "swellGroundDark": {
+   "hz": 739,
+   "over1500": -13.5,
+   "flat": 0,
+   "at": [
+    "Breaks, swellGroundDark's birds (zephyr 0.35), Zephyr 0.35, seed 38 theme 2, midi 58: 739 Hz, -13.5 dB"
+   ]
+  },
+  "pluckSine": {
+   "hz": 492,
+   "over1500": -16.3,
+   "flat": 0.001,
+   "at": [
+    "Breaks, pluckSine's birds, Zephyr 0.65, seed 19 theme 3, midi 65: 473 Hz, -16.3 dB",
+    "Breaks, pluckSine's birds, Zephyr 0.65, seed 22 theme 3, midi 70: 562 Hz, -15.2 dB",
+    "Breaks, pluckSine's birds, Zephyr 0.65, seed 37 theme 2, midi 65: 492 Hz, -16.7 dB"
+   ]
+  },
+  "pluckSineBright": {
+   "hz": 611,
+   "over1500": -13.6,
+   "flat": 0.005,
+   "at": [
+    "Breaks, pluckSineBright's birds (gleam 0.7), Zephyr 0.65, seed 21 theme 2, midi 73: 611 Hz, -15.5 dB",
+    "Breaks, pluckSineBright's birds (gleam 0.7), Zephyr 0.65, seed 19 theme 3, midi 68: 620 Hz, -13.6 dB",
+    "Breaks, pluckSineBright's birds (gleam 0.7), Zephyr 0.65, seed 22 theme 3, midi 70: 603 Hz, -13.2 dB"
+   ]
+  },
+  "pluckSineRound": {
+   "hz": 548,
+   "over1500": -21.2,
+   "flat": 0.004,
+   "at": [
+    "Breaks, pluckSineRound's birds (tide 0.7), Zephyr 0.65, seed 5 theme 2, midi 61: 295 Hz, -30.6 dB",
+    "Breaks, pluckSineRound's birds (tide 0.7), Zephyr 0.65, seed 21 theme 2, midi 73: 555 Hz, -19.4 dB",
+    "Breaks, pluckSineRound's birds (tide 0.7), Zephyr 0.65, seed 19 theme 3, midi 72: 548 Hz, -21.2 dB"
+   ]
+  },
+  "pluckString": {
+   "hz": 1863,
+   "over1500": -1.6,
+   "flat": 0.013,
+   "at": [
+    "Breaks, Zephyr 0.40, seed 5 theme 2, midi 61: 1863 Hz, -1.4 dB",
+    "Breaks, pluckString's birds (zephyr 0.35), Zephyr 0.35, seed 21 theme 2, midi 73: 1869 Hz, -1.6 dB",
+    "Breaks, pluckString's birds (zephyr 0.35), Zephyr 0.35, seed 19 theme 3, midi 72: 1564 Hz, -2.4 dB"
+   ]
+  },
+  "organSine": {
+   "hz": 262,
+   "over1500": -33.6,
+   "flat": 0.003,
+   "at": [
+    "Breaks, Zephyr 0.30, seed 5 theme 1, midi 64: 262 Hz, -44.7 dB",
+    "Breaks, organSine's birds, Zephyr 0.65, seed 9 theme 3, midi 65: 373 Hz, -26.2 dB",
+    "Breaks, organSine's birds, Zephyr 0.65, seed 17 theme 2, midi 60: 242 Hz, -33.6 dB"
+   ]
+  },
+  "organSineBright": {
+   "hz": 359,
+   "over1500": -26.7,
+   "flat": 0.004,
+   "at": [
+    "Breaks, organSineBright's birds (gleam 0.7), Zephyr 0.65, seed 9 theme 3, midi 65: 424 Hz, -22.8 dB",
+    "Breaks, organSineBright's birds (gleam 0.7), Zephyr 0.65, seed 13 theme 3, midi 64: 359 Hz, -26.7 dB",
+    "Breaks, organSineBright's birds (gleam 0.7), Zephyr 0.65, seed 17 theme 2, midi 60: 262 Hz, -31.0 dB"
+   ]
+  },
+  "organSineSwell": {
+   "hz": 326,
+   "over1500": -28.8,
+   "flat": 0.013,
+   "at": [
+    "Breaks, organSineSwell's birds (tide 0.7), Zephyr 0.65, seed 13 theme 3, midi 64: 326 Hz, -28.8 dB",
+    "Breaks, organSineSwell's birds (tide 0.7), Zephyr 0.65, seed 14 theme 1, midi 65: 387 Hz, -25.4 dB",
+    "Breaks, organSineSwell's birds (tide 0.7), Zephyr 0.65, seed 34 theme 1, midi 63: 283 Hz, -31.8 dB"
+   ]
+  },
+  "organRotary": {
+   "hz": 481,
+   "over1500": -22.9,
+   "flat": 0.003,
+   "at": [
+    "Breaks, organRotary's birds (spark 0.92), Zephyr 0.65, seed 5 theme 1, midi 64: 481 Hz, -22.9 dB",
+    "Breaks, organRotary's birds (spark 0.92), Zephyr 0.65, seed 9 theme 3, midi 65: 519 Hz, -17.2 dB",
+    "Breaks, organRotary's birds (spark 0.92), Zephyr 0.65, seed 13 theme 3, midi 64: 370 Hz, -23.6 dB"
+   ]
   }
  },
  "held": {
@@ -1070,6 +1366,126 @@
     "spell 0.92,0.42,0.34,0.36,0.82,0.41,0.76,0.85, Zephyr 0.34, seed 7 theme 1, midi 69: 442 Hz, -30.0 dB",
     "spell 0.98,0.47,0.01,0.03,0.80,0.02,0.70,0.28, Zephyr 0.01, seed 2 theme 3, midi 70: 501 Hz, -29.3 dB",
     "spell 0.96,0.92,0.62,0.71,0.10,0.59,0.88,0.26, Zephyr 0.62, seed 7 theme 3, midi 67: 461 Hz, -34.1 dB"
+   ]
+  },
+  "wallAmp": {
+   "hz": 1421,
+   "over1500": -3.9,
+   "flat": 0.008,
+   "at": [
+    "Breaks, wallAmp's birds, Zephyr 0.65, seed 36 theme 3, midi 64: 1421 Hz, -3.9 dB",
+    "Breaks, wallAmp's birds, Zephyr 0.65, seed 8 theme 1, midi 64: 1425 Hz, -3.9 dB",
+    "Breaks, wallAmp's birds, Zephyr 0.65, seed 2 theme 3, midi 63: 1094 Hz, -6.0 dB"
+   ]
+  },
+  "wallAmpDark": {
+   "hz": 970,
+   "over1500": -8.8,
+   "flat": 0.002,
+   "at": [
+    "Breaks, wallAmpDark's birds (zephyr 0.35), Zephyr 0.35, seed 36 theme 3, midi 64: 1044 Hz, -8.0 dB",
+    "Breaks, wallAmpDark's birds (zephyr 0.35), Zephyr 0.35, seed 3 theme 2, midi 60: 970 Hz, -8.8 dB",
+    "Breaks, wallAmpDark's birds (zephyr 0.35), Zephyr 0.35, seed 2 theme 3, midi 63: 843 Hz, -10.1 dB"
+   ]
+  },
+  "padTape": {
+   "hz": 734,
+   "over1500": -9.5,
+   "flat": 0.015,
+   "at": [
+    "Breaks, Zephyr 0.70, seed 3 theme 3, midi 63: 714 Hz, -9.9 dB",
+    "Breaks, padTape's birds, Zephyr 0.65, seed 19 theme 2, midi 62: 734 Hz, -9.5 dB",
+    "Breaks, padTape's birds, Zephyr 0.65, seed 29 theme 3, midi 66: 869 Hz, -8.6 dB"
+   ]
+  },
+  "padTapeDark": {
+   "hz": 775,
+   "over1500": -9.6,
+   "flat": 0.002,
+   "at": [
+    "Breaks, Zephyr 0.30, seed 3 theme 3, midi 65: 788 Hz, -9.4 dB",
+    "Breaks, padTapeDark's birds (zephyr 0.35), Zephyr 0.35, seed 13 theme 2, midi 64: 774 Hz, -9.6 dB",
+    "Breaks, padTapeDark's birds (zephyr 0.35), Zephyr 0.35, seed 18 theme 2, midi 64: 775 Hz, -10.0 dB"
+   ]
+  },
+  "padTapeWorn": {
+   "hz": 826,
+   "over1500": -8.5,
+   "flat": 0.017,
+   "at": [
+    "Breaks, padTapeWorn's birds (veil 0.8), Zephyr 0.65, seed 15 theme 2, midi 63: 826 Hz, -8.1 dB",
+    "Breaks, padTapeWorn's birds (veil 0.8), Zephyr 0.65, seed 19 theme 2, midi 62: 754 Hz, -8.5 dB",
+    "Breaks, padTapeWorn's birds (veil 0.8), Zephyr 0.65, seed 18 theme 2, midi 65: 852 Hz, -9.0 dB"
+   ]
+  },
+  "padTapeClean": {
+   "hz": 966,
+   "over1500": -7.6,
+   "flat": 0.007,
+   "at": [
+    "Breaks, padTapeClean's birds, Zephyr 0.65, seed 2 theme 2, midi 63: 901 Hz, -8.3 dB",
+    "Breaks, padTapeClean's birds, Zephyr 0.65, seed 6 theme 2, midi 61: 966 Hz, -7.6 dB",
+    "Breaks, padTapeClean's birds, Zephyr 0.65, seed 10 theme 3, midi 66: 1102 Hz, -6.9 dB"
+   ]
+  },
+  "grainEnsemble": {
+   "hz": 971,
+   "over1500": -6.6,
+   "flat": 0.034,
+   "at": [
+    "Breaks, grainEnsemble's birds, Zephyr 0.65, seed 12 theme 1, midi 65: 971 Hz, -6.6 dB",
+    "Breaks, grainEnsemble's birds, Zephyr 0.65, seed 49 theme 3, midi 61: 999 Hz, -6.6 dB",
+    "Breaks, grainEnsemble's birds, Zephyr 0.65, seed 56 theme 3, midi 60: 944 Hz, -6.8 dB"
+   ]
+  },
+  "grainEnsembleDark": {
+   "hz": 655,
+   "over1500": -11,
+   "flat": 0.005,
+   "at": [
+    "Breaks, grainEnsembleDark's birds (zephyr 0.35), Zephyr 0.35, seed 10 theme 2, midi 66: 690 Hz, -11.1 dB",
+    "Breaks, grainEnsembleDark's birds (zephyr 0.35), Zephyr 0.35, seed 12 theme 1, midi 65: 655 Hz, -10.8 dB",
+    "Breaks, grainEnsembleDark's birds (zephyr 0.35), Zephyr 0.35, seed 49 theme 3, midi 61: 643 Hz, -11.0 dB"
+   ]
+  },
+  "grainEnsembleWide": {
+   "hz": 1301,
+   "over1500": -4.1,
+   "flat": 0.035,
+   "at": [
+    "Breaks, grainEnsembleWide's birds (spark 0.92), Zephyr 0.65, seed 12 theme 1, midi 65: 1301 Hz, -4.0 dB",
+    "Breaks, grainEnsembleWide's birds (spark 0.92), Zephyr 0.65, seed 40 theme 2, midi 66: 1334 Hz, -4.1 dB",
+    "Breaks, grainEnsembleWide's birds (spark 0.92), Zephyr 0.65, seed 1 theme 1, midi 64: 1240 Hz, -4.4 dB"
+   ]
+  },
+  "grainEnsembleSwing": {
+   "hz": 1028,
+   "over1500": -6.4,
+   "flat": 0.071,
+   "at": [
+    "Breaks, grainEnsembleSwing's birds (veil 0.8), Zephyr 0.65, seed 10 theme 2, midi 64: 1028 Hz, -6.4 dB",
+    "Breaks, grainEnsembleSwing's birds (veil 0.8), Zephyr 0.65, seed 12 theme 1, midi 62: 1039 Hz, -5.8 dB",
+    "Breaks, grainEnsembleSwing's birds (veil 0.8), Zephyr 0.65, seed 28 theme 3, midi 63: 980 Hz, -6.4 dB"
+   ]
+  },
+  "sawEnsemble": {
+   "hz": 971,
+   "over1500": -6.7,
+   "flat": 0.055,
+   "at": [
+    "Breaks, sawEnsemble's birds (gleam 0.75), Zephyr 0.65, seed 12 theme 1, midi 65: 949 Hz, -6.7 dB",
+    "Breaks, sawEnsemble's birds (gleam 0.75), Zephyr 0.65, seed 42 theme 2, midi 63: 971 Hz, -6.8 dB",
+    "Breaks, sawEnsemble's birds (gleam 0.75), Zephyr 0.65, seed 49 theme 3, midi 61: 1001 Hz, -6.5 dB"
+   ]
+  },
+  "grainAirWarm": {
+   "hz": 1178,
+   "over1500": -5.3,
+   "flat": 0.07,
+   "at": [
+    "Breaks, grainAirWarm's birds (zephyr 0.9, tide 0.7), Zephyr 0.90, seed 10 theme 2, midi 64: 1287 Hz, -5.1 dB",
+    "Breaks, grainAirWarm's birds (zephyr 0.9, tide 0.7), Zephyr 0.90, seed 49 theme 3, midi 61: 1178 Hz, -5.6 dB",
+    "Breaks, grainAirWarm's birds (zephyr 0.9, tide 0.7), Zephyr 0.90, seed 28 theme 3, midi 63: 1150 Hz, -5.3 dB"
    ]
   }
  },

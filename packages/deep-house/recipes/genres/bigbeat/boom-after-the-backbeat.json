@@ -1,0 +1,379 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/boom-after-the-backbeat",
+  "revision": 5,
+  "name": "The boom after the backbeat",
+  "scope": "track",
+  "applies": null,
+  "origin": "mined",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 2,
+          "steps": [
+            2,
+            3,
+            7,
+            8,
+            10,
+            18,
+            23,
+            24,
+            26
+          ],
+          "accents": [
+            1,
+            0.5,
+            0.9,
+            0.95,
+            0.95,
+            1,
+            0.9,
+            0.95,
+            0.95
+          ],
+          "families": [
+            "drum"
+          ],
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.017
+            },
+            "timing": {
+              "beats": 0.004
+            },
+            "dynamics": 0.06
+          }
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            4,
+            12
+          ],
+          "accents": [
+            1,
+            1
+          ],
+          "families": [
+            "drum"
+          ],
+          "properties": {
+            "struck": true,
+            "brightnessMin": 1500,
+            "brightnessMax": 2600
+          },
+          "prefer": {
+            "brightnessMax": 2000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.031
+            },
+            "timing": {
+              "beats": 0.006
+            },
+            "dynamics": 0.08
+          }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "accents": [
+            0.55,
+            0.5,
+            0.55,
+            0.5,
+            0.55,
+            0.5,
+            0.55,
+            0.5
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.02,
+            "brightnessMin": 6000
+          },
+          "prefer": {
+            "brightnessMin": 7500
+          },
+          "feel": {
+            "swing": 0.59,
+            "delay": {
+              "beats": 0.035
+            },
+            "timing": {
+              "beats": 0.008
+            },
+            "dynamics": 0.12
+          }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "pedal",
+          "intervals": {
+            "steps": [
+              0,
+              0
+            ],
+            "leaps": [
+              0,
+              0
+            ]
+          },
+          "cell": {
+            "beats": [
+              4,
+              4
+            ]
+          },
+          "onGrid": [
+            0.3,
+            1
+          ],
+          "range": {
+            "semitones": [
+              0,
+              0
+            ]
+          },
+          "density": [
+            4,
+            5
+          ],
+          "returns": {
+            "bars": [
+              1,
+              1
+            ]
+          },
+          "paths": [
+            {
+              "degrees": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "beats": [
+                0.5,
+                1.25,
+                0.25,
+                0.5,
+                1.5
+              ],
+              "holds": [
+                0.5,
+                1.25,
+                0.25,
+                0.5,
+                1.5
+              ],
+              "accents": [
+                0.6,
+                1,
+                0.8,
+                0.95,
+                0.95
+              ]
+            }
+          ]
+        }
+      },
+      "figure": [
+        {
+          "follows": "harmony",
+          "articulation": "sustained",
+          "register": "mid",
+          "families": [
+            "ensemble"
+          ],
+          "properties": {
+            "struck": false,
+            "holdMin": 0.6,
+            "brightnessMin": 1000,
+            "brightnessMax": 3000
+          },
+          "prefer": {
+            "brightnessMin": 2000
+          },
+          "motif": {
+            "contour": "pedal",
+            "intervals": {
+              "steps": [
+                0,
+                0
+              ],
+              "leaps": [
+                0,
+                0
+              ]
+            },
+            "cell": {
+              "beats": [
+                8,
+                8
+              ]
+            },
+            "onGrid": [
+              1,
+              1
+            ],
+            "range": {
+              "semitones": [
+                0,
+                0
+              ]
+            },
+            "density": [
+              0.5,
+              0.5
+            ],
+            "returns": {
+              "bars": [
+                2,
+                2
+              ]
+            },
+            "paths": [
+              {
+                "degrees": [
+                  0
+                ],
+                "beats": [
+                  8
+                ],
+                "holds": [
+                  8
+                ],
+                "accents": [
+                  1
+                ]
+              }
+            ]
+          },
+          "strength": [
+            0.4,
+            0.5
+          ],
+          "entry": {
+            "beats": [
+              0,
+              0
+            ]
+          },
+          "spacing": {
+            "bars": [
+              2,
+              2
+            ]
+          },
+          "behavior": "ostinato",
+          "duration": {
+            "beats": [
+              7.5,
+              8
+            ]
+          },
+          "voicings": [
+            [
+              0,
+              4
+            ]
+          ],
+          "leaves": [
+            "main",
+            "drop"
+          ]
+        }
+      ]
+    },
+    "harmony": {
+      "movement": "pedal"
+    },
+    "presence": {
+      "backbeat": "supporting"
+    }
+  },
+  "forbids": [
+    "sustained"
+  ],
+  "weight": 0.75,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "placement": {
+    "roles": [
+      "kick",
+      "backbeat",
+      "offbeat",
+      "bassline",
+      "figure"
+    ],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": [
+      "breaks"
+    ],
+    "keepsDrums": true
+  },
+  "tempo": {
+    "bpm": [
+      100,
+      116
+    ]
+  },
+  "sections": [
+    "main",
+    "drop"
+  ],
+  "provenance": {
+    "source": "the catalog's source 12 c, a big beat record (mining id 12)",
+    "cut": "12:69+42",
+    "bars": "31-48 (main 1, 104 BPM); the bass and the drone alone 13-28; the silence 73",
+    "knowledge": "mined: the beat read off the drums stem sixteenth by sixteenth (the hits clustered by their onset spectrum), the bass off the bass stem by pitch and level per sixteenth, the drone and the pad off the other stem, the form and the levels off the whole; nothing sampled, no audio copied, the cut is the catalog's and stays there",
+    "kind": "ensemble: beat, bass, drone, form",
+    "pattern": "the boom after the backbeat: the snare on two and four; the kick and the bass struck together on the and of one, on three and its and (a light one on the a of one), the bass holding to the bar line; the hats on the eighths, everything late",
+    "note": "The two-bar cycle's booms at 6, 7 (lighter), 12 and 14, the second bar adding 11 (ensembles.md, main 1); the crack on 4 and 12 with quieter hits on 6, 8 and 14; the top on the eighths with the odd sixteenths softer and 26 ms late; everything late (the backbeat +13 to +24 ms, the top +12 to +33, the boom +10). The bass is E1 held, struck with each boom and resting under the snare (about 20 dB down on steps 4-5): here five notes a bar, the one held over from the boom on 14, the rest at 4-5 the gap between the first two; in the later mains the bass falls from the major third to the root inside each bar, which is the form's bass row (four semitones over most of a beat). The drone is an open fifth of near-pure tones held for the whole cycle on a sustained ensemble voice with the fifth in its chord. The form: the bass and the drone before any kit (16 bars here, 18 on the record; the first two the swell, without the bass), the kit landing on one bar; one bar of silence before each breakdown; the half-break with the bass down under the kit is the form's half drop; no fills inside the mains (none measured), so no seams; one kit through the mains (the record swaps three, one per section).",
+    "gap": "the record's three kits (the lighter one with the pad chopped in rhythm, the busiest under short bass notes) and its one harmonic departure to the fifth's major chord are not written; the high held hook (eight bars on the major third) is low-confidence and left to the voices",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for big beat); weighed on the round's word below until the ear admits it"
+    },
+    "admitted": "sketch for his ear, round bigbeat-recipes (2026-11-06): drawn at its own slow corner of the Breaks place at the pattern rows' weight so the place can be auditioned; nothing merges before his word",
+    "weighed": "round bigbeat-drums-2 (11-06): 0.75 again for the audition, after the bar line was found a beat early (below); his pick sets it",
+    "drums": "round bigbeat-drums-fix (11-06, his ear on the five: \"over complex drum beats that sound nothing like our sources\"): the cells re-read off the record's grid as a playable pattern, one or two bars: a hit only where the record has one a drummer plays (the eighth hats where the odd sixteenths sit 11-17 dB down; the ghosts at their level; no body ghost into the bar line under the bass), and the held layer forbidden: the record has none in these bars; the open-fifth drone (the row's sustained figure) leaves the mains and the drops: on the record it sits in the intro and the breakdown, and main 1 has no wave line. Round 2 (11-06): the transcriber put the snare on 0 and 8, the mining's grid on 4 and 12; the drums stem's picture agrees with the transcriber (the wide bright columns on the bar line and beat three, the low booms at 1.5, 3 and 3.5 beats): the mining's bar line sat a beat early, so the recipe put the backbeat on the boom. On the grid starting a beat later the record is a textbook breakbeat: the snare on 4 and 12, the kick and the bass on 2 (the and of one), 7-8 and 10 (beat three and its and), a light kick on 3; the bass holding over the bar line and resting on the one; the hats on the eighths. The cells and the bassline are re-phased to it"
+  }
+}

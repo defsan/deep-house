@@ -428,6 +428,59 @@ export const SHEET = `
    row is the title's height with it or without it. */
 #machine h2 .pane-key { margin-block: -${(KEY.h - 12) / 2 + 2}px; }
 
+/* **A section folds into its header** (round machine-midi, his word 11-14): the header is the key, its words where
+   they were, a small chevron at its right end; no motion. A finger's size on a phone (44 px). */
+#machine h2.fold-head { padding: 0; display: flex; align-items: stretch; }
+#machine .fold-key { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: ${SPACE.s}px; margin: 0; padding: 6px 10px 5px; min-height: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: transparent; border: 0; border-radius: 0; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+#machine .fold-key:hover { color: ${INK.type}; }
+#machine .fold-key:focus { outline: none; }
+#machine .fold-key:focus-visible { outline: 1px dashed ${INK.bright}; outline-offset: -3px; }
+#machine .fold-mark { flex: 0 0 auto; display: block; opacity: 0.8; }
+/* a folded header draws no line under itself: the next section's top line is the one line between them, where two
+   met as a double line (his word 12-01: *"the side bar in mnachine view has double line on collapsed sections"*); on a
+   phone the graph follows the last section, so the engine's folded header keeps its line there */
+#machine .fold.folded > h2 { border-bottom: 0; }
+#machine .view.scrolling .engine-block.folded > h2 { border-bottom: 1px solid ${INK.line}; }
+/* a folded body stays hidden over a block's own display (CAPTURE's and DRAW's rows are grids) */
+#machine .fold > [hidden] { display: none; }
+#machine .view.rack .facts.folded { flex: 0 0 auto; }
+@media (pointer: coarse) { #machine .fold-key { min-height: 44px; padding-block: 0; } }
+/* **The MIDI section** (round machine-midi): the switch, the destinations, the tempo sent and the offset; the keys a
+   finger's size on a phone, no colour but the lamps' */
+#machine .midi-block { border-top: 1px solid ${INK.line}; }
+#machine .view.rack .midi-block { flex: 0 0 auto; }
+#machine .midi { padding: ${SPACE.s}px 10px; display: grid; gap: ${SPACE.s}px; font-size: 11px; }
+#machine .midi-row { display: flex; align-items: center; gap: ${SPACE.s}px; min-height: 28px; }
+#machine .midi-k { color: ${INK.dim}; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+#machine .midi-row > .midi-k:first-child { flex: 1 1 auto; }
+#machine .midi-v { color: ${INK.value}; font-variant-numeric: tabular-nums; }
+#machine .midi-gap { margin-left: auto; }
+#machine .midi-switch { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 2px; font: inherit; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: ${INK.dim}; background: transparent; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#machine .midi-track { position: relative; width: 30px; height: 16px; box-sizing: border-box; border: 1px solid ${INK.edge}; }
+#machine .midi-knob { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; box-sizing: border-box; border: 1px solid ${INK.dim}; }
+#machine .midi-state { min-width: 22px; text-align: left; }
+#machine .midi-switch.on { color: ${INK.bright}; }
+#machine .midi-switch.on .midi-track { border-color: ${INK.bright}; }
+#machine .midi-switch.on .midi-knob { left: 16px; background: ${INK.bright}; border-color: ${INK.bright}; }
+@media (hover: hover) { #machine .midi-switch:hover .midi-track { border-color: ${INK.dim}; } #machine .midi-switch.on:hover .midi-track { border-color: ${INK.bright}; } }
+#machine .midi-step { height: 28px; min-width: 28px; padding: 0; }
+#machine .midi-step:disabled { opacity: ${REST}; cursor: default; }
+#machine .midi-offset { min-width: 44px; text-align: center; }
+#machine .midi-line { padding: 0 10px; color: ${INK.dim}; font-size: 10px; line-height: 16px; }
+#machine .midi > .midi-line { padding: 0; }
+#machine .midi-line.warn { color: ${INK.amber}; }
+#machine .midi-ports { list-style: none; margin: 0; padding: 0; display: grid; gap: ${SPACE.hair}px; }
+#machine .midi-port { display: flex; align-items: center; gap: 6px; width: 100%; height: 28px; padding: 0 ${SPACE.s}px; font: inherit; font-size: 11px; color: ${INK.dim}; background: ${INK.sunken}; border: 1px solid ${INK.line}; border-radius: 2px; cursor: pointer; text-align: left; }
+#machine .midi-port.on { color: ${INK.value}; border-color: ${INK.edge}; }
+#machine .midi-port:focus-visible, #machine .midi-switch:focus-visible, #machine .midi-step:focus-visible { outline: 1px dashed ${INK.bright}; outline-offset: 2px; }
+#machine .midi-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#machine .midi-lamp { flex: 0 0 auto; }
+#machine .midi-block > .midi-line { padding: ${SPACE.s}px 10px; }
+@media (pointer: coarse) {
+  #machine .midi-switch, #machine .midi-step, #machine .midi-port { height: 40px; }
+  #machine .midi-step { min-width: 40px; }
+}
+
 /* The readings, as tiles (round M1): a name over its value, three to a row in
    the side column and on a phone, the three sentences a row of their own. */
 #machine .list {
@@ -574,6 +627,12 @@ export const SHEET = `
   border-bottom: 1px solid ${INK.line};
 }
 #machine .view.scrolling .engine { border-top: 0; }
+/* the column's last section draws no line under itself where it ends at the pane's own edge (his word 12-01: *"the
+   verty last bottom panel should not have a bottom line as it looks wrongly designed"*), and closes with one where it
+   stands in the air: with the readings folded nothing fills the column, and the sections end above its foot (*"the
+   last line should be there if it's in the air, only gone if it's toching the bottom of the creen"*) */
+#machine .view.rack .engine { border-bottom: 0; }
+#machine .view.rack .pane.side:has(.facts.folded) .engine-block { border-bottom: 1px solid ${INK.line}; }
 #machine .engine .row {
   display: flex;
   align-items: center;

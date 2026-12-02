@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/acid-line-breaks",
+  "revision": 1,
+  "name": "The acid line over the break",
+  "scope": "track",
+  "applies": null,
+  "origin": "listener",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 1,
+          "steps": [
+            0,
+            7,
+            10
+          ],
+          "accents": [
+            1,
+            0.75,
+            0.9
+          ],
+          "families": [
+            "drum"
+          ]
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            4,
+            12,
+            15
+          ],
+          "accents": [
+            1,
+            1,
+            0.35
+          ],
+          "families": [
+            "drum"
+          ],
+          "properties": {
+            "struck": true,
+            "brightnessMin": 1500,
+            "brightnessMax": 2600
+          },
+          "prefer": {
+            "brightnessMax": 2000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.012
+            },
+            "timing": {
+              "beats": 0.004
+            },
+            "dynamics": 0.06
+          }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            2,
+            6,
+            10,
+            14
+          ],
+          "accents": [
+            0.6,
+            0.6,
+            0.6,
+            0.65
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.02,
+            "brightnessMin": 6000
+          },
+          "prefer": {
+            "brightnessMin": 7500
+          },
+          "feel": {
+            "swing": 0.54,
+            "delay": {
+              "beats": 0.015
+            },
+            "timing": {
+              "beats": 0.005
+            },
+            "dynamics": 0.08
+          }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "pedal",
+          "intervals": {
+            "steps": [
+              0,
+              1
+            ],
+            "leaps": [
+              0,
+              1
+            ]
+          },
+          "cell": {
+            "beats": [
+              4,
+              4
+            ]
+          },
+          "onGrid": [
+            0.3,
+            1
+          ],
+          "range": {
+            "semitones": [
+              10,
+              14
+            ]
+          },
+          "density": [
+            10,
+            10
+          ],
+          "returns": {
+            "bars": [
+              1,
+              1
+            ]
+          },
+          "paths": [
+            {
+              "degrees": [
+                0,
+                0,
+                7,
+                0,
+                0,
+                7,
+                0,
+                0,
+                7,
+                0
+              ],
+              "beats": [
+                0.5,
+                0.25,
+                0.25,
+                0.5,
+                0.25,
+                0.25,
+                0.5,
+                0.25,
+                0.25,
+                1
+              ],
+              "holds": [
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.75
+              ],
+              "accents": [
+                1,
+                0.6,
+                0.85,
+                0.9,
+                0.6,
+                0.85,
+                0.9,
+                0.6,
+                0.85,
+                1
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "harmony": {
+      "movement": "pedal"
+    },
+    "presence": {
+      "backbeat": "supporting"
+    },
+    "tone": {
+      "bassline": "defined"
+    }
+  },
+  "forbids": [],
+  "weight": 0.5,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "placement": {
+    "roles": [
+      "kick",
+      "backbeat",
+      "offbeat",
+      "bassline"
+    ],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": [
+      "breaks"
+    ]
+  },
+  "tempo": {
+    "bpm": [
+      125,
+      140
+    ]
+  },
+  "sections": [
+    "main",
+    "drop"
+  ],
+  "provenance": {
+    "pattern": "the acid line over the break: a straight, hard one-bar break (the kick on the one, the a of two and the and of three; the snare on two and four with one ghost into the bar line; the hats on the ands only) under a sixteenth-note bass line that leaps the octave and sits back on the root, short notes, accented in threes, the one long note landing on the four",
+    "knowledge": "public knowledge of the genre: the pattern as drummers, producers and tutorials commonly write it; no recording was sampled, transcribed from audio or mined",
+    "note": "The bass is the part: ten notes a bar in a three-against-four grouping (root, root, octave; root, root, octave; root, root, octave; a held root on the four), every note a fifth of its spacing so the line is a chatter, defined (the tone thins the lingering harmonics). The resonance that squelches is the voice's own and the birds' (a bright, moving bass sound), not a recipe want. The break is deliberately plain so the line is heard against it: four hats on the ands, no sixteenths.",
+    "corner": "the bright, nervous corner of the place: the key's tempo and up (125-140), Zephyr high (0.8), Spark high (0.8), Veil up (the line moves)",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for breaks); it leans (0.5) until an audit says it reaches"
+    }
+  }
+}

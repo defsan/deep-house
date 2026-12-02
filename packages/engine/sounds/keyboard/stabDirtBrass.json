@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "stabDirtBrass",
+  "revision": 1,
+  "topology": "grit-body",
+  "parameters": {
+    "trim": 1.563,
+    "seconds": 0.9,
+    "level": 0.25,
+    "ceiling": 0.9,
+    "ring": 0.03,
+    "takes": 2,
+    "every": 1,
+    "muteUnder": 0,
+    "fit": false,
+    "attack": 0.001,
+    "decay": 0.2,
+    "sustain": 0.6,
+    "release": 0.05,
+    "lpHz": 9000,
+    "lpEnvMul": 1,
+    "lpEnvTime": 0.05,
+    "lpSteep": false,
+    "veloOpen": 0.4,
+    "lightOpen": 1.5,
+    "edgeOpen": 1.3,
+    "hpHz": 150,
+    "detuneCents": 8,
+    "spread": 0.5,
+    "offset": 0,
+    "fallSemis": 0,
+    "fallTime": 0.05,
+    "cacheLimit": 48,
+    "reverb": 0.12,
+    "delay": 0.06,
+    "stack": {
+      "saws": 2,
+      "detuneCents": 7,
+      "pulse": 0.6,
+      "width": 0.18,
+      "sub": 0,
+      "fifth": 0,
+      "octave": 0,
+      "drift": 5
+    },
+    "breath": [
+      0.5,
+      1.0
+    ],
+    "amp": {
+      "hpHz": 140,
+      "midHz": 1800,
+      "midDb": 5,
+      "gainDb": 14,
+      "stages": 1,
+      "bias": 0.6,
+      "toneHz": 5000
+    },
+    "cabinet": {
+      "lowHz": 150,
+      "lowQ": 0.8,
+      "highHz": 3600,
+      "bells": [
+        [
+          1900,
+          5,
+          1.5
+        ]
+      ]
+    },
+    "sampler": {
+      "rateHz": 20000,
+      "bits": 11,
+      "mix": 0.5,
+      "lpHz": 0
+    },
+    "push": {
+      "driveDb": 10,
+      "cutoffHz": 900,
+      "keyTrack": 0.3,
+      "resonance": 0.25,
+      "envMul": 4,
+      "envTime": 0.07,
+      "wobbleHz": 0,
+      "wobbleOct": 0
+    }
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "mid",
+    "timbres": {
+      "stabDirtBrass": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.2,
+        "brightnessHz": 3600,
+        "topHz": 4500,
+        "loudnessDb": -12.9,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-grit-voices",
+    "module": "grit-body.ts",
+    "note": "The dirty stab as brass: a narrow pulse blown through a struck, pushed filter and a driven horn band.",
+    "notes": {
+      "timbres": "loudnessDb measured in the round (the voice alone on a two-bar phrase against the gritty supersaw riff on the same phrase, whose stated loudness it is set from), to be measured again by the fit at the merge"
+    }
+  }
+}

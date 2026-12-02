@@ -1038,7 +1038,8 @@ test('S16: a tone past the ceiling reaches full scale only past a hot trim, the 
   let Proc: any = null;
   const hadProc = g.AudioWorkletProcessor, hadReg = g.registerProcessor, hadRate = g.sampleRate;
   g.AudioWorkletProcessor = class { port: any = { posted: [] as unknown[], postMessage(m: unknown) { this.posted.push(m); } }; };
-  g.registerProcessor = (_n: string, c: unknown) => { Proc = c; };
+  // (by name: the module registers the sampler's hold beside the limiter since round bigbeat-grit)
+  g.registerProcessor = (n: string, c: unknown) => { if (n === 'lookahead-limiter') Proc = c; };
   g.sampleRate = 48000;
   try {
     await import(new URL('../../engine/src/limiter-worklet.js', import.meta.url).href + '?s16');

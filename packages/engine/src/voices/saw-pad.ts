@@ -82,7 +82,8 @@ function sawPad(row: SoundRow, ctx: BaseAudioContext, out: VoiceOut, time: numbe
   // and live, render and a seek each started it somewhere else.
   const drift = phasedLfo(ctx, S.driftHz, ((p.midi ?? 60) % 7) * 0.9);
   const driftDepth = ctx.createGain();
-  driftDepth.gain.value = S.driftCents;
+  // (round bird-glides) ...as deep as the note says (`driftMul`, the wear knob's door: Veil's)
+  driftDepth.gain.value = S.driftCents * (p.driftMul ?? 1);
   drift.connect(driftDepth);
   drift.start(time);
   drift.stop(end + 0.05);
@@ -120,7 +121,7 @@ function sawPad(row: SoundRow, ctx: BaseAudioContext, out: VoiceOut, time: numbe
       .on('q', (v) => [[lp.Q, v]])
       .on('hpHz', (v) => [[hp.frequency, v]])
       .on('driftHz', (v) => [[drift.frequency, v]])
-      .on('driftCents', (v) => [[driftDepth.gain, v]])
+      .on('driftCents', (v) => [[driftDepth.gain, v * (p.driftMul ?? 1)]])
       .on('spread', (v) => (p.spread != null ? [] : layers.map(({ pn, pan }) => [pn.pan, side(pan * v * (p.spreadMul ?? 1))] as [AudioParam, number])))
       .on('voiceLevel', (v) => { cur.voiceLevel = v; return lvls(); })
       .on('trim', (v) => { if (!(S.trim > 0)) return []; cur.trim = v; return lvls(); })
@@ -162,5 +163,8 @@ export const SAW_PAD: Topology = {
   parameters: PARAMETERS,
   // D1b: the corner it settles at, the Q, the floor, the drift, the spread and the level; the swell's opening and times and the envelope are the build's
   live: { cutoff: 'hz', q: 'db', hpHz: 'hz', driftHz: 'hz', driftCents: 'cents', spread: 'ratio', voiceLevel: 'level', trim: 'level' },
+  // (round bird-glides) the birds on a note of it, each through the note's own multiplier (`Topology.knobVia`)
+  knobOf: { brightnessHz: 'cutoff' },
+  knobVia: { brightnessHz: { param: 'cutoffMul', even: true }, width: 'spreadMul', wear: 'driftMul' },
   render: (row): VoiceRenderer => (ctx, out, time, p = {}, settings) => sawPad(row, ctx, out, time, p, settings),
 };

@@ -29,7 +29,10 @@ export type SubMarkKind = 'breakdown-lite' | 'half-time' | 'filtered' | 'drop-ou
   // ambient-waves-3 (`src/moments.ts`): a call and its answer, the conversation's exchange
   | 'exchange'
   // keys-moments (`src/moments.ts`): the keys featured for a stretch (the piano alone in a breakdown, a second riff)
-  | 'featured';
+  | 'featured'
+  // big-beat (`src/big-beat.ts`): the hole before a line (the floor out on beats three and four), the stop into a drop
+  // (the kick and the bass out, the hats on), a layer stacked on a line over the core, the half drop (the bass rationed)
+  | 'hole' | 'stop' | 'layer' | 'half-drop';
 
 /** One mark: its kind, its bars (`to` exclusive; an answer is the line at `from`, `to` the same bar) and its line. */
 export interface SubMark { kind: SubMarkKind; from: number; to: number; label: string }
@@ -84,6 +87,14 @@ export const SUB_STYLE: Readonly<Record<SubMarkKind, SubStyle>> = Object.freeze(
   // keys-moments: the keys featured for a stretch (the piano alone over a breakdown's last phrase, a second riff): a
   // long dash on the low track, the keys' own track beside their strokes
   featured: { track: 'low', shape: 'span', w: 1.6, dash: '8 4', op: 0.6 },
+  // big-beat: the hole, a bar's two lines light and the second heavier: the floor gone for two beats and the one landing
+  hole: { track: 'phrase', shape: 'pair', w: 1.2, dash: '1 1.5', op: 0.7 },
+  // the stop: heavy even dashes across its bars, the hats' pulse with the floor out
+  stop: { track: 'phrase', shape: 'span', w: 3.2, dash: '3 3', op: 0.8 },
+  // a layer stacked on the line: a stroke across both tracks at the line, the core under it unchanged
+  layer: { track: 'both', shape: 'tick', w: 1.2, dash: null, op: 0.45 },
+  // the half drop: the low track's long dashes, the bass rationed under a full kit
+  'half-drop': { track: 'low', shape: 'span', w: 2, dash: '5 3', op: 0.7 },
 });
 
 /** The phrasing as the track carries it (a structural read: the plan may come off a worker as plain data). */

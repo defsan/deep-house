@@ -72,6 +72,47 @@ interface Scope {
   /** whether the voice's call has returned: a note's sources all end only once it has */
   built: boolean;
   margin: number;
+  /** the instrument the note is, where the caller named one: what a source mixer reaches it by (`NoteDoors`) */
+  source: string | null;
+  /** whether its bus doors open onto the buses themselves, no source mixer between (`NoteDoors.direct`) */
+  direct: boolean;
+  /** its bus doors, by send */
+  sends: Map<string, GainNode>;
+  /** what to tell when it lets go (a mixer that reached it forgets it) */
+  gone: Array<() => void> | null;
+}
+
+/**
+ * **A sounding note's doors, for a source mixer to reach** (round machine-mute-names, 11-11: a strip's Mute pressed
+ * while a held pad was sounding left the pad playing to its end, seventeen seconds at Drive - Eli's Ignition). A
+ * mixer is installed on a graph only once the desk moves off clean, and a note fired before it went to its buses
+ * through doors of its own, the mixer never between; and a note's sends into the theme's shared returns
+ * (`noteDoor`) never pass the mixer at all, so a muted instrument still rang in them. The mixer takes a note's doors
+ * by the instrument's name: the bus doors where the note was fired with no mixer (`direct`), the return doors always.
+ */
+export interface NoteDoors {
+  source: string;
+  direct: boolean;
+  /** the doors into the buses, by send (`dry`, `hall`, …) */
+  sends: ReadonlyMap<string, GainNode>;
+  /** the doors into the shared returns (`noteDoor`) */
+  returns: readonly GainNode[];
+  /** call `fn` when the note lets go; false where it has already */
+  onGone(fn: () => void): boolean;
+}
+const doorsOf = (scope: Scope): NoteDoors | null => (scope.source === null || scope.released ? null : {
+  source: scope.source,
+  direct: scope.direct,
+  sends: scope.sends,
+  returns: scope.into ? [...scope.into.values()] : [],
+  onGone(fn) { if (scope.released) return false; (scope.gone ||= []).push(fn); return true; },
+});
+
+/** **The notes of a graph still holding doors**, each with its instrument's name: what a mixer installed now takes over. */
+export function liveNotes(owner: object): NoteDoors[] {
+  const out: NoteDoors[] = [];
+  for (const scope of live.get(owner) ?? []) { const d = doorsOf(scope); if (d) out.push(d); }
+  return out;
 }
 
 // The note being built (set around the voice's call).
@@ -145,7 +186,11 @@ function letGo(scope: Scope): void {
   cutAndHold([...scope.doors, ...scope.nodes]);
   scope.doors.length = 0;
   scope.nodes.length = 0;
+  scope.sends.clear();
   if (scope.owner) live.get(scope.owner)?.delete(scope);
+  const gone = scope.gone;
+  scope.gone = null;
+  if (gone) for (const fn of gone) fn();
 }
 
 /**
@@ -202,14 +247,19 @@ export const scoped = (ctx: BaseAudioContext): boolean =>
 /**
  * Build one note through `play`, handing it `out` with a door of its own into
  * each bus it uses, and let the doors go when the note has finished. On a
- * render, `play` is handed `out` itself.
+ * render, `play` is handed `out` itself. `note` names the instrument and says
+ * whether `out` is the buses themselves (no source mixer between); where a
+ * mixer stands between, the note's doors are handed back for it to take its
+ * return doors (`NoteDoors`); none on a render, none for a direct note (the
+ * mixer that comes later finds it, `liveNotes`).
  */
-export function playScoped(ctx: BaseAudioContext, out: VoiceOut, hasFx: boolean, play: (out: VoiceOut) => void, owner: object | null = null): void {
-  if (!scoped(ctx)) { play(out); return; }
+export function playScoped(ctx: BaseAudioContext, out: VoiceOut, hasFx: boolean, play: (out: VoiceOut) => void, owner: object | null = null,
+  note: { source: string; direct: boolean } | null = null): NoteDoors | null {
+  if (!scoped(ctx)) { play(out); return null; }
   patchSources();
-  const scope: Scope = { doors: [], nodes: [], into: null, running: 0, built: false, margin: hasFx ? FX_MARGIN_S : NOTE_MARGIN_S,
-    sources: [], owner, timer: null, released: false };
   const doorOf = new Map<string, GainNode>();
+  const scope: Scope = { doors: [], nodes: [], into: null, running: 0, built: false, margin: hasFx ? FX_MARGIN_S : NOTE_MARGIN_S,
+    sources: [], owner, timer: null, released: false, source: note ? note.source : null, direct: note ? note.direct : false, sends: doorOf, gone: null };
   const doored: VoiceOut = {};
   // **A door reads its bus only when the note asks for it.** Reading `out[name]`
   // is what builds a lazy return (the hall, the two spaces, the echo: a
@@ -250,4 +300,6 @@ export function playScoped(ctx: BaseAudioContext, out: VoiceOut, hasFx: boolean,
     set.add(scope);
   }
   arm(scope);
+  // handed back only where a mixer stands between (a direct note is found by the mixer that comes, `liveNotes`)
+  return note && !note.direct ? doorsOf(scope) : null;
 }

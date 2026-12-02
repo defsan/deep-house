@@ -128,6 +128,14 @@ export interface TimbreFacts {
   /** its own filter corner */
   brightnessHz: number;
   /**
+   * MEASURED (round eli-build-filter, 11-11; `packages/deep-house/tools/voice-tops.ts --write`, never typed): where the
+   * voice's top ends as a place plays it, the corner over which a low-pass finds a thousandth of its power. Written for
+   * the voices a place's own row draws on the melodic bus, whose top is baked into their body; absent, the voice reaches
+   * the record's top (the house's voices take their air from the room, so no one number is theirs). The form's filter
+   * openings on the melodic bus are laid inside the band its voices have (`fitToCast`, the composer's `src/sweep.ts`).
+   */
+  topHz?: number;
+  /**
    * MEASURED: the family alone in an eight-bar main groove, less the level its
    * room gave it
    */
@@ -249,6 +257,26 @@ export function knobScale(p: NoteParams | undefined, knobs: Knobs | undefined, n
   // record never reaches past an end, but the range is the voice's promise and
   // not the one writer's — a knob asked past its end plays the end.
   return Math.max(spec.min, Math.min(spec.max, set)) / spec.default;
+}
+
+/**
+ * **A knob's factor taken evenly in octaves** (round bird-glides): where a knob is a lid, the spell's straight line
+ * from the default to an end put all of an octave's worth of travel next to the low end (2400 to 1080 Hz in equal steps
+ * of hertz is a sixth of an octave for the first fifth of the way and half an octave for the last). This reads the
+ * setting as its place between the default and the end it moves toward, and hands back the factor at the same share
+ * of the octaves between them: the default is exactly 1, each end is the end the gate proved, and a pull of the same
+ * size is the same musical step wherever it is made.
+ */
+export function knobEven(p: NoteParams | undefined, knobs: Knobs | undefined, name: string): number {
+  if (!knobs || !p) return 1;
+  const spec = knobs[name];
+  const set = p.knobs ? p.knobs[name] : undefined;
+  if (!spec || typeof set !== 'number' || !Number.isFinite(set) || !(spec.default > 0) || !(spec.min > 0)) return 1;
+  const at = Math.max(spec.min, Math.min(spec.max, set));
+  if (at === spec.default) return 1;
+  return at < spec.default
+    ? Math.pow(spec.min / spec.default, (spec.default - at) / (spec.default - spec.min))
+    : Math.pow(spec.max / spec.default, (at - spec.default) / (spec.max - spec.default));
 }
 
 /** Every knob one voice declares, by the property it is a range of. */

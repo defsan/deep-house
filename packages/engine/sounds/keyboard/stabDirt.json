@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "stabDirt",
+  "revision": 1,
+  "topology": "grit-body",
+  "parameters": {
+    "trim": 2.084,
+    "seconds": 0.9,
+    "level": 0.25,
+    "ceiling": 0.9,
+    "ring": 0.03,
+    "takes": 2,
+    "every": 12,
+    "muteUnder": 0,
+    "fit": false,
+    "attack": 0.001,
+    "decay": 0.14,
+    "sustain": 0.45,
+    "release": 0.05,
+    "lpHz": 9000,
+    "lpEnvMul": 1,
+    "lpEnvTime": 0.05,
+    "lpSteep": false,
+    "veloOpen": 0.4,
+    "lightOpen": 1.5,
+    "edgeOpen": 1.3,
+    "hpHz": 150,
+    "detuneCents": 8,
+    "spread": 0.5,
+    "offset": 0,
+    "fallSemis": 0,
+    "fallTime": 0.05,
+    "cacheLimit": 48,
+    "reverb": 0.12,
+    "delay": 0.06,
+    "stack": {
+      "saws": 3,
+      "detuneCents": 16,
+      "pulse": 0.2,
+      "width": 0.4,
+      "sub": 0,
+      "fifth": 0,
+      "octave": 0.2,
+      "drift": 8
+    },
+    "breath": [
+      0.5,
+      1.0
+    ],
+    "mouth": [
+      [
+        700,
+        8,
+        2
+      ],
+      [
+        1500,
+        6,
+        2.5
+      ]
+    ],
+    "amp": {
+      "hpHz": 140,
+      "midHz": 1000,
+      "midDb": 4,
+      "gainDb": 18,
+      "stages": 1,
+      "bias": 0.6,
+      "toneHz": 5000
+    },
+    "cabinet": {
+      "lowHz": 150,
+      "lowQ": 0.8,
+      "highHz": 4200,
+      "bells": [
+        [
+          2200,
+          3,
+          1.5
+        ]
+      ]
+    },
+    "sampler": {
+      "rateHz": 15000,
+      "bits": 9,
+      "mix": 0.7,
+      "lpHz": 0
+    }
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "mid",
+    "timbres": {
+      "stabDirt": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.15,
+        "brightnessHz": 4200,
+        "topHz": 5050,
+        "loudnessDb": -12.9,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-grit-voices",
+    "module": "grit-body.ts",
+    "note": "A dirty stab: a saw stack through a mouth, an amplifier and a small cabinet, then a converter at a low rate; one body an octave, the keys between re-pitched as a sampler plays them.",
+    "notes": {
+      "timbres": "loudnessDb measured in the round (the voice alone on a two-bar phrase against the gritty supersaw riff on the same phrase, whose stated loudness it is set from), to be measured again by the fit at the merge"
+    }
+  }
+}

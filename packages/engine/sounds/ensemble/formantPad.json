@@ -65,6 +65,35 @@
     "mono": false,
     "treat": true,
     "cost": "dear",
+    "knobs": {
+      "brightnessHz": {
+        "unit": "hz",
+        "min": 2070,
+        "default": 4600,
+        "max": 9200,
+        "bird": "zephyr",
+        "sense": 1,
+        "slopeDb": -0.0000551
+      },
+      "width": {
+        "unit": "ratio",
+        "min": 0.85,
+        "default": 1,
+        "max": 1.33,
+        "bird": "gleam",
+        "sense": 1,
+        "slopeDb": 0.164
+      },
+      "wear": {
+        "unit": "ratio",
+        "min": 0.25,
+        "default": 1,
+        "max": 1.4,
+        "bird": "veil",
+        "sense": 1,
+        "slopeDb": -1.72
+      }
+    },
     "controls": {
       "attack": {
         "unit": "seconds",

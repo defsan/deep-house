@@ -2,9 +2,9 @@
 //
 // A place may turn the roles of the kick and the bass round (`ROLES` in
 // `styles/deep-house-places.ts`, typed in `places.ts`): the kick a punch over
-// the line, the line the sub with its sweep on its own filter. It is read last
-// of all, over a theme the other tables have already written, and it says on
-// the plan what it changed (`sound.roles`), so the listening row
+// the line, the line the sub with its sweep on its own filter. It is read late,
+// over a theme the other tables have already written (the tables written since
+// keep its record with them, `keepHeld`), and it says on the plan what it changed (`sound.roles`), so the listening row
 // `roles=classic` (`applyBypass`, set-plan.ts) puts the theme back to the bit:
 // the same events with the voices they were drawn as and no controls on the
 // line, the room's own sidechain and copy, and the trim the theme had.
@@ -266,6 +266,48 @@ export function relayEvents<T extends RolesTrack>(track: T, edit: (events: Roles
     kept.push(e);
   }
   track.events = kept as T['events'];
+}
+
+/**
+ * **The held line's record through the edits after it** (round plan-crash-fix): the roles are no longer read last —
+ * tables written since (the break's carrier, the offbeat hat's floor, the deep break's holder, the roll at the builds,
+ * Root's scale, ...) drop, add and re-sort events after the hold — and the record names the notes it took by their
+ * place in the list, so every such edit put `classic`'s notes back in the wrong places, and where it dropped enough,
+ * past the end: the plan failed (`classicRoles`, or `buildBack` through `relayEvents`). Taken before a run of edits,
+ * the returned call writes the record again over the events as they then stand, by what each event is: a taken note
+ * goes back before the first event that followed it as drawn and still plays (at the end where none does), a held
+ * note keeps its parameters while it plays. The events themselves are never touched; a theme no edit moved keeps its
+ * record as it was. A run of edits that calls `relayEvents` inside it is not one this is taken around.
+ */
+export function keepHeld(track: RolesTrack): () => void {
+  const R = track.sound?.roles, held = R?.held;
+  if (!R || !held) return () => {};
+  const lines = new Set(Object.keys(R.swapped));
+  const isRide = (e: RolesEvent) => !!R.ride && e.layer === 'bass' && lines.has(e.voice) && e.p.ride === 1;
+  const drawn = unhold(track.events.filter((e) => !isRide(e)), held);
+  const gone = new Map(held.gone.map(([i, e]) => [e, i] as const));
+  const was = new Map(held.was.map(([i, p]) => [drawn[i], p] as const));
+  return () => {
+    const now = track.events.filter((e) => !isRide(e));
+    const plays = new Set(now);
+    const before = new Map<RolesEvent, RolesEvent[]>();
+    const tail: RolesEvent[] = [];
+    for (const [e, i] of gone) {
+      let j = i + 1;
+      while (j < drawn.length && !plays.has(drawn[j])) j++;
+      if (j < drawn.length) (before.get(drawn[j]) ?? before.set(drawn[j], []).get(drawn[j])!).push(e);
+      else tail.push(e);
+    }
+    held.gone = []; held.was = [];
+    let i = 0;
+    for (const e of now) {
+      for (const g of before.get(e) ?? []) held.gone.push([i++, g]);
+      const p = was.get(e);
+      if (p) held.was.push([i, p]);
+      i++;
+    }
+    for (const g of tail) held.gone.push([i++, g]);
+  };
 }
 
 /** A copy of a room with one path taken out, and its parent with it where nothing else is left there. */

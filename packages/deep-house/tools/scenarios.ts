@@ -122,6 +122,11 @@ const HELPERS = `
   const bounded = (p, ms = DEADLINE) => Promise.race([Promise.resolve(p).catch(() => {}), sleep(ms)]);
   const started = (ms = DEADLINE) => bounded(ctl.start(), ms);
   const frame = (ms = 500) => Promise.race([new Promise((r) => requestAnimationFrame(() => r())), sleep(ms)]);
+  // the machine view's source strips are the parts as they play (\`machine/plain.ts\`): a strip's box is \`lane:part-<part>\`,
+  // its keys named by its words (\`Mute kick · house kick\`), so a row finds a key by the strip's part and the key's kind
+  const stripBox = (part) => document.querySelector('[data-box="lane:part-' + part + '"]');
+  const stripKey = (part, kind) => { const b = stripBox(part); return b ? b.querySelector('[role="button"][aria-label^="' + kind + ' "]') : null; };
+  const stripLane = (part) => window.ring.machine.snapshot().lanes.find((l) => l.id === 'part-' + part);
 `;
 
 // The decks are the nodes that connect to the mix's sum, so the faders are the
@@ -3852,7 +3857,7 @@ export const SCENARIOS = [
         fixed: document.querySelectorAll('#goldFixed').length,
         type: getComputedStyle(document.querySelector('#starWords text')).fill,
         action: getComputedStyle(document.querySelector('#actions .ln')).stroke,
-        cursor: document.querySelector('#live path[stroke-width="2"]').getAttribute('stroke'),
+        cursor: document.querySelector('#needleLive path[stroke-width="2"]').getAttribute('stroke'),
         dot: document.querySelector('#innerLive circle').getAttribute('fill'),
       };
     `),
@@ -4514,28 +4519,29 @@ export const SCENARIOS = [
         seen.add(from);
         return s.part.edges.some((e) => e.kind === 'signal' && e.from === from && reaches(e.to, to, seen));
       };
-      const wired = declared.filter((id) => {
-        const lane = s.lanes.find((l) => l.id === id);
-        return !lane.bus || reaches('lane:' + id, 'bus:' + lane.bus, new Set());
-      });
+      // **The strips are the parts** (\`machine/plain.ts\`): every lane the style declares stands in a strip, the
+      // parts that play it or its frame's line of the parts not playing, and a strip that plays reaches every bus
+      // its instruments land on
+      const standsIn = (id) => s.lanes.find((l) => l.shown.lanes.includes(id));
+      const unplaced = declared.filter((id) => !standsIn(id));
+      const strips = s.lanes.filter((l) => !l.shown.rest);
+      const wired = strips.filter((l) => l.shown.buses.every((b) => reaches('lane:' + l.id, 'bus:' + b, new Set())));
       const treated = s.lanes.filter((l) => l.treatment).map((l) => l.id + '/' + l.treatment.kind);
       const playing = s.lanes.filter((l) => l.playing.length).map((l) => l.id + '/' + l.playing.join('+'));
       window.ring.machine.close();
       ctl.stop();
       await sleep(300);
-      return { strategy: s.strategy, declared, drawn, boxes: boxes.length, buses: bus.length, wired: wired.length, playing, treated };
+      return { strategy: s.strategy, declared, drawn, unplaced, strips: strips.length, boxes: boxes.length, buses: bus.length, wired: wired.length, playing, treated };
     `),
     judge: (r) => {
-      const same = r.declared.join(' ') === r.drawn.join(' ');
-      const missing = r.declared.filter((id) => !r.drawn.includes(id));
       return {
-        ok: same && r.boxes === r.declared.length && r.wired === r.declared.length && r.buses === 5 && r.playing.length > 0,
-        why: !same ? `the style declares ${r.declared.length} lanes (${missing.join(', ') || 'in another order'}) and the view drew ${r.drawn.length}`
-          : r.boxes !== r.declared.length ? `${r.boxes} boxes for ${r.declared.length} lanes`
-          : r.wired !== r.declared.length ? `${r.declared.length - r.wired} lanes are drawn with no wire to the bus they land on`
+        ok: !r.unplaced.length && r.boxes === r.drawn.length && r.wired === r.strips && r.buses === 5 && r.playing.length > 0,
+        why: r.unplaced.length ? `the style declares ${r.declared.length} lanes and ${r.unplaced.join(', ')} stand in no strip (${r.drawn.join(', ')})`
+          : r.boxes !== r.drawn.length ? `${r.boxes} boxes for ${r.drawn.length} rows`
+          : r.wired !== r.strips ? `${r.strips - r.wired} strips are drawn with no wire to a bus they land on`
           : r.buses !== 5 ? `${r.buses} buses were drawn where the graph has five`
-          : 'no lane is playing anything',
-        note: `${r.strategy}: all ${r.declared.length} lanes the style declares are boxes, every one wired to the bus it lands on, `
+          : 'no strip is playing anything',
+        note: `${r.strategy}: all ${r.declared.length} lanes the style declares stand in the ${r.drawn.length} rows (${r.drawn.join(', ')}), every strip wired to the buses it lands on, `
           + `beside ${r.buses} buses — ${r.playing.length} of them with an instrument on it: ${r.playing.slice(0, 5).join(', ')}`
           + `${r.treated.length ? `; the rota has ${r.treated.join(' and ')} on this bar` : '; the rota has nothing on this bar'}`,
       };
@@ -4575,33 +4581,38 @@ export const SCENARIOS = [
         seen.add(from);
         return s.part.edges.some((e) => e.kind === 'signal' && e.from === from && reaches(e.to, to, seen));
       };
-      const wired = declared.filter((id) => {
-        const lane = s.lanes.find((l) => l.id === id);
-        return !lane.bus || reaches('lane:' + id, 'bus:' + lane.bus, new Set());
-      });
+      // **The strips are the parts** (\`machine/plain.ts\`): every lane the style declares stands in a strip, the
+      // parts that play it or its frame's line of the parts not playing, and a strip that plays reaches every bus
+      // its instruments land on
+      const standsIn = (id) => s.lanes.find((l) => l.shown.lanes.includes(id));
+      const unplaced = declared.filter((id) => !standsIn(id));
+      const strips = s.lanes.filter((l) => !l.shown.rest);
+      const wired = strips.filter((l) => l.shown.buses.every((b) => reaches('lane:' + l.id, 'bus:' + b, new Set())));
       const treated = s.lanes.filter((l) => l.treatment).map((l) => l.id + '/' + l.treatment.kind);
       const playing = s.lanes.filter((l) => l.playing.length).map((l) => l.id + '/' + l.playing.join('+'));
       const choices = s.lanes.map((l) => l.candidates).reduce((a, b) => a + b, 0);
-      const top = s.lanes.filter((l) => l.id === 'top' || l.id === 'air').map((l) => l.id + '/' + l.playing.join('+'));
+      const top = s.lanes.filter((l) => l.shown.lanes.includes('top') || l.shown.lanes.includes('air')).map((l) => l.id + '/' + l.playing.join('+'));
       window.ring.machine.close();
       ctl.stop();
       await sleep(300);
-      return { strategy: s.strategy, declared, drawn, boxes: boxes.length, buses: bus.length, wired: wired.length, playing, treated, choices, top };
+      // nothing loose: every voice 99894's first theme plays is a strip's, named by its part
+      const loose = s.lanes.filter((l) => !/^(part|rest)-/.test(l.id)).map((l) => l.id);
+      return { strategy: s.strategy, declared, drawn, unplaced, loose, strips: strips.length, boxes: boxes.length, buses: bus.length, wired: wired.length, playing, treated, choices, top };
     `),
     judge: (r) => {
-      // the declared lanes, then the top's block, and nothing loose: every voice 99894's first theme plays is a row's
-      const same = [...r.declared, 'top', 'air'].join(' ') === r.drawn.join(' ');
+      // the declared lanes, the top's block, and nothing loose: every voice 99894's first theme plays is a strip's
       return {
-        ok: r.strategy === 'house-v2' && same && r.boxes === r.drawn.length && r.top.some((x) => /\/./.test(x))
-          && r.wired === r.declared.length && r.buses === 5 && r.playing.length > 0,
+        ok: r.strategy === 'house-v2' && !r.unplaced.length && !r.loose.length && r.boxes === r.drawn.length && r.top.some((x) => /\/./.test(x))
+          && r.wired === r.strips && r.buses === 5 && r.playing.length > 0,
         why: r.strategy !== 'house-v2' ? `the set is playing ${r.strategy}`
-          : !same ? `the style declares ${r.declared.length} lanes and the view drew ${r.drawn.length}: ${r.drawn.slice(r.declared.length).join(', ')} after them, where the top's block of two is wanted`
+          : r.unplaced.length ? `the style declares ${r.declared.length} lanes and ${r.unplaced.join(', ')} stand in no strip (${r.drawn.join(', ')})`
+          : r.loose.length ? `${r.loose.join(', ')} drawn as loose rows beside the parts`
           : r.boxes !== r.drawn.length ? `${r.boxes} boxes for ${r.drawn.length} rows`
           : !r.top.some((x) => /\/./.test(x)) ? `the top's block plays nothing: ${r.top.join(', ')}`
-          : r.wired !== r.declared.length ? `${r.declared.length - r.wired} lanes are drawn with no wire to the bus they land on`
+          : r.wired !== r.strips ? `${r.strips - r.wired} strips are drawn with no wire to a bus they land on`
           : r.buses !== 5 ? `${r.buses} buses were drawn where the graph has five`
           : 'no lane is playing anything',
-        note: `${r.strategy}: all ${r.declared.length} lanes and the top's block (${r.top.join(', ')}), every one wired to its bus, ${r.choices} candidates behind them `
+        note: `${r.strategy}: all ${r.declared.length} lanes and the top's block (${r.top.join(', ')}) stand in the ${r.drawn.length} rows (${r.drawn.join(', ')}), every strip wired to its buses, ${r.choices} candidates behind them `
           + `against house-v1's one apiece — and the view named what each is actually playing: ${r.playing.slice(0, 5).join(', ')}`
           + `${r.treated.length ? `; the rota has ${r.treated.join(' and ')} on this bar` : '; the rota has nothing on this bar'}`,
       };
@@ -6200,7 +6211,9 @@ SCENARIOS.push({
   area: 'birds',
   // Eugene: *"long press on any bird resets the whole ring's birds, the same
   // gesture the seed button uses"* — the die's own seven hundred milliseconds,
-  // with a ring closing round the bird the hand is on.
+  // with a ring closing round the bird the hand is on; since 11-12 it shows
+  // after 350 ms and closes over three times the die's, so a hand resting
+  // before it pulls has time.
   query: 'v=2&seed=15576&spell=ember:0.85,tide:0.2',
   page: body(HAND + `
     const arc = (i) => +document.querySelectorAll('#starLive circle[transform^="rotate(-90"]')[i].getAttribute('opacity');
@@ -6222,25 +6235,29 @@ SCENARIOS.push({
     const short = { ...state(), peak: peakShort, filled };
     // and a long one on the same bird
     mouse('pointerdown', z, el('tilt'));
-    await sleep(420);
+    await sleep(1000);
+    const rest = { arc: arc(2), held: heldNow().length };
+    await sleep(500);
     const mid = { arc: arc(2), held: heldNow().length };
-    await sleep(480);
+    await sleep(1200);
     mouse('pointerup', z);
     await sleep(300);
     const settled = await waitFor(() => cells().every((c) => Math.abs(c.radius / c.rest - 1) < 1e-6), 4000);
-    return { short, mid, after: { ...state(), settled, arc: arc(2) } };
+    return { short, rest, mid, after: { ...state(), settled, arc: arc(2) } };
   `),
   judge: (r) => {
     const kept = r.short.held.length === 2 && r.short.peak === 0 && r.short.filled === 0;
+    const rested = r.rest.arc > 0 && r.rest.held === 2;
     const drawn = r.mid.arc > 0.3 && r.mid.held === 2;
     const gone = r.after.held.length === 0 && !r.after.url.includes('spell=') && r.after.settled && r.after.arc === 0;
     return {
-      ok: kept && drawn && gone,
+      ok: kept && rested && drawn && gone,
       why: !kept ? `a short press let ${2 - r.short.held.length} birds go, drew the outline at ${r.short.peak} or filled ${r.short.filled} nodes`
+        : !rested ? `a second into the press the ring round the bird stood at ${r.rest.arc} with ${r.rest.held} held`
         : !drawn ? `half way through the hold the ring round the bird is at ${r.mid.arc} with ${r.mid.held} held`
         : `the long press left ${JSON.stringify(r.after.held)}, the link ${r.after.url}, settled ${r.after.settled}`,
       note: `a short press on Zephyr let nothing go and drew nothing, outline or fill; held, the outline swept round Zephyr — the die's own `
-        + `long-press sweep, ${r.mid.arc} at 420 ms — and at 700 ms both held birds went home, all eight on their rest radius, the link bare `
+        + `long-press sweep, shown at a second with both still held, ${r.mid.arc} at 1.5 s — and at 2.45 s both held birds went home, all eight on their rest radius, the link bare `
         + `and the outline gone`,
     };
   },
@@ -8116,7 +8133,7 @@ SCENARIOS.push({
 });
 
 SCENARIOS.push({
-  name: 'the view\'s mixer leaves with the view, and a resting box is dim',
+  name: 'the view\'s mixer stays with the view closed, and a resting box is dim',
   area: 'view',
   query: 'v=2&seed=5',
   quiet: true,
@@ -8125,11 +8142,9 @@ SCENARIOS.push({
     await waitFor(() => ctl.playing && ctl.mix && ctl.mix.state.elapsed > 0.5, 8000);
     const mix = ctl.mix;
     await bounded(window.ring.machine.open(), 12000);
-    await waitFor(() => document.querySelector('[role="button"][aria-label="Mute kick"]'), 8000);
+    await waitFor(() => stripKey('kick', 'Mute'), 8000);
     const out = { openedOn: ctl.sourceMixOn };
-    const press = (label) => document.querySelector('[role="button"][aria-label="' + label + '"]')
-      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    press('Mute kick');
+    stripKey('kick', 'Mute').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await sleep(200);
     out.muted = { on: ctl.sourceMixOn, mute: ctl.sourceMix.mute.join(',') };
     // a box's dimming is on the box, or — where the box carries a control a
@@ -8145,8 +8160,12 @@ SCENARIOS.push({
     await sleep(300);
     out.closed = { on: ctl.sourceMixOn, mute: ctl.sourceMix.mute.join(','), playing: ctl.playing && ctl.mix === mix };
     await bounded(window.ring.machine.open(), 12000);
-    await waitFor(() => document.querySelector('[role="button"][aria-label="Mute kick"]'), 8000);
-    out.reopened = document.querySelector('[role="button"][aria-label="Mute kick"]').getAttribute('aria-pressed');
+    await waitFor(() => stripKey('kick', 'Mute'), 8000);
+    out.reopened = stripKey('kick', 'Mute').getAttribute('aria-pressed');
+    // pressed again, the desk is clean: the mixer goes, and nothing is kept
+    stripKey('kick', 'Mute').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(200);
+    out.clean = { on: ctl.sourceMixOn, kept: localStorage.getItem('deep-house.machine.desk') };
     window.ring.machine.close();
     ctl.stop();
     await sleep(300);
@@ -8154,11 +8173,631 @@ SCENARIOS.push({
   `),
   judge: (r) => ({
     ok: r.openedOn === false && r.muted.on && r.muted.mute === 'kick' && !r.wrong
-      && r.closed.on === false && r.closed.mute === '' && r.closed.playing && r.reopened === 'false',
+      && r.closed.on === true && r.closed.mute === 'kick' && r.closed.playing && r.reopened === 'true'
+      && r.clean.on === false && r.clean.kept === null,
     why: `opening installed a mixer ${r.openedOn}; a mute left ${JSON.stringify(r.muted)}; ${r.wrong} boxes drawn at the wrong opacity; `
-      + `closing left ${JSON.stringify(r.closed)}; the view opened again with Mute kick pressed ${r.reopened}`,
+      + `closing left ${JSON.stringify(r.closed)}; the view opened again with Mute kick pressed ${r.reopened}; a second press left ${JSON.stringify(r.clean)}`,
     note: `opening the view installed no mixer; Mute kick put one in with kick muted; ${r.resting.length} resting boxes were dim at 0.45 or 0.5 and `
-      + `every other at 1 with the controls on them; closing took the mixer out with the set still on the same mix, and the view opened again clean`,
+      + `every other at 1 with the controls on them; closing kept the kick muted with the set still on the same mix (round machine-midi: the setup stays `
+      + `until RESET), the view opened again with Mute kick lit, and a second press left the desk clean with nothing kept`,
+  }),
+});
+
+
+// **The machine view's setup stays until RESET** (round machine-midi, his word 11-14: *"ideally we should be able to
+// go to machine view and back to full ring view without losing immediate user setup, moreover to retain it on web page
+// refresh or app crash. So users reset settings in machine view intentionally they want to go back to defaults."*).
+// Mute on the kick, then the ring and back, then a second page on this browser's storage (a reload): the kick is
+// muted from the first note, the key lit, and no link the page writes carries it; RESET clears it and the store.
+SCENARIOS.push({
+  name: 'the machine view\'s setup stays through the ring and back and a reload, never in a link, and RESET clears it',
+  area: 'view',
+  query: 'v=2&seed=5',
+  quiet: true,
+  deadline: 90000,
+  page: body(`
+    await started(8000);
+    await waitFor(() => ctl.playing && ctl.mix && ctl.mix.state.elapsed > 0.5, 15000);
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => stripKey('kick', 'Mute'), 8000);
+    stripKey('kick', 'Mute').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(200);
+    window.ring.machine.close();
+    await sleep(300);
+    const kept = JSON.parse(localStorage.getItem('deep-house.machine.desk') || 'null');
+    const out = { closed: ctl.sourceMix.mute.join(','), kept: kept ? kept.mix.mute.join(',') : null, address: location.search,
+      link: ctl.link.write(ctl.link.read()) };
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => stripKey('kick', 'Mute'), 8000);
+    out.lit = stripKey('kick', 'Mute').getAttribute('aria-pressed');
+    window.ring.machine.close();
+    ctl.stop();
+    await sleep(300);
+    // a reload: a second page of this origin, the same storage
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;left:-9999px;width:400px;height:800px;border:0';
+    f.src = location.pathname + '?v=2&seed=5&out=silent';
+    document.body.appendChild(f);
+    const up = await waitFor(() => { try { return !!(f.contentWindow && f.contentWindow.ring && f.contentWindow.ring.control.readout()); } catch (e) { return false; } }, 25000);
+    out.second = up ? { mute: f.contentWindow.ring.control.sourceMix.mute.join(','), on: f.contentWindow.ring.control.sourceMixOn } : null;
+    f.remove();
+    // RESET: the desk clean, the store empty
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => document.querySelector('[role="button"][aria-label="Reset the desk"]'), 8000);
+    const reset = document.querySelector('[role="button"][aria-label="Reset the desk"]');
+    if (reset) reset.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(300);
+    out.reset = { on: ctl.sourceMixOn, kept: localStorage.getItem('deep-house.machine.desk') };
+    window.ring.machine.close();
+    return out;
+  `),
+  judge: (r) => ({
+    ok: r.closed === 'kick' && r.kept === 'kick' && !/mute|solo/.test(r.address) && !/mute|solo/.test(r.link) && r.lit === 'true'
+      && r.second && r.second.on && r.second.mute === 'kick' && r.reset.on === false && r.reset.kept === null,
+    why: `closed: muted ${r.closed || 'nothing'}, kept ${r.kept}; the address ${r.address}, the link ${r.link}; reopened lit ${r.lit}; `
+      + `a second page ${JSON.stringify(r.second)}; RESET left ${JSON.stringify(r.reset)}`,
+    note: `Mute on the kick stayed through the ring and back (the key lit), was kept in the store, and a second page of this storage played `
+      + `with the kick muted from its first set; neither the address nor the link carried it; RESET left the desk clean and the store empty`,
+  }),
+});
+
+// **The kept desk on a page whose room and tree differ** (the 11-18 review): a second page of this storage, stopped,
+// puts back a desk kept with a Solo naming an instrument this tree has none of, the air leant, and a moved line this
+// room refuses. The Solo is left out (it silenced every link until RESET), the line is kept aside and said rather than
+// dropped from the store for good, and RESET is live on the lean that waits for a set, and clears it all.
+SCENARIOS.push({
+  name: 'the kept desk on a stopped second page: a Solo of no instrument here is left out, a line its room refuses is kept aside and said, and RESET is live on a lean that waits and clears it all',
+  area: 'view',
+  query: 'v=2&seed=5',
+  quiet: true,
+  deadline: 90000,
+  page: body(`
+    const KEY = 'deep-house.machine.desk';
+    localStorage.setItem(KEY, JSON.stringify({ schema: 1, mix: { mute: [], solo: ['noSuchVoice'], dry: [], gain: {} }, presses: { mute: {}, solo: {}, dry: {} },
+      bands: { air: 1.5 }, device: { kick: { 'no.such.line': 3 } }, stage: {}, boxes: {}, armed: null }));
+    const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;left:-9999px;width:1280px;height:900px;border:0';
+    f.src = location.pathname + '?v=2&seed=5&out=silent';
+    document.body.appendChild(f);
+    const out = {};
+    const up = await waitFor(() => { try { return !!(f.contentWindow && f.contentWindow.ring && f.contentWindow.ring.control.readout()); } catch (e) { return false; } }, 25000);
+    if (up) {
+      const w = f.contentWindow;
+      out.solo = w.ring.control.sourceMix.solo.join(',');
+      out.on = w.ring.control.sourceMixOn;
+      await waitFor(() => { const k = stored(); return k && k.aside && k.aside.device && k.aside.device.kick; }, 15000);
+      out.kept = stored();
+      await bounded(w.ring.machine.open(), 12000);
+      await sleep(500);
+      const snap = () => w.ring.machine.snapshot();
+      out.said = snap().ledger.filter((e) => e.kind === 'desk').map((e) => e.what);
+      out.waits = snap().desk.waits;
+      out.playing = w.ring.control.playing;
+      const reset = w.document.querySelector('#machine [role="button"][aria-label="Reset the desk"]');
+      out.live = !!reset && reset.getAttribute('aria-disabled') !== 'true';
+      if (reset) reset.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await sleep(300);
+      out.after = { on: w.ring.control.sourceMixOn, kept: localStorage.getItem(KEY), waits: snap().desk.waits, aside: snap().desk.aside };
+      w.ring.machine.close();
+    }
+    f.remove();
+    try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ }
+    return { up, ...out };
+  `),
+  judge: (r) => {
+    const aside = r.kept && r.kept.aside && r.kept.aside.device && r.kept.aside.device.kick ? r.kept.aside.device.kick['no.such.line'] : null;
+    const said = r.said || [];
+    const ok = r.up && r.solo === '' && r.on === false && aside === 3 && !(r.kept.device && r.kept.device.kick) && r.kept.bands.air === 1.5
+      && r.waits && r.waits.air === 1.5 && !r.playing && said.some((w) => /noSuchVoice/.test(w)) && said.some((w) => /kept aside until RESET/.test(w))
+      && r.live && r.after.on === false && r.after.kept === null && !Object.keys(r.after.waits).length && !Object.keys(r.after.aside.device).length;
+    return {
+      ok,
+      why: !r.up ? 'the second page did not come up' : `the second page soloed '${r.solo}' (mixer ${r.on}); kept ${JSON.stringify(r.kept)}; waits ${JSON.stringify(r.waits)}; `
+        + `said ${JSON.stringify(said.slice(-4))}; RESET ${r.live ? 'live' : 'dead'}, and after it ${JSON.stringify(r.after)}`,
+      note: `a second page, stopped, left the Solo of an instrument it has none of out (and said so), kept the line its room refused aside in the store (${JSON.stringify(r.kept && r.kept.aside)}) with a line saying so, held the air's lean waiting, and RESET was live and cleared the desk and the store`,
+    };
+  },
+});
+
+// **A listening link's strips are the link's** (the 11-18 review; the private tier's `solo=`, `mute=`): with a kept
+// desk muting the kick, a page opened on `solo=bass` plays the bass alone (the kept desk does not take it back), and a
+// Mute pressed there is not written over the listener's own kept strips; RESET clears both. A release build reads no
+// `solo=`, and says so.
+SCENARIOS.push({
+  name: 'a listening link\'s solo wins over the kept desk and is never kept as it: the bass alone, the kept kick mute left as it was, RESET clearing both',
+  area: 'view',
+  query: 'v=2&seed=5',
+  quiet: true,
+  deadline: 90000,
+  page: body(`
+    const KEY = 'deep-house.machine.desk';
+    localStorage.setItem(KEY, JSON.stringify({ schema: 1, mix: { mute: ['kick'], solo: [], dry: [], gain: {} }, presses: { mute: {}, solo: {}, dry: {} },
+      bands: {}, device: {}, stage: {}, boxes: {}, armed: null }));
+    const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;left:-9999px;width:1280px;height:900px;border:0';
+    f.src = location.pathname + '?v=2&seed=5&solo=bass&out=silent';
+    document.body.appendChild(f);
+    const out = {};
+    const up = await waitFor(() => { try { return !!(f.contentWindow && f.contentWindow.ring && f.contentWindow.ring.control.readout()); } catch (e) { return false; } }, 25000);
+    if (up) {
+      const w = f.contentWindow;
+      await bounded(w.ring.machine.open(), 12000);
+      await sleep(800);
+      // the private tier's CAPTURE block is drawn a beat after the panel; a release build has none (and reads no solo=)
+      for (let i = 0; i < 30 && !w.document.querySelector('[data-fold="capture"]'); i++) await sleep(100);
+      out.tier = !!w.document.querySelector('[data-fold="capture"]');
+      out.mix = { solo: w.ring.control.sourceMix.solo.slice().sort(), mute: w.ring.control.sourceMix.mute.slice().sort() };
+      const box = w.document.querySelector('[data-box="lane:part-hats"]');
+      const key = box ? box.querySelector('[role="button"][aria-label^="Mute "]') : null;
+      out.pressed = !!key;
+      if (key) key.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await sleep(300);
+      out.moved = w.ring.control.sourceMix.mute.length > 0;
+      out.kept = stored();
+      const reset = w.document.querySelector('#machine [role="button"][aria-label="Reset the desk"]');
+      if (reset) reset.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await sleep(300);
+      out.after = { on: w.ring.control.sourceMixOn, kept: localStorage.getItem(KEY), link: !!w.ring.control.mixFromAddress };
+      w.ring.machine.close();
+    }
+    f.remove();
+    try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ }
+    return { up, ...out };
+  `),
+  judge: (r) => {
+    if (r.up && !r.tier) return { ok: true, why: '', note: 'this build is the release tier: a link\'s solo= is not read, and the kept desk is the page\'s alone' };
+    const ok = r.up && r.mix.solo.length > 0 && !r.mix.mute.includes('kick') && r.pressed && r.moved
+      && r.kept && r.kept.mix.mute.join() === 'kick' && !r.kept.mix.solo.length && r.after.on === false && r.after.kept === null && !r.after.link;
+    return {
+      ok,
+      why: !r.up ? 'the page did not come up' : `on solo=bass the strips were ${JSON.stringify(r.mix)}; a Mute on the hats pressed ${r.pressed}, moved ${r.moved}; the store then ${JSON.stringify(r.kept && r.kept.mix)}; RESET left ${JSON.stringify(r.after)}`,
+      note: `on solo=bass the bass played alone (${r.mix && r.mix.solo.join('+')}) with the kept kick mute under it, unheard; a Mute pressed there left the kept strips as they were (${r.kept && JSON.stringify(r.kept.mix)}); RESET cleared the link's solo and the store`,
+    };
+  },
+});
+
+// **Another tab's RESET is this page's too** (the 11-18 review): the desk is this browser's, and a RESET in one tab was
+// undone by the other's next move writing its own desk back. A second page of this storage takes the first's RESET,
+// and its next move writes only itself; its own RESET leaves the store empty for both.
+SCENARIOS.push({
+  name: 'two pages of one browser keep one desk: a RESET in one is the other\'s, and the other\'s next move does not bring the old desk back',
+  area: 'view',
+  query: 'v=2&seed=5',
+  quiet: true,
+  deadline: 120000,
+  page: body(`
+    const KEY = 'deep-house.machine.desk';
+    const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => stripKey('kick', 'Mute'), 8000);
+    stripKey('kick', 'Mute').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(300);
+    const out = { first: stored() && stored().mix.mute.join() };
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;left:-9999px;width:1280px;height:900px;border:0';
+    f.src = location.pathname + '?v=2&seed=5&out=silent';
+    document.body.appendChild(f);
+    const up = await waitFor(() => { try { return !!(f.contentWindow && f.contentWindow.ring && f.contentWindow.ring.control.readout()); } catch (e) { return false; } }, 25000);
+    if (up) {
+      const w = f.contentWindow;
+      await sleep(1000);
+      out.second = w.ring.control.sourceMix.mute.join();
+      // RESET on the first page
+      const reset = (d) => d.querySelector('#machine [role="button"][aria-label="Reset the desk"]');
+      reset(document).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await sleep(600);
+      out.secondAfterReset = { on: w.ring.control.sourceMixOn, kept: localStorage.getItem(KEY),
+        said: w.ring.machine.snapshot() ? null : 'closed' };
+      // a move on the second page: a Mute on the hats
+      await bounded(w.ring.machine.open(), 12000);
+      await sleep(500);
+      out.secondSaid = w.ring.machine.snapshot().ledger.filter((e) => e.kind === 'desk').map((e) => e.what).slice(-2);
+      const box = w.document.querySelector('[data-box="lane:part-hats"]');
+      const key = box ? box.querySelector('[role="button"][aria-label^="Mute "]') : null;
+      if (key) key.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await sleep(600);
+      out.secondMoved = { mute: w.ring.control.sourceMix.mute.slice().sort(), kept: stored() && stored().mix.mute.slice().sort() };
+      out.firstAfter = ctl.sourceMixOn;
+      reset(w.document).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await sleep(1000);
+      out.end = { first: ctl.sourceMixOn, second: w.ring.control.sourceMixOn, kept: localStorage.getItem(KEY) };
+      w.ring.machine.close();
+    }
+    window.ring.machine.close();
+    f.remove();
+    try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ }
+    return { up, ...out };
+  `),
+  judge: (r) => {
+    const ok = r.up && r.first === 'kick' && r.second === 'kick' && r.secondAfterReset.on === false && r.secondAfterReset.kept === null
+      && (r.secondSaid || []).some((w) => /RESET in another tab/.test(w))
+      && r.secondMoved.mute.length > 0 && !r.secondMoved.mute.includes('kick') && r.secondMoved.kept.join() === r.secondMoved.mute.join()
+      && r.firstAfter === false && r.end.first === false && r.end.second === false && r.end.kept === null;
+    return {
+      ok,
+      why: !r.up ? 'the second page did not come up' : `first ${r.first}, second ${r.second}; after the first's RESET the second ${JSON.stringify(r.secondAfterReset)} (said ${JSON.stringify(r.secondSaid)}); `
+        + `the second's Mute ${JSON.stringify(r.secondMoved)}, the first's mixer then ${r.firstAfter}; at the end ${JSON.stringify(r.end)}`,
+      note: `Mute kick on the first page was the second's from its boot; the first's RESET cleared the second's desk with a line saying so; the second's Mute on the hats wrote only the hats (${r.secondMoved && r.secondMoved.kept.join('+')}), the first left clean; the second's RESET left the store empty`,
+    };
+  },
+});
+
+// **The marks on the ring follow the desk on a paused page** (the 11-18 review): the readout a desk move emits came
+// before the desk was kept, so on a paused page a Mute's mark waited for the next readout, and nothing else emits there.
+SCENARIOS.push({
+  name: 'on a paused page a Mute marks its lane off on the ring at once, and a second press takes the mark away',
+  area: 'view',
+  query: 'v=2&seed=5',
+  quiet: true,
+  page: body(`
+    const marks = () => { const g = document.getElementById('laneMarks'); return g ? (g.getAttribute('data-off') || '') : null; };
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => stripKey('kick', 'Mute'), 8000);
+    const out = { before: marks(), playing: ctl.playing };
+    stripKey('kick', 'Mute').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(400);
+    out.muted = marks();
+    stripKey('kick', 'Mute').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(400);
+    out.clean = marks();
+    window.ring.machine.close();
+    try { localStorage.removeItem('deep-house.machine.desk'); } catch (e) { /* nothing kept */ }
+    return out;
+  `),
+  judge: (r) => ({
+    ok: !r.playing && !(r.before || '').split(' ').includes('kick') && (r.muted || '').split(' ').includes('kick') && !(r.clean || '').split(' ').includes('kick'),
+    why: `paused ${!r.playing}: the ring's off lanes were '${r.before}', '${r.muted}' after Mute kick, '${r.clean}' after the second press`,
+    note: `on a paused page Mute kick marked the kick lane off on the ring within the press (off: ${r.muted}), and the second press took it away`,
+  }),
+});
+
+// **The left panel's sections fold into their headers** (round machine-midi, his word 11-14), kept per viewer; MIDI is
+// folded at first; the header keeps its word.
+SCENARIOS.push({
+  name: 'the machine view\'s panel sections fold into their headers and stay folded, MIDI folded at first',
+  area: 'view',
+  query: 'v=2&seed=5',
+  quiet: true,
+  page: body(`
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => document.querySelector('[data-fold="readings"] .fold-key'), 8000);
+    // the private tier's blocks load a beat after the panel (a build without them waits the 3 s and goes on)
+    for (let i = 0; i < 30 && !(document.querySelector('[data-fold="capture"]') && document.querySelector('[data-fold="draw"]')); i++) await sleep(100);
+    const state = () => Object.fromEntries([...document.querySelectorAll('[data-fold]')].map((s) => [s.dataset.fold, {
+      open: s.querySelector('.fold-key').getAttribute('aria-expanded') === 'true', words: s.querySelector('.fold-title').textContent,
+      body: s.children.length > 1 && [...s.children].slice(1).some((c) => c.getBoundingClientRect().height > 0) }]));
+    const out = { first: state() };
+    document.querySelector('[data-fold="readings"] .fold-key').click();
+    document.querySelector('[data-fold="midi"] .fold-key').click();
+    // the private tier's CAPTURE and DRAW, built without React, fold the same (their rows are grids: hidden must win)
+    for (const k of ['capture', 'draw']) document.querySelector('[data-fold="' + k + '"] .fold-key')?.click();
+    await sleep(200);
+    out.flipped = state();
+    window.ring.machine.close();
+    await sleep(200);
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => document.querySelector('[data-fold="readings"] .fold-key'), 8000);
+    for (let i = 0; i < 30 && out.first.draw && !(document.querySelector('[data-fold="capture"]') && document.querySelector('[data-fold="draw"]')); i++) await sleep(100);
+    out.again = state();
+    out.kept = localStorage.getItem('deep-house.machine.folds');
+    out.midi = document.querySelector('[data-fold="midi"] .midi-switch, [data-fold="midi"] .midi-line') ? 'drawn' : 'none';
+    window.ring.machine.close();
+    return out;
+  `),
+  judge: (r) => {
+    const f = r.first, a = r.again;
+    const first = f.readings.open && f.readings.body && f.scenes.open && f.engine.open && !f.midi.open && !f.midi.body;
+    const flipped = !r.flipped.readings.open && !r.flipped.readings.body && r.flipped.midi.open && r.flipped.midi.body;
+    const kept = !a.readings.open && a.midi.open && a.readings.words === 'readings' && r.midi === 'drawn';
+    const tier = ['capture', 'draw'].filter((k) => r.first[k]);
+    const tierFolds = tier.every((k) => r.first[k].body && !r.flipped[k].open && !r.flipped[k].body && !a[k].open);
+    return {
+      ok: first && flipped && kept && tierFolds,
+      why: !first ? `at first: ${JSON.stringify(f)}` : !flipped || !tierFolds ? `after the presses: ${JSON.stringify(r.flipped)}` : `reopened: ${JSON.stringify(a)}, kept ${r.kept}, MIDI ${r.midi}`,
+      note: `readings, scenes and engine open and MIDI folded at first; a press on READINGS folded it into its header and one on MIDI opened it; `
+        + `both stood so when the view opened again (kept ${r.kept})${tier.length ? `; ${tier.join(' and ')} folded out of sight too` : ''}`,
+    };
+  },
+});
+
+// **MIDI clock out** (round machine-midi, PLAN-MIDI): with a stand-in for the browser's Web MIDI (headless Chromium
+// lists no port of its own; the lab's loopback reads a real one), the switch on, a Play from the top sends Start and
+// then 24 ticks a beat at the grid's tempo, each with its moment; a Pause sends Stop; a Play mid-theme sends the
+// pointer then Continue.
+SCENARIOS.push({
+  name: 'MIDI clock out: Start, 24 ticks a beat at the tempo playing, Stop on Pause, the pointer and Continue on Play mid-theme',
+  area: 'view',
+  query: 'v=2&seed=5',
+  quiet: true,
+  deadline: 90000,
+  page: body(`
+    const sent = [];
+    const port = { id: 'stand-in', name: 'stand-in', state: 'connected', send: (data, ts) => sent.push([ts ?? performance.now(), ...data]) };
+    navigator.requestMIDIAccess = async () => ({ outputs: new Map([['stand-in', port]]), inputs: new Map(), onstatechange: null });
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => document.querySelector('[data-fold="midi"] .fold-key'), 8000);
+    const fold = document.querySelector('[data-fold="midi"] .fold-key');
+    if (fold.getAttribute('aria-expanded') !== 'true') fold.click();
+    await waitFor(() => document.querySelector('.midi-switch'), 4000);
+    document.querySelector('.midi-switch').click();
+    const listed = await waitFor(() => document.querySelector('.midi-port[data-port="stand-in"]'), 4000);
+    window.ring.machine.close();
+    await started(8000);
+    await waitFor(() => ctl.playing && ctl.mix && ctl.mix.state.elapsed > 6, 20000);
+    const bpm = ctl.readout().gridBpm;
+    ctl.stop();
+    await sleep(800);
+    const n1 = sent.length;
+    await started(8000);
+    await waitFor(() => ctl.playing && ctl.mix, 20000);
+    await sleep(3000);
+    ctl.stop();
+    await sleep(500);
+    localStorage.removeItem('deep-house.midi');
+    return { listed: !!listed, bpm, first: sent.slice(0, n1), second: sent.slice(n1).filter((m) => m[1] !== 0xf8).map((m) => m.slice(1)) };
+  `),
+  judge: (r) => {
+    const kinds = r.first.filter((m) => m[1] !== 0xf8).map((m) => m[1]);
+    const ticks = r.first.filter((m) => m[1] === 0xf8).map((m) => m[0]);
+    const beats = [];
+    for (let i = 24; i < ticks.length; i += 24) beats.push(60000 / (ticks[i] - ticks[i - 24]));
+    const mid = beats.slice(2);
+    const rate = mid.length ? mid.reduce((a, b) => a + b, 0) / mid.length : 0;
+    const startFirst = r.first[0] && r.first[0][1] === 0xfa && ticks[0] - r.first[0][0] >= 0 && ticks[0] - r.first[0][0] < 20;
+    const stopLast = kinds[kinds.length - 1] === 0xfc && r.first[r.first.length - 1][1] === 0xfc;
+    const again = r.second.length >= 3 && r.second[0][0] === 0xf2 && r.second[1][0] === 0xfb && r.second[r.second.length - 1][0] === 0xfc;
+    const ok = r.listed && startFirst && stopLast && Math.abs(rate - r.bpm) < 0.5 && ticks.length > 200 && again;
+    return {
+      ok,
+      why: `listed ${r.listed}; first ${JSON.stringify(r.first.slice(0, 2))}; ${ticks.length} ticks at ${rate.toFixed(2)} bpm against ${r.bpm}; `
+        + `the last ${JSON.stringify(r.first[r.first.length - 1])}; again ${JSON.stringify(r.second)}`,
+      note: `Start ${(ticks[0] - r.first[0][0]).toFixed(1)} ms before the first of ${ticks.length} ticks at ${rate.toFixed(2)} bpm (the grid ${r.bpm}), Stop after `
+        + `the last; played again mid-theme: the pointer at sixteenth ${r.second[0] ? r.second[0][1] | (r.second[0][2] << 7) : '—'}, Continue, and Stop on Pause`,
+    };
+  },
+});
+
+// **MIDI clock out, read as the far end reads it** (round review-fix-midi, the review of 11-18): two stand-in ports;
+// a seek while playing, then the second port turned off and on again in the machine view. Each port's messages are
+// read in the order of their stamps, as Web MIDI delivers them: after the seek a Stop, the pointer and Continue in that
+// order (the Stop came after the pointer before: the drum machine stood stopped until Pause and Play), no tick between
+// a Stop and the Continue after it, and the port turned off hears Stop, the one turned on the pointer and Continue.
+SCENARIOS.push({
+  name: 'MIDI clock out in time order: a seek sends Stop, the pointer and Continue in that order, a destination turned off hears Stop and one turned on the pointer and Continue',
+  area: 'view',
+  query: 'v=2&seed=5',
+  quiet: true,
+  deadline: 90000,
+  page: body(`
+    const sent = { a: [], b: [] };
+    const port = (id) => ({ id, name: id, state: 'connected', send: (data, ts) => sent[id].push([ts ?? performance.now(), ...data]) });
+    navigator.requestMIDIAccess = async () => ({ outputs: new Map([['a', port('a')], ['b', port('b')]]), inputs: new Map(), onstatechange: null });
+    const open = async () => {
+      await bounded(window.ring.machine.open(), 12000);
+      await waitFor(() => document.querySelector('[data-fold="midi"] .fold-key'), 8000);
+      const fold = document.querySelector('[data-fold="midi"] .fold-key');
+      if (fold.getAttribute('aria-expanded') !== 'true') fold.click();
+      await waitFor(() => document.querySelector('.midi-switch'), 4000);
+    };
+    await open();
+    document.querySelector('.midi-switch').click();
+    await waitFor(() => document.querySelector('.midi-port[data-port="b"]'), 4000);
+    window.ring.machine.close();
+    await started(8000);
+    await waitFor(() => ctl.playing && ctl.mix && ctl.mix.state.elapsed > 5, 20000);
+    const seekAt = sent.a.length;
+    ctl.seekTo((ctl.mix.state.elapsed + 30) / ctl.readout().duration, true);
+    await sleep(2500);
+    await open();
+    const offAt = sent.b.length;
+    document.querySelector('.midi-port[data-port="b"]').click();
+    await sleep(1500);
+    document.querySelector('.midi-port[data-port="b"]').click();
+    await sleep(2500);
+    window.ring.machine.close();
+    ctl.stop();
+    await sleep(600);
+    localStorage.removeItem('deep-house.midi');
+    return { a: sent.a, b: sent.b, seekAt, offAt };
+  `),
+  judge: (r) => {
+    const name = { 0xfa: 'start', 0xfb: 'continue', 0xfc: 'stop', 0xf2: 'spp', 0xf8: 'clock' };
+    // the wire's order: by stamp, equal stamps as handed out; ticks heard while stopped between a Stop and the Continue
+    // after it (old ticks of a seek landing after the new place, or after the Stop) are counted
+    const read = (list) => {
+      const order = list.map((m, i) => [m, i]).sort((x, y) => x[0][0] - y[0][0] || x[1] - y[1]).map((x) => x[0]);
+      let running = false, stray = 0, beforeLast = false;
+      const said = [];
+      for (const m of order) {
+        const k = name[m[1]];
+        if (k === 'clock') { if (!running && said.length && said[said.length - 1] !== 'stop') stray++; continue; }
+        if (k === 'stop') beforeLast = running;
+        said.push(k);
+        if (k === 'start' || k === 'continue') running = true; else if (k === 'stop') running = false;
+      }
+      return { said: said.join(' '), running, beforeLast, stray };
+    };
+    const a = read(r.a), b = read(r.b);
+    const okA = a.said === 'start stop spp continue stop' && a.beforeLast && a.stray === 0;
+    const okB = b.said === 'start stop spp continue stop spp continue stop' && b.beforeLast;
+    return {
+      ok: okA && okB,
+      why: `a: ${a.said} (running before the last Stop ${a.beforeLast}, ticks between a pointer and its Continue ${a.stray}); b: ${b.said} (running before the last Stop ${b.beforeLast})`,
+      note: `the port left on, in stamp order: ${a.said}; the port turned off and on: ${b.said}; both running until Pause`,
+    };
+  },
+});
+
+// **A strip's Mute and Solo take its sound off the output, and keep doing so** (round machine-mute-names, his word
+// 11-11: *"lately I am having hard time to use Mute or Solo tools, it's not always working"*). Measured at the set's
+// own output, not the key's state. Three faults stood behind it, each with its own line here: a soloed strip went
+// silent a few seconds after the press (its channel was let go with the first note through it), the first press
+// left a held note already sounding playing to its end (seventeen seconds of pad at this theme), and a press stayed
+// on the instruments the strip played when it was pressed, so after Next the hats came back.
+const OUT_TAP = `
+  const c = ctl.state.ctx;
+  let acc = 0, n = 0;
+  const tap = c.createScriptProcessor(2048, 2, 2);
+  tap.onaudioprocess = (e) => { const L = e.inputBuffer.getChannelData(0), R = e.inputBuffer.getChannelData(1);
+    for (let i = 0; i < L.length; i++) { acc += (L[i] * L[i] + R[i] * R[i]) / 2; n++; } };
+  const sink = c.createGain(); sink.gain.value = 0;
+  ctl.mix.out.connect(tap); tap.connect(sink); sink.connect(c.destination);
+  const unTap = () => { try { ctl.mix.out.disconnect(tap); } catch (e) {} tap.onaudioprocess = null; };
+  const level = async (ms) => { acc = 0; n = 0; await sleep(ms); return n ? +(10 * Math.log10(Math.max(1e-20, acc / n))).toFixed(1) : null; };
+  const pressKey = (part, kind) => { const k = stripKey(part, kind); if (k) k.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return !!k; };
+`;
+SCENARIOS.push({
+  name: 'a strip\'s Solo and Mute take the sound off the output: the first press reaches a held pad already sounding, and a soloed strip still sounds long after the press',
+  area: 'view',
+  // a theme whose held pad is struck at its first bar and holds seventeen seconds
+  query: 'seed=1&v=2&theme=16',
+  quiet: true,
+  deadline: 90000,
+  page: body(`
+    await started(8000);
+    await waitFor(() => ctl.playing && ctl.mix && ctl.mix.state.elapsed > 1.5, 15000);
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => stripKey('kick', 'Solo'), 8000);
+    ${OUT_TAP}
+    const out = { open: await level(1000) };
+    // everything off with the first press: the kick soloed and muted, while the pad struck before it still sounds
+    out.pressed = pressKey('kick', 'Solo') && pressKey('kick', 'Mute');
+    out.mixed = JSON.stringify(ctl.sourceMix);
+    await sleep(3500);
+    out.off = await level(2000);
+    // the kick alone, and still there after the first notes through its channel have let go (a note's 4 s margin)
+    pressKey('kick', 'Mute');
+    await sleep(6500);
+    const kick = stripLane('kick').playing;
+    const b0 = ctl.readout().bar;
+    out.alone = await level(2500);
+    const b1 = ctl.readout().bar;
+    out.kicks = ctl.mix.record.program.events.filter((e) => kick.includes(e.voice) && e.bar >= b0 && e.bar <= b1).length;
+    pressKey('kick', 'Solo');
+    out.clean = !ctl.sourceMixOn;
+    unTap();
+    window.ring.machine.close();
+    ctl.stop();
+    await sleep(300);
+    return out;
+  `),
+  judge: (r) => ({
+    ok: r.pressed && r.off !== null && r.off < -60 && r.alone !== null && r.alone > -45 && r.kicks > 0 && r.clean,
+    why: !r.pressed ? 'the kick strip\'s keys were not found' : `the output read ${r.open} dB open, ${r.off} dB with the kick soloed and muted (${r.mixed}), `
+      + `${r.alone} dB with the kick soloed over ${r.kicks} kicks, and the desk ${r.clean ? 'was' : 'was not'} clean after`,
+    note: `everything off by the first press read ${r.off} dB with the pad struck before it (the set ${r.open} dB); the kick soloed `
+      + `read ${r.alone} dB ten seconds after the press, over ${r.kicks} kicks`,
+  }),
+});
+
+SCENARIOS.push({
+  name: 'a strip\'s Mute follows the strip to the next theme: the hats muted before Next are the next theme\'s hats, the key still lit',
+  area: 'view',
+  // theme 3 plays the closed and the open hat, theme 4 a loose hat and the open one
+  query: 'v=2&seed=5&theme=2',
+  quiet: true,
+  deadline: 90000,
+  page: body(`
+    await started(8000);
+    await waitFor(() => ctl.playing && ctl.mix && ctl.mix.state.elapsed > 1, 15000);
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => stripKey('hats', 'Mute'), 8000);
+    // the hats' strip, and every part it stood for when it was pressed (the closed and the open hats' lanes are one
+    // strip where they play the same two hats): the press follows each of them
+    const parts = stripLane('hats').shown.strip.replace(/^part:/, '').split('+');
+    const hats = () => [...new Set(parts.flatMap((p) => stripLane(p) ? stripLane(p).playing : []))].sort();
+    const key = () => stripKey('hats', 'Mute');
+    const from = ctl.readout().mix.themeNumber;
+    const out = { before: hats() };
+    key().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(300);
+    out.muted = ctl.sourceMix.mute.slice().sort();
+    window.ring.skip();
+    out.arrived = await waitFor(() => ctl.readout().mix.themeNumber === from + 1 && !ctl.mix.playingOut, 40000);
+    await sleep(500);
+    out.after = hats();
+    out.mutedAfter = ctl.sourceMix.mute.slice().sort();
+    out.lit = key() && key().getAttribute('aria-pressed');
+    key().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(200);
+    out.clean = !ctl.sourceMixOn;
+    window.ring.machine.close();
+    ctl.stop();
+    await sleep(300);
+    return out;
+  `),
+  judge: (r) => ({
+    ok: r.arrived && r.before.join() !== r.after.join() && r.muted.join() === r.before.join() && r.mutedAfter.join() === r.after.join() && r.lit === 'true' && r.clean,
+    why: !r.arrived ? 'Next did not land on the next theme' : `the hats were ${r.before.join('+')} (muted ${r.muted.join('+')}) and after Next ${r.after.join('+')} `
+      + `(muted ${r.mutedAfter.join('+') || 'nothing'}), the key ${r.lit === 'true' ? 'lit' : 'dark'}, and the desk ${r.clean ? 'clean' : 'not clean'} after the second press`,
+    note: `Mute on the hats (${r.before.join('+')}) became Mute on the next theme's hats (${r.after.join('+')}) with the key lit, and a second press left the desk clean`,
+  }),
+});
+
+// **The desk follows the set with the view closed and the page hidden** (the 11-18 review): the closed view's follow
+// ran off the frames, and a locked phone or a background tab draws none, so a playlist's next theme played the hats a
+// Mute was pressed on unmuted until the screen came on. Here the page is made hidden as the hidden-face row makes it
+// (the document says so, no frame is drawn) with the view closed; Next brings theme 4's hats, and the mute has to
+// reach them off the mix's own tick, before the page shows again.
+SCENARIOS.push({
+  name: 'with the machine view closed and the page hidden, a strip\'s Mute follows the strip to the next theme off the mix\'s own tick',
+  area: 'view',
+  // theme 3 plays the closed and the open hat, theme 4 a loose hat and the open one
+  query: 'v=2&seed=5&theme=2',
+  quiet: true,
+  deadline: 90000,
+  page: body(`
+    await started(8000);
+    await waitFor(() => ctl.playing && ctl.mix && ctl.mix.state.elapsed > 1, 15000);
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => stripKey('hats', 'Mute'), 8000);
+    const parts = stripLane('hats').shown.strip.replace(/^part:/, '').split('+');
+    const hats = () => [...new Set(parts.flatMap((p) => stripLane(p) ? stripLane(p).playing : []))].sort();
+    const from = ctl.mix.state.themeIndex;
+    const out = { before: hats() };
+    stripKey('hats', 'Mute').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(300);
+    out.muted = ctl.sourceMix.mute.slice().sort();
+    window.ring.machine.close();
+    await sleep(300);
+    const raf = window.requestAnimationFrame;
+    window.requestAnimationFrame = () => 0;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    try {
+      await sleep(300);
+      ctl.mix.skip();
+      out.arrived = await waitFor(() => ctl.mix && ctl.mix.state.themeIndex === from + 1 && !ctl.mix.playingOut, 40000);
+      await sleep(1000);
+      out.hidden = ctl.sourceMix.mute.slice().sort();
+    } finally {
+      delete document.hidden;
+      delete document.visibilityState;
+      window.requestAnimationFrame = raf;
+      document.dispatchEvent(new Event('visibilitychange'));
+    }
+    // what theme 4's hats are, read off the view opened again
+    await bounded(window.ring.machine.open(), 12000);
+    await waitFor(() => stripKey('hats', 'Mute') && stripLane(parts[0]), 8000);
+    await sleep(300);
+    out.after = hats();
+    const reset = document.querySelector('[role="button"][aria-label="Reset the desk"]');
+    if (reset) reset.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(200);
+    out.clean = !ctl.sourceMixOn && localStorage.getItem('deep-house.machine.desk') === null;
+    window.ring.machine.close();
+    ctl.stop();
+    await sleep(300);
+    return out;
+  `),
+  judge: (r) => ({
+    ok: r.arrived && r.before.join() !== r.after.join() && r.muted.join() === r.before.join() && r.hidden.join() === r.after.join() && r.clean,
+    why: !r.arrived ? 'Next did not land on the next theme while the page was hidden' : `the hats were ${r.before.join('+')} (muted ${r.muted.join('+')}); `
+      + `hidden, after Next, muted ${r.hidden.join('+') || 'nothing'} where theme 4's hats are ${r.after.join('+')}; RESET left the desk ${r.clean ? 'clean' : 'not clean'}`,
+    note: `with the view closed and the page hidden, Mute on the hats (${r.before.join('+')}) became Mute on the next theme's hats (${r.after.join('+')}) before the page showed again; RESET left the desk and the store clean`,
   }),
 });
 
@@ -8277,7 +8916,9 @@ SCENARIOS.push({
   area: 'view',
   query: 'v=2&seed=1',
   page: body(OPEN_VIEW + `
-    const rows = [...document.querySelectorAll('#machine [data-box^="lane:"]')];
+    // every strip that plays (a frame's line of the parts not playing has no keys, \`machine/plain.ts\`)
+    const rows = [...document.querySelectorAll('#machine [data-box^="lane:"]')].filter((g) => !g.getAttribute('data-box').startsWith('lane:rest-'));
+    const want = window.ring.machine.snapshot().lanes.filter((l) => !l.shown.rest).length;
     const strips = [];
     let overlap = 0, nearest = Infinity, twoAtOnce = 0;
     for (const row of rows) {
@@ -8303,11 +8944,12 @@ SCENARIOS.push({
     const sig = (keys) => keys.map((k) => k.name + '@' + Math.round(k.x) + '/' + Math.round(k.w) + 'x' + Math.round(k.h)).join(' ');
     const same = strips.every((k) => sig(k) === sig(strips[0]));
     window.ring.machine.close(); ctl.stop();
-    return { strips: strips.length, keys: strips[0] ? strips[0].length : 0, overlap, nearest: Math.round(nearest * 10) / 10, twoAtOnce, same, sig: strips[0] ? sig(strips[0]) : '' };
+    return { want, strips: strips.length, keys: strips[0] ? strips[0].length : 0, overlap, nearest: Math.round(nearest * 10) / 10, twoAtOnce, same, sig: strips[0] ? sig(strips[0]) : '' };
   `),
+  // (seed 1's first theme drew 13 lane rows; as parts it draws 7 strips and the not-playing lines: every strip is held)
   judge: (r) => ({
-    ok: r.strips >= 10 && r.keys === 3 && !r.overlap && r.nearest >= 6 && !r.twoAtOnce && r.same,
-    why: `${r.strips} strips of ${r.keys} keys: ${r.overlap} overlaps, the nearest two ${r.nearest} px apart, ${r.twoAtOnce} edge points hit another key, all alike ${r.same} (${r.sig})`,
+    ok: r.strips === r.want && r.strips >= 6 && r.keys === 3 && !r.overlap && r.nearest >= 6 && !r.twoAtOnce && r.same,
+    why: `${r.strips} strips of ${r.keys} keys (of ${r.want} playing): ${r.overlap} overlaps, the nearest two ${r.nearest} px apart, ${r.twoAtOnce} edge points hit another key, all alike ${r.same} (${r.sig})`,
     note: `${r.strips} source strips carry the same three keys (${r.sig}); no two touch, the nearest are ${r.nearest} px apart, and a finger on any edge of one is on that one`,
   }),
 });
@@ -8392,9 +9034,9 @@ SCENARIOS.push({
     return { label, voice, seen, shown, desk, open, after, last: lines.length ? lines[lines.length - 1].what : '' };
   `),
   judge: (r) => ({
-    ok: r.seen.join(',') === '100,101,102,103,102,101,100,99,98' && r.shown === '98 %' && r.desk === 8 && r.open && !r.after.on,
+    ok: r.seen.join(',') === '100,101,102,103,102,101,100,99,98' && r.shown === '98 %' && r.desk === 8 && r.open && r.after.on,
     why: `${r.voice} went ${r.seen.join(' → ')} and reads ${r.shown}; ${r.desk} desk lines; the popover open ${r.open}; after the close the mixer is on ${r.after.on}`,
-    note: `the + and − of ${r.label}'s popover took ${r.voice} ${r.seen.join(' → ')} %, one percent a press, with the popover open throughout and one ledger line a press ("${r.last}"); the close took the mixer out`,
+    note: `the + and − of ${r.label}'s popover took ${r.voice} ${r.seen.join(' → ')} %, one percent a press, with the popover open throughout and one ledger line a press ("${r.last}"); the close kept the level (round machine-midi: the setup stays until RESET)`,
   }),
 });
 
@@ -8457,7 +9099,7 @@ SCENARIOS.push({
 });
 
 SCENARIOS.push({
-  name: 'a device line is a setter: the reese\'s cutoffHz moves a step a press for its next note, one desk line a press, the row key puts it back, and the view closing lets it go',
+  name: 'a device line is a setter: the reese\'s cutoffHz moves a step a press for its next note, one desk line a press, the row key puts it back, and the view closing keeps it',
   area: 'view',
   query: 'v=2&seed=6&spell=em:0.92,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&t=158',
   page: body(OPEN_VIEW + `
@@ -8513,7 +9155,7 @@ SCENARIOS.push({
     const at2 = valueOf();
     const back = desk().slice(lines1).map((e) => e.what);
     const unmoved = !line().classList.contains('moved');
-    // moved again, then the view closes: the next open reads the row
+    // moved again, then the view closes: the next open reads the move (round machine-midi: the setup stays until RESET)
     pop.querySelector('.desk-device-set button[aria-label="cutoffHz up a step"]').click();
     await sleep(100);
     const before = valueOf();
@@ -8531,10 +9173,10 @@ SCENARIOS.push({
     ok: r.found && r.settable >= 10 && r.opened === 1 && r.at1 !== r.at0 && r.moved && r.said.length === 3
       && r.said.every((w) => new RegExp('^' + r.voice + "'s cutoffHz went to [\\d.]+ Hz \\(the row's " + r.at0.replace(/[.]/g, '\\.') + '\\)$').test(w))
       && !!r.reading && r.openAfter === 1 && r.at2 === r.at0 && r.unmoved && r.back.length === 1 && /went back to the row$/.test(r.back[0])
-      && r.before !== r.at0 && r.after === r.at0,
+      && r.before !== r.at0 && r.after === r.before,
     why: r.found ? `${r.label}/${r.voice}: ${r.settable} settable lines and ${r.readOnly} readings; cutoffHz ${r.at0} → ${r.at1} after three presses (moved ${r.moved}, ${r.opened} line open), lines ${JSON.stringify(r.said)}, the box reads ${JSON.stringify(r.reading)}; `
       + `a second line opened left ${r.openAfter} open; the row key put it at ${r.at2} (unmoved ${r.unmoved}, ${JSON.stringify(r.back)}); moved to ${r.before} and the view closed, it reopened at ${r.after}` : 'no strip of the half-time spell held a reese',
-    note: `on seed 6 at the half-time spell the ${r.label} strip's device moved ${r.voice}'s cutoffHz ${r.at0} → ${r.at1} in three presses of +, one ledger line a press ("${(r.said || [])[0]}"), the lane's box reading it raw; the row key put it back with one line, and closing the view let the move go`,
+    note: `on seed 6 at the half-time spell the ${r.label} strip's device moved ${r.voice}'s cutoffHz ${r.at0} → ${r.at1} in three presses of +, one ledger line a press ("${(r.said || [])[0]}"), the lane's box reading it raw; the row key put it back with one line, and a move made before closing the view was there when it opened again`,
   }),
 });
 
@@ -8705,7 +9347,7 @@ SCENARIOS.push({
 });
 
 SCENARIOS.push({
-  name: 'a stage line is a setter: the bass drive\'s blend moves live a step a press, one desk line a press, the duck under the knock deepens from the next kick, the room key puts each back, and the view closing lets them go',
+  name: 'a stage line is a setter: the bass drive\'s blend moves live a step a press, one desk line a press, the duck under the knock deepens from the next kick, the room key puts each back, and the view closing keeps them',
   area: 'view',
   query: 'v=2&seed=6&spell=em:0.92,ti:0.90,ze:0.25,ro:0.85,ve:0.15,sp:0.10,lo:0.80&t=158',
   page: body(OPEN_VIEW + `
@@ -8764,7 +9406,7 @@ SCENARIOS.push({
     const shaped = floor();
     const duckSaid = desk().slice(lines2).map((e) => e.what);
     const duckNote = record().graph.describe().nodes.find((n) => n.id === 'duckLow').note;
-    // moved again, then the view closes: the next open reads the room
+    // moved again, then the view closes: the next open reads the move (round machine-midi: the setup stays until RESET)
     await closePop();
     const drive2 = await openBox('BASS DRIVE');
     line('the bass drive', 'blend').click();
@@ -8785,15 +9427,17 @@ SCENARIOS.push({
   `),
   judge: (r) => ({
     ok: r.found && r.settable >= 8 && r.wobble.beats === '2' && r.wobble.depth === '0.5' && r.wobble.live && r.side.waits && r.side.mark === 'next theme'
-      && r.blend0 === '0.45' && r.opened === 1 && r.blend1 !== r.blend0 && r.moved && r.said.length === 3
-      && r.said.every((w) => /^the bass drive's blend went to [\d.]+ \(the room's 0\.45\)$/.test(w)) && r.note1 !== r.note0 && !!r.reading
-      && r.blend2 === '0.45' && r.back.length === 1 && /went back to the room$/.test(r.back[0])
+      // (the room's blend read off the room and not written here: the Root ladder sets the copy's blend by Root, 0.45 before
+      // it and 0.552 at this link's Root 0.85, and what the row proves is the setter, not the room's number)
+      && /^0\.\d+$/.test(r.blend0) && r.opened === 1 && r.blend1 !== r.blend0 && r.moved && r.said.length === 3
+      && r.said.every((w) => w.startsWith("the bass drive's blend went to ") && w.endsWith(` (the room's ${r.blend0})`)) && r.note1 !== r.note0 && !!r.reading
+      && r.blend2 === r.blend0 && r.back.length === 1 && /went back to the room$/.test(r.back[0])
       && r.depth0 === '-5 dB' && r.depth1 !== r.depth0 && r.shaped < -5.5 && r.duckSaid.length === 8 && /^the low duck's lowDepthDb went to /.test(r.duckSaid[0]) && /-[56]\.?\d* dB/.test(r.duckNote)
-      && r.before !== '0.45' && /-6\.94 dB/.test(r.after.note) && Math.abs(r.after.floor + 5) < 0.01 && r.reopened === '0.45',
+      && r.before !== r.blend0 && Math.abs(r.after.floor + 5) > 0.01 && r.reopened === r.before,
     why: r.found ? `${r.settable} settable lines; wobble ${JSON.stringify(r.wobble)}, side ${JSON.stringify(r.side)}; blend ${r.blend0} → ${r.blend1} (moved ${r.moved}, ${r.opened} open), lines ${JSON.stringify(r.said)}, the note "${r.note0}" → "${r.note1}", the box reads ${JSON.stringify(r.reading)}; `
       + `the room key put it at ${r.blend2} (${JSON.stringify(r.back)}); the low duck ${r.depth0} → ${r.depth1}, the record's shape at ${r.shaped} dB, ${r.duckSaid.length} lines, the box "${r.duckNote}"; moved to ${r.before} and the view closed: ${JSON.stringify(r.after)}, reopened at ${r.reopened}` : 'no BASS DRIVE key on the half-time spell',
     note: `on seed 6 at the half-time spell the BASS DRIVE box moved the copy's blend ${r.blend0} → ${r.blend1} in three presses, live ("${r.note1}"), one ledger line a press; the wobble's two beats and 0.5 live, the copy's feed marked for the next theme; `
-      + `DUCK LOW went ${r.depth0} → ${r.depth1} and the record's own shape to ${r.shaped} dB; the room keys and the view closing put both back`,
+      + `DUCK LOW went ${r.depth0} → ${r.depth1} and the record's own shape to ${r.shaped} dB; the room keys put both back, and the view closed kept a move made before it`,
   }),
 });
 
@@ -8838,7 +9482,7 @@ SCENARIOS.push({
     await closePop();
     // (3) the hats muted, on their strip's M
     const hats = snap().lanes.find((l) => l.playing.some((v) => /^hat/i.test(v)));
-    const mute = hats ? document.querySelector('#machine [role="button"][aria-label="Mute ' + hats.id + '"]') : null;
+    const mute = hats ? document.querySelector('#machine [data-box="lane:' + hats.id + '"] [role="button"][aria-label^="Mute "]') : null;
     if (mute) { mute.scrollIntoView({ block: 'center' }); mute.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
     await sleep(150);
     // (4) the master's air leant up a decibel
@@ -9072,8 +9716,10 @@ SCENARIOS.push({
       const L = new Float32Array(frames), R = new Float32Array(frames);
       for (let i = 0, at = 44; i < frames; i++) for (let c = 0; c < 2; c++, at += 3) { let v = buf[at] | (buf[at + 1] << 8) | (buf[at + 2] << 16); if (v & 0x800000) v -= 0x1000000; (c ? R : L)[i] = v / 8388608; }
       const ceiling = JSON.parse(fs.readFileSync(new URL('./scenes.json', import.meta.url), 'utf8')).gates.truePeakCeilingDbTP;
+      // the TXT whole: one line on the public address, pasted into a SoundCloud description as it is (review-fix-capture)
+      const said = txt ? fs.readFileSync(txt.path, 'utf8') : '';
       return { ...r, names: files.map((f) => f.name), bytes: buf.length, sameBytes: buf.length === r.wav.bytes, truePeak: meter.truePeak([L, R]), ceiling,
-        link: txt ? fs.readFileSync(txt.path, 'utf8').split('\n')[0] : '' };
+        txt: said, link: said.split('\n')[0].replace(/^Listen to the track live in the machine at /, '') };
     } finally { await own.close(); }
   },
   judge: (r) => {
@@ -9085,14 +9731,15 @@ SCENARIOS.push({
     const ok = r.press.ok === true && !r.press.stopped && r.wav.ch === 2 && r.wav.rate === 48000 && r.wav.bits === 24 && r.sameBytes && lengthOk
       && r.truePeak <= r.ceiling && r.againstSuite.worst <= tol
       && r.names.includes('deep-house-1-t1-v2.wav') && r.names.includes('deep-house-1-t1-v2.txt')
+      && /^Listen to the track live in the machine at https:\/\/deephouse\.audio\/\?\S+\n$/.test(r.txt)
       && /[?&]seed=1&v=2(&|$)/.test(r.link) && !/[?&]theme=/.test(r.link) /* K34 */ && !/[?&]bar=/.test(r.link) && /^recorded seed 1 theme 1 house-v2 — \d+:\d\d in \d+ s$/.test(r.press.line);
     return {
       ok,
       why: `pressed: ${JSON.stringify(r.press)}; the file ${JSON.stringify(r.wav)} (${r.bytes} bytes downloaded, the same as the page's ${r.sameBytes}) against the plan ${JSON.stringify(r.plan)}; `
-        + `true peak ${r.truePeak} dBTP against ${r.ceiling}; the first ${r.bars} bars against the suite's window ${JSON.stringify(r.againstSuite)} with the floor ${JSON.stringify(r.floor)} (tolerance ${tol}); names ${r.names.join(', ')}; link ${r.link}`,
+        + `true peak ${r.truePeak} dBTP against ${r.ceiling}; the first ${r.bars} bars against the suite's window ${JSON.stringify(r.againstSuite)} with the floor ${JSON.stringify(r.floor)} (tolerance ${tol}); names ${r.names.join(', ')}; the TXT ${JSON.stringify(r.txt)}`,
       note: `"${r.press.line}": ${r.wav.seconds.toFixed(2)} s at 48 kHz, 24-bit — the timer's ${r.plan.timer.toFixed(2)} s and the plan's four-second tail, to the sample — `
         + `true peak ${r.truePeak} dBTP under the ${r.ceiling} dBTP ceiling, its first ${r.bars} bars the suite's own window to ${r.againstSuite.worst.toExponential(2)} (two renders of that window differ by ${r.floor.worst.toExponential(2)}), `
-        + `with ${r.names.join(' and ')} downloaded and the link ${r.link.replace(/^https?:\/\/[^?]*/, '')}; the set played on its own mix at every one of ${r.press.looks} looks (${r.press.late} notes late)`,
+        + `with ${r.names.join(' and ')} downloaded and the TXT one line, "${r.txt.trim()}"; the set played on its own mix at every one of ${r.press.looks} looks (${r.press.late} notes late)`,
     };
   },
 });
@@ -9229,7 +9876,7 @@ const judgeFill = (f) => {
 // section; call its header CAPTURE, both buttons inside"*, and his picture of
 // the video key wrapping to two lines).
 SCENARIOS.push({
-  name: 'the capture block stands above ENGINE with its two keys the same size on one line, at 1440 and on a phone, and not at all in a release build',
+  name: 'the capture block stands above ENGINE with its three keys the same size on one line, at 1440 and on a phone, and not at all in a release build',
   area: 'view',
   query: 'v=2&seed=1',
   drive: async (page) => {
@@ -9247,8 +9894,9 @@ SCENARIOS.push({
             const h = block.querySelector('h2'), eh = engine.querySelector('h2');
             const keys = [...block.querySelectorAll('.record-tools button')].map((b) => { const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), over: b.scrollWidth > b.clientWidth + 1, text: b.textContent.trim() }; });
             Object.assign(res, { title: h.textContent.trim(), titleH: Math.round(h.getBoundingClientRect().height), engineH: Math.round(eh.getBoundingClientRect().height),
-              // above ENGINE in its stack: only the desk's own blocks between (DRAW, round D1; SCENES, round D3)
-              between: (() => { const out = []; for (let n = slot.nextElementSibling; n && n !== engine; n = n.nextElementSibling) out.push(n.getAttribute('data-slot') || n.className); return out; })(),
+              // above ENGINE in its stack: only the desk's own blocks between (DRAW, round D1; SCENES, round D3; MIDI, round
+              // machine-midi), each by its block class and not its fold's state
+              between: (() => { const out = []; for (let n = slot.nextElementSibling; n && n !== engine; n = n.nextElementSibling) out.push(n.getAttribute('data-slot') || n.className.split(' ')[0]); return out; })(),
               above: block.getBoundingClientRect().bottom <= engine.getBoundingClientRect().top + 1,
               sameColumn: !!block.closest('.pane.side'), keys });
           }
@@ -9262,14 +9910,121 @@ SCENARIOS.push({
   judge: (r) => {
     const d = r.desktop, p = r.phone;
     if (!d.block && !p.block) return { ok: d.slot && d.slotEmpty && !d.handle && p.slotEmpty, why: JSON.stringify(r), note: 'this build is the release tier: the slot above ENGINE is empty and there is no capture handle' };
-    // re-pinned (release-gates, 10-29): DRAW (D1) and SCENES (D3) stand between CAPTURE and ENGINE by view.tsx's own slots
-    const good = (x) => x.block && x.title.toLowerCase() === 'capture' && x.titleH === x.engineH && x.above && x.between.join() === 'draw,scenes' && x.sameColumn && x.keys.length === 2
-      && x.keys.every((k) => !k.over && k.h === x.keys[0].h && k.h <= 32) && Math.abs(x.keys[0].w - x.keys[1].w) <= 1;
+    // re-pinned (release-gates, 10-29): DRAW (D1) and SCENES (D3) stand between CAPTURE and ENGINE by view.tsx's own slots;
+    // MIDI (machine-midi, 11-16) joined them, under SCENES. Re-pinned (review-fix-capture, 11-18): the PNG key (11-17)
+    // is the block's third key, WAV, video, PNG, on the one line; the row still counted two and was red since
+    const good = (x) => x.block && x.title.toLowerCase() === 'capture' && x.titleH === x.engineH && x.above && x.between.join() === 'draw,scenes,midi-block' && x.sameColumn
+      && x.keys.map((k) => k.text).join() === 'WAV,video,PNG'
+      && x.keys.every((k) => !k.over && k.h === x.keys[0].h && k.h <= 32 && Math.abs(k.w - x.keys[0].w) <= 1);
     return {
       ok: good(d) && good(p),
       why: `desktop ${JSON.stringify(d)}; phone ${JSON.stringify(p)}`,
-      note: `CAPTURE stands above ENGINE in the left column, DRAW and SCENES between them, its header ${d.titleH} px as ENGINE's is, its keys "${d.keys.map((k) => k.text).join('" and "')}" ${d.keys[0].w} × ${d.keys[0].h} at 1440 and ${p.keys[0].w} × ${p.keys[0].h} on a phone, each on one line`,
+      note: `CAPTURE stands above ENGINE in the left column, DRAW, SCENES and MIDI between them, its header ${d.titleH} px as ENGINE's is, its keys "${d.keys.map((k) => k.text).join('" and "')}" ${d.keys[0].w} × ${d.keys[0].h} at 1440 and ${p.keys[0].w} × ${p.keys[0].h} on a phone, each on one line`,
     };
+  },
+});
+
+// **The track or its playlist** (round capture-playlist, his word 11-16: *"some UI to choose either record current
+// track or the whole playlist (if a track selected is in playlist)"*): the pair stands above the keys only while the
+// ring plays a playlist's track (a first run's featured playlist here); the playlist chosen, the line names it, its
+// tracks and its length, the WAV key is the playlist's and the video key a track's only; the choice is kept, and a
+// seed link (no playlist) shows no pair and its WAV key records the theme as before.
+SCENARIOS.push({
+  name: 'CAPTURE offers the track or its playlist only while the ring plays a playlist\'s track: the playlist chosen, the line names it and its length, the WAV key is the playlist\'s and the video key off; kept, and absent on a seed link',
+  area: 'view',
+  deadline: 150000,
+  drive: async (page) => {
+    const READ = `const read = () => {
+      const what = document.querySelector('#machine .record-what');
+      const keys = [...document.querySelectorAll('#machine .record-tools > button')];
+      return { what: !!what, pair: what ? [...what.querySelectorAll('button')].map((b) => ({ text: b.textContent.trim(), on: b.getAttribute('aria-pressed') })) : [],
+        wav: keys[0] ? keys[0].getAttribute('aria-label') : null, video: keys[1] ? keys[1].disabled : null, keys: keys.length,
+        line: (document.querySelector('#machine .record-line') || {}).textContent || '' };
+    };`;
+    const own = await featFresh(page, {});
+    try {
+      const list = await own.page.evaluate(body(READ + OPEN_VIEW + `
+        await waitFor(() => document.querySelector('#machine .capture-block .record-tools button'), 4000);
+        if (!window.deepHouseRecord) { window.ring.machine.close(); ctl.stop(); return { absent: true }; }
+        await waitFor(() => document.querySelector('#machine .record-what'), 4000);
+        const first = read();
+        document.querySelectorAll('#machine .record-what button')[1].click();
+        await waitFor(() => /\\d+:\\d\\d$/.test(document.querySelector('#machine .record-line').textContent), 30000);
+        const chosen = read();
+        let kept = null; try { kept = localStorage.getItem('deephouse.capture.what'); } catch (e) { /* none */ }
+        window.ring.machine.close(); ctl.stop();
+        return { first, chosen, kept };
+      `));
+      if (list.absent) return list;
+      await own.page.goto(own.page.url().replace(/\?.*$/, '?out=silent&v=2&seed=1'), { waitUntil: 'networkidle', timeout: 30000 });
+      await own.page.waitForFunction(() => window.ring && window.deepHouse, null, { timeout: 20000 });
+      const seed = await own.page.evaluate(body(READ + OPEN_VIEW + `
+        await waitFor(() => document.querySelector('#machine .capture-block .record-tools button'), 4000);
+        await sleep(1500);
+        const r = read();
+        window.ring.machine.close(); ctl.stop();
+        return r;
+      `));
+      return { ...list, seed };
+    } finally { await own.close(); }
+  },
+  judge: (r) => {
+    if (r.absent) return { ok: true, note: 'this build is the release tier: no capture block' };
+    const f = FEATURED[0], n = f.links.length, bad = [];
+    const pair = (x) => x.pair.map((b) => `${b.text}:${b.on}`).join(' ');
+    if (!r.first.what || pair(r.first) !== 'track:true playlist:false') bad.push(`a first run's capture block shows "${pair(r.first)}", not track chosen beside playlist`);
+    if (r.first.wav !== 'Record the whole theme as a WAV' || r.first.keys !== 3) bad.push(`with the track chosen the WAV key is "${r.first.wav}" (${r.first.keys} keys)`);
+    if (pair(r.chosen) !== 'track:false playlist:true') bad.push(`the playlist pressed reads "${pair(r.chosen)}"`);
+    if (!new RegExp(`^${f.name} · ${n} tracks · \\d+:\\d\\d$`).test(r.chosen.line)) bad.push(`the line says "${r.chosen.line}", not ${f.name}, its ${n} tracks and its length`);
+    if (r.chosen.wav !== 'Record the whole playlist as a WAV') bad.push(`the WAV key is "${r.chosen.wav}" with the playlist chosen`);
+    if (r.chosen.video !== true) bad.push('the video key stays live with the playlist chosen');
+    if (r.kept !== 'playlist') bad.push(`the choice is kept as ${r.kept}`);
+    if (r.seed.what || r.seed.wav !== 'Record the whole theme as a WAV') bad.push(`on a seed link the block shows a pair (${r.seed.what}) and the WAV key "${r.seed.wav}"`);
+    return { ok: !bad.length, why: bad.join('; ') || JSON.stringify(r),
+      note: `a first run's track (${f.name}) shows the pair "${pair(r.first)}"; playlist pressed: "${r.chosen.line}", the WAV key "${r.chosen.wav}", the video key off; kept as "${r.kept}"; a seed link shows no pair and its WAV key reads "${r.seed.wav}"` };
+  },
+});
+
+// **The playlist's record under way** (round capture-playlist): the WAV key, the playlist chosen, fills across the
+// whole playlist with the track it is on in the line (track n of m, about how long is left), and a second press
+// cancels it at once, the key empty and the page free to record again.
+SCENARIOS.push({
+  name: 'the WAV key records the playlist with its line on the track it renders, "track k of n", filling; a second press cancels it and frees the page',
+  area: 'view',
+  deadline: 150000,
+  drive: async (page) => {
+    const own = await featFresh(page, {});
+    try {
+      return await own.page.evaluate(body(OPEN_VIEW + `
+        await waitFor(() => document.querySelector('#machine .capture-block .record-tools button'), 4000);
+        if (!window.deepHouseRecord) { window.ring.machine.close(); ctl.stop(); return { absent: true }; }
+        await waitFor(() => document.querySelector('#machine .record-what'), 4000);
+        document.querySelectorAll('#machine .record-what button')[1].click();
+        await waitFor(() => /\\d+:\\d\\d$/.test(document.querySelector('#machine .record-line').textContent), 30000);
+        const wav = document.querySelector('#machine .record-tools > button');
+        wav.click();
+        const fill = () => +wav.querySelector('rect.fill').getAttribute('data-p');
+        await waitFor(() => fill() > 0.001 && /^track \\d+ of \\d+ · /.test(document.querySelector('#machine .record-line').textContent), 60000);
+        const during = { line: document.querySelector('#machine .record-line').textContent, fill: fill(), label: wav.getAttribute('aria-label'), pairOff: [...document.querySelectorAll('#machine .record-what button')].every((b) => b.disabled) };
+        const t0 = performance.now();
+        wav.click();
+        await waitFor(() => window.deepHouseRecord.wavJob.get().phase === 'cancelled', 15000);
+        const after = { ms: Math.round(performance.now() - t0), line: document.querySelector('#machine .record-line').textContent, fill: fill(), busy: ctl.state.render.busy, disabled: wav.disabled };
+        window.ring.machine.close(); ctl.stop();
+        return { during, after };
+      `));
+    } finally { await own.close(); }
+  },
+  judge: (r) => {
+    if (r.absent) return { ok: true, note: 'this build is the release tier: no capture block' };
+    const n = FEATURED[0].links.length, bad = [];
+    if (!new RegExp(`^track \\d+ of ${n} · \\d+ % · \\d+:\\d\\d`).test(r.during.line)) bad.push(`the line under way says "${r.during.line}"`);
+    if (!(r.during.fill > 0)) bad.push('the key never filled');
+    if (r.during.label !== 'Cancel the WAV recording') bad.push(`the key under way reads "${r.during.label}"`);
+    if (!r.during.pairOff) bad.push('the pair stays live while the playlist records');
+    if (r.after.fill !== 0 || r.after.busy || r.after.disabled || r.after.line !== 'record: cancelled') bad.push(`after the cancel: ${JSON.stringify(r.after)}`);
+    return { ok: !bad.length, why: bad.join('; ') || JSON.stringify(r),
+      note: `under way the line read "${r.during.line}", the key ${(r.during.fill * 100).toFixed(1)} % full and reading "${r.during.label}", the pair off; a second press cancelled it in ${r.after.ms} ms: the key empty, the page free, the line "${r.after.line}"` };
   },
 });
 
@@ -9381,6 +10136,50 @@ SCENARIOS.push({
       note: `the WAV key filled from inside through ${f.moving} values sampled every half second (never more than ${f.gap} ms apart, never falling), stood whole when ${f.beforeSave.join(' and ')} were made, `
         + `the line read "${r.lines.find((l) => /left$/.test(l))}"; a second press cancelled it at ${(+r.cancel.fill || 0)} with "${c.line}", nothing saved and both keys back`,
     };
+  },
+});
+
+// **The PNG key's word on the line** (review-fix-capture): the line is repainted twice a second with the last key job's
+// words, and it wrote the picture's answer over within half a second. A refusal while the WAV key records holds past
+// that repaint and then gives the line back to the WAV's progress; "saved …" after the WAV's last word stays.
+SCENARIOS.push({
+  name: 'the PNG key\'s line keeps its word: refused while the WAV key records, it holds past the line\'s repaint and gives the line back to the WAV; "saved …" after the WAV\'s last word stays',
+  area: 'view',
+  deadline: 180000,
+  query: 'v=2&seed=32&theme=1&spell=ember:0.90,spark:0.80',
+  page: body(OPEN_VIEW + `
+    await waitFor(() => document.querySelector('.record-tools'), 5000);
+    if (!window.deepHouseRecord) { window.ring.machine.close(); ctl.stop(); return { absent: true }; }
+    const line = () => document.querySelector('#machine .record-line').textContent;
+    const png = document.querySelector('.record-tools button[aria-label="Save the ring as it stands as a picture"]');
+    document.querySelector('.record-tools button[aria-label="Record the whole theme as a WAV"]').click();
+    await waitFor(() => /^rendering · /.test(line()), 60000);
+    png.click();
+    await waitFor(() => /^no picture: /.test(line()), 10000);
+    const refused = line();
+    await sleep(1500);
+    const held = line();
+    const t0 = performance.now();
+    await waitFor(() => /^rendering · /.test(line()), 10000);
+    const back = { line: line(), ms: Math.round(performance.now() - t0) + 1500 };
+    document.querySelector('.record-tools button[aria-label="Cancel the WAV recording"]').click();
+    await waitFor(() => !ctl.state.render.busy && line() === 'record: cancelled', 20000);
+    png.click();
+    await waitFor(() => /^(saved |no picture: )/.test(line()), 30000);
+    const said = line();
+    await sleep(1500);
+    const stays = line();
+    window.ring.machine.close(); ctl.stop();
+    return { absent: false, refused, held, back, said, stays };
+  `),
+  judge: (r) => {
+    if (r.absent) return { ok: true, note: 'this build is the release tier: no PNG key' };
+    const bad = [];
+    if (r.refused !== 'no picture: a render is already running' || r.held !== r.refused) bad.push(`refused "${r.refused}", 1.5 s later "${r.held}"`);
+    if (!/^rendering · /.test(r.back.line) || r.back.ms < 3500) bad.push(`the WAV's line came back after ${r.back.ms} ms as "${r.back.line}"`);
+    if (!/^saved deep-house-32-t1-v2\S*\.png$/.test(r.said) || r.stays !== r.said) bad.push(`after the WAV's last word the PNG key said "${r.said}", 1.5 s later "${r.stays}"`);
+    return { ok: !bad.length, why: bad.join('; ') || JSON.stringify(r),
+      note: `while the WAV key recorded the PNG key said "${r.refused}", still there 1.5 s later; the WAV's "${r.back.line}" came back ${r.back.ms} ms after; after "record: cancelled" it said "${r.said}", still there 1.5 s later` };
   },
 });
 
@@ -9574,7 +10373,7 @@ SCENARIOS.push({
 });
 
 SCENARIOS.push({
-  name: 'the three live controls move the graph\'s reading and write a line, and leave with the view',
+  name: 'the three live controls move the graph\'s reading and write a line, and stay with the view closed, never in the link',
   area: 'view',
   query: 'v=2&seed=1',
   deadline: 90000,
@@ -9626,13 +10425,14 @@ SCENARIOS.push({
     const bus = r.kickMuted === true && r.kickVoices.length > 0 && r.kickVoices.every((v) => r.muted.includes(v));
     const dry = r.drumsDry === true;
     const said = r.lines.some((l) => /air was leant \+1 dB/.test(l)) && r.lines.some((l) => /kick bus was muted/.test(l)) && r.lines.some((l) => /drums bus was sent dry/.test(l));
-    const left = r.clean && Math.abs(r.airAfter - r.room) < 0.05 && !/desk|mute|lean/.test(r.url);
+    // round machine-midi: the setup stays until RESET, so the lean and the mixer stay with the view closed; the link never hears of them
+    const left = !r.clean && Math.abs(r.airAfter - r.room - 1) < 0.05 && !/desk|mute|lean/.test(r.url);
     return {
       ok: band && bus && dry && said && left,
       why: !band ? `AIR read ${r.air0} then ${r.air1} dB with a lean of ${r.lean}` : !bus ? `the kick bus read mute ${r.kickMuted} over ${r.kickVoices.join(', ')} with ${r.muted.join(', ')} muted`
         : !dry ? `the drums bus read dry ${r.drumsDry}` : !said ? `the ledger said ${r.lines.join(' | ')}` : `after the close: clean ${r.clean}, AIR at ${r.airAfter} against the room's ${r.room}, link ${r.url}`,
       note: `two presses of AIR's + moved the node from ${r.air0} to ${r.air1} dB (lean ${r.lean}); the kick bus's M muted ${r.kickVoices.join(', ')} and its strip reads mute; `
-        + `the drums bus went dry and reads it; the ledger took ${r.lines.length} desk lines ("${r.lines[0]}" …); the close put AIR back at the room's ${r.room} dB and the mixer out, and the link never heard of it`,
+        + `the drums bus went dry and reads it; the ledger took ${r.lines.length} desk lines ("${r.lines[0]}" …); the close kept AIR leant over the room's ${r.room} dB and the mixer in, and the link never heard of it`,
     };
   },
 });
@@ -10820,7 +11620,9 @@ SCENARIOS.push({
 // ring box, which the ring cannot draw into — the box clips it.)
 
 SCENARIOS.push({
-  name: 'the wires into DRUMS join into one arrival with one arrowhead, and each pressed on its run, or its curve, lights that wire alone',
+  // (DRUMS until ring-desk-fixes: the strips are the parts now, and seed 1's drums are one strip under house-v2; its held
+  // parts' wires into the melodic bus are the busiest arrival)
+  name: 'the wires into the busiest bus join into one arrival with one arrowhead, and each pressed on its run, or its curve, lights that wire alone',
   area: 'view',
   query: 'v=2&seed=1',
   deadline: 120000,
@@ -10832,7 +11634,7 @@ SCENARIOS.push({
       try {
         await p.evaluate(body(OPEN_VIEW + 'return 1;'));
         const joins = await p.evaluate(() => [...document.querySelectorAll('#machineDiagram path[data-join]')].map((j) => ({ id: j.getAttribute('data-join'), count: +j.getAttribute('data-count'), arrow: !!j.getAttribute('marker-end') })));
-        const drums = joins.find((j) => j.id.startsWith('bus:drums|top'));
+        const drums = joins.filter((j) => j.id.startsWith('bus:')).reduce((m, j) => (!m || j.count > m.count ? j : m), null);
         const members = drums ? await p.evaluate((id) => [...document.querySelectorAll('#machineDiagram [data-joins="' + id + '"] path[data-hit]')].map((h) => h.getAttribute('data-hit')), drums.id) : [];
         const arrowsIn = drums ? await p.evaluate((id) => document.querySelectorAll('#machineDiagram [data-joins="' + id + '"] path[marker-end]').length, drums.id) : -1;
         const press = async (x, y) => { if (name === 'finger') await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); await p.waitForTimeout(150); };
@@ -10871,7 +11673,7 @@ SCENARIOS.push({
   judge: (r) => {
     const bad = [];
     for (const [k, x] of Object.entries(r)) {
-      if (!x.drums || x.drums.count < 3 || !x.drums.arrow) { bad.push(`${k}: DRUMS has no joined arrival with its arrowhead (${JSON.stringify(x.drums)})`); continue; }
+      if (!x.drums || x.drums.count < 3 || !x.drums.arrow) { bad.push(`${k}: no bus has a joined arrival of three with its arrowhead (${JSON.stringify(x.drums)})`); continue; }
       if (x.members.length !== x.drums.count) bad.push(`${k}: the join says ${x.drums.count} wires and ${x.members.length} can be pressed`);
       if (x.arrowsIn) bad.push(`${k}: ${x.arrowsIn} wires of the join carry arrowheads of their own`);
       for (const q of x.presses.filter((q) => q.where === 'run')) if (!q.found || q.sel.join() !== q.id) bad.push(`${k}: ${q.id} pressed on its run lit ${q.found ? q.sel.join(', ') || 'nothing' : '(no point on its run a hand reaches)'}`);
@@ -10882,7 +11684,7 @@ SCENARIOS.push({
     return {
       ok: !bad.length,
       why: bad[0],
-      note: `DRUMS takes ${m.drums && m.drums.count} wires as one arrival with one arrowhead (${m.members.join(', ')}); by a mouse at 1440 and a finger at 390 each pressed on its own run lit it alone, and ${curves} presses on a wire's own curve into the join lit that wire alone`,
+      note: `${m.drums && m.drums.id.split('|')[0].replace(/^bus:/, '').toUpperCase()} takes ${m.drums && m.drums.count} wires as one arrival with one arrowhead (${m.members.join(', ')}); by a mouse at 1440 and a finger at 390 each pressed on its own run lit it alone, and ${curves} presses on a wire's own curve into the join lit that wire alone`,
     };
   },
 });
@@ -11031,7 +11833,7 @@ SCENARIOS.push({
   deadline: 150000,
   drive: async (page) => {
     const out = {};
-    const IDS = ['duck', 'macro', 'm:clip', 'm:trim', 'm:out', 'sink', 'send:delay', 'lane:kick', 'bus:kick'];
+    const IDS = ['duck', 'macro', 'm:clip', 'm:trim', 'm:out', 'sink', 'send:delay', 'lane:part-kick', 'bus:kick'];
     for (const ver of ['2', '1']) {
       const own = await ownPage(page, { viewport: { width: 1440, height: 900 } });
       const p = own.page;
@@ -11052,7 +11854,7 @@ SCENARIOS.push({
           await p.waitForTimeout(900);   // HELP_DELAY is 650 ms since M4
           const tip = await p.evaluate(() => { const t = document.querySelector('#machine [role="tooltip"][data-help]'); if (!t) return null; const r = t.getBoundingClientRect(); return { key: t.getAttribute('data-help'), text: t.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom, op: getComputedStyle(t).opacity }; });
           const covers = tip && !(tip.r <= at.box.l || tip.l >= at.box.r || tip.b <= at.box.t || tip.t >= at.box.b) ? { tip: [tip.l, tip.t, tip.r, tip.b].map(Math.round), box: [at.box.l, at.box.t, at.box.r, at.box.b].map(Math.round), key: tip.key } : null;
-          seen.push({ id, key: tip && tip.key, words: tip ? tip.text.length : 0, braces: tip ? /\{[a-z:]+\}/i.test(tip.text) : null, covers, v1: tip ? /Under house-v1 the lane plays/.test(tip.text) : null, v2: tip ? /Under house-v2 the instrument is drawn/.test(tip.text) : null });
+          seen.push({ id, key: tip && tip.key, words: tip ? tip.text.length : 0, braces: tip ? /\{[a-z:]+\}/i.test(tip.text) : null, covers, v1: tip ? /Under house-v1 the part plays/.test(tip.text) : null, v2: tip ? /Under house-v2 the instrument is drawn/.test(tip.text) : null });
         }
         // away: it fades and goes
         await p.mouse.move(2, 890);
@@ -11061,7 +11863,7 @@ SCENARIOS.push({
         // a finger: held half a second on the kick's title (M4: only a title
         // asks), then let go, and on its level key, which is not a title
         const held = await p.evaluate(body(`
-          const row = document.querySelector('#machineDiagram [data-box="lane:kick"]');
+          const row = document.querySelector('#machineDiagram [data-box="lane:part-kick"]');
           row.scrollIntoView({ block: 'center' });
           await sleep(50);
           const key = row;
@@ -11076,7 +11878,7 @@ SCENARIOS.push({
           await sleep(150);
           const out = { key: tip && tip.getAttribute('data-help'), opened: !!document.querySelector('.desk-pop') };
           // the level key held: no page, and its click still opens its popover
-          const lk = document.querySelector('#machine [role="button"][aria-label="Strip kick"]');
+          const lk = stripKey('kick', 'Strip');
           const kr = lk.getBoundingClientRect();
           const ko = { bubbles: true, pointerType: 'touch', pointerId: 8, isPrimary: true, clientX: kr.left + 5, clientY: kr.top + 5 };
           document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
@@ -11109,8 +11911,8 @@ SCENARIOS.push({
       if (x.held.onKey && x.held.onKey !== x.held.key) bad.push(`${v}: a finger held on the level key showed ${x.held.onKey}`);
       if (!x.held.keyOpened) bad.push(`${v}: the level key's click after a hold opened nothing`);
     }
-    const lane1 = r.v1.seen.find((s) => s.id === 'lane:kick');
-    const lane2 = r.v2.seen.find((s) => s.id === 'lane:kick');
+    const lane1 = r.v1.seen.find((s) => s.id === 'lane:part-kick');
+    const lane2 = r.v2.seen.find((s) => s.id === 'lane:part-kick');
     if (!(lane1 && lane1.v1 && !lane1.v2 && lane2 && lane2.v2 && !lane2.v1)) bad.push(`the kick's page did not follow the engine: v1 ${JSON.stringify(lane1)}, v2 ${JSON.stringify(lane2)}`);
     return {
       ok: !bad.length,
@@ -11318,10 +12120,10 @@ SCENARIOS.push({
     const p = own.page;
     try {
       const at = await p.evaluate(body(OPEN_VIEW + TITLE_AT + `
-        document.querySelector('#machineDiagram [data-box="lane:bassline"]').scrollIntoView({ block: 'center', inline: 'center' });
+        stripBox('bass').scrollIntoView({ block: 'center', inline: 'center' });
         await sleep(100);
-        const key = document.querySelector('#machine [role="button"][aria-label="Strip bassline"]').getBoundingClientRect();
-        return { t: titleOf('lane:bassline'), key: { x: key.left + key.width / 2, y: key.top + key.height / 2 } };
+        const key = stripKey('bass', 'Strip').getBoundingClientRect();
+        return { t: titleOf('lane:part-bass'), key: { x: key.left + key.width / 2, y: key.top + key.height / 2 } };
       `));
       await p.mouse.click(at.key.x, at.key.y);
       await p.waitForTimeout(200);
@@ -11351,7 +12153,7 @@ SCENARIOS.push({
     return {
       ok: r.open && !r.during && r.gone && r.after != null && r.after >= 450 && r.page.key === 'lane:bass' && !r.page.onKeys && plain,
       why: `popover open ${r.open}; the manual during it ${r.during}; closed ${r.gone}; opened ${r.after} ms after; ${JSON.stringify(r.page)}`,
-      note: `with BASSLINE's level popover open a second on its title opened nothing; the popover gone, the page opened after ${r.after} ms, on none of the strips' keys, `
+      note: `with BASS's level popover open a second on its title opened nothing; the popover gone, the page opened after ${r.after} ms, on none of the strips' keys, `
         + `its readings said "${now}"`,
     };
   },
@@ -11376,7 +12178,8 @@ SCENARIOS.push({
           const bad = [];
           let keysTight = Infinity, rowTight = Infinity, fxTight = Infinity, near = Infinity;
           // a source's keys: the same inset right, above and below, and the same gap between
-          for (const row of document.querySelectorAll('#machineDiagram [data-box^="lane:"]')) {
+          // (a frame's line of the parts not playing has no keys, \`machine/plain.ts\`: it is held to its frame below)
+          for (const row of document.querySelectorAll('#machineDiagram [data-box^="lane:"]:not([data-box^="lane:rest-"])')) {
             const r = rect(row.querySelector('rect'));
             const keys = [...row.querySelectorAll('.desk-strip [role="button"] > rect')].map(rect).sort((a, b) => a.left - b.left);
             if (keys.length !== 3) { bad.push(row.getAttribute('data-box') + ' has ' + keys.length + ' keys'); continue; }
@@ -11456,7 +12259,7 @@ SCENARIOS.push({
           const pane = document.querySelector('#machine .pane.graph').getBoundingClientRect();
           const t = svg.getBoundingClientRect().width / +svg.getAttribute('viewBox').split(' ')[2];
           // a source row's inset in its family's frame, in pixels
-          const row = document.querySelector('#machineDiagram [data-box="lane:kick"] rect').getBoundingClientRect();
+          const row = document.querySelector('#machineDiagram [data-box="lane:part-kick"] rect').getBoundingClientRect();
           const frame = document.querySelector('#machineDiagram [data-frame="drums"] > rect').getBoundingClientRect();
           const inset = row.left - frame.left;
           // the limiter's bar and its number
@@ -11469,7 +12272,7 @@ SCENARIOS.push({
           // (M22) the key's own geometry, its stroke not counted (Firefox's bounding rect takes it in: 21 for 20)
           const key = ((e) => { const b = e.getBoundingClientRect(); if (!e.getBBox || !e.getScreenCTM) return b; const g = e.getBBox(), m = e.getScreenCTM(); const dx = Math.max(0, (b.width - g.width * Math.abs(m.a)) / 2), dy = Math.max(0, (b.height - g.height * Math.abs(m.d)) / 2); return { left: b.left + dx, right: b.right - dx, top: b.top + dy, bottom: b.bottom - dy, width: b.width - 2 * dx, height: b.height - 2 * dy }; })(document.querySelector('#machine .desk-strip [role="button"] > rect'));
           const keyFont = parseFloat(getComputedStyle(document.querySelector('#machine .desk-strip text.k')).fontSize) * t;
-          const lk = document.querySelector('#machine [role="button"][aria-label="Strip kick"]');
+          const lk = stripKey('kick', 'Strip');
           lk.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
           await sleep(150);
           const pops = [...document.querySelectorAll('.desk-pop .desk-keys button:not(.desk-reset), .desk-pop .desk-fader button')].map((b) => { const r = b.getBoundingClientRect(); return { h: r.height, w: r.width, f: parseFloat(getComputedStyle(b).fontSize) }; });
@@ -12103,9 +12906,11 @@ SCENARIOS.push({
     const vols = () => [...document.querySelectorAll('#machine [aria-label^="Strip "]')].filter((g) => g.getAttribute('aria-disabled') !== 'true');
     const rows = () => [...document.querySelectorAll('.desk-pop .desk-row .desk-name')].map((x) => x.textContent).join('+');
     let tried = 0, changed = false, kept = null, stillOpen = false, onto = '';
-    // the popover of each source in turn, until a skip re-draws the instruments under an open one
+    // the popover of a source in turn, until a skip re-draws the instruments under an open one: the parts that play
+    // through most themes first (a strip whose part plays nothing in the next theme goes with its popover)
+    const order = () => [...['pad', 'hats', 'front', 'air'].map((p) => stripKey(p, 'Strip')).filter((g) => g && g.getAttribute('aria-disabled') !== 'true'), ...vols()];
     for (let k = 0; k < 4 && !changed; k++) {
-      const v = vols()[k * 3 % Math.max(1, vols().length)];
+      const v = order()[k];
       if (!v) break;
       v.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await sleep(150);
@@ -14111,7 +14916,9 @@ SCENARIOS.push({
   // change a word the draw had already turned (its second and third themes'
   // Zephyr reads the piano at the house and at the rim alike). 15577's first
   // theme is the composer's alone, and every bird's word turns at both walls
-  // (planned in node before the page was asked).
+  // (planned in node before the page was asked). Zephyr's word there turns on the clear/bright cut: the pulse lead
+  // at the house (1152 Hz, bright), clear at the rim; the cut 1081 Hz since zephyr-cut, between the raw amp organ and
+  // the ground pluck (at 1054 Hz, between the FM bell's call and the warm grain air, the rim read bright too).
   query: 'v=2&seed=15577',
   page: body(K11 + `
     await sleep(600);
@@ -17212,7 +18019,8 @@ SCENARIOS.push({
   judge: (r) => {
     const c = r.cells || {};
     // (Zephyr airy, by the rule: since length-2b the page's theme 1 here is 64 bars, its calls' median strike puts the
-    // small bells' centroid at 1448 Hz, past the bright/airy cut at 1382 Hz; theme 3 reads bright)
+    // small bells' centroid at 1448 Hz, past the bright/airy cut, 1409 Hz since zephyr-cut (between the raw ground pluck
+    // and the driven wall); theme 3 reads bright at 1224)
     const want = { root: /^small · small bells · calls$/, veil: /^calm · /, spark: /^moving · .* · hand$/, zephyr: /^airy · small bells · call$/, gleam: /^warm · /, loom: /^long · / };
     const off = Object.entries(want).filter(([b, re]) => !re.test(c[b] || '')).map(([b]) => `${b} reads "${c[b]}"`);
     return {

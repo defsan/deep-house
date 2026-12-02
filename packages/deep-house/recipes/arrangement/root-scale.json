@@ -1,0 +1,746 @@
+{
+  "schema": 1,
+  "kind": "root-scale",
+  "round": "root-scale (11-10), root-scale-house, root-scale-default",
+  "revision": 2,
+  "note": "Root as one scale past the house, every theme's bass on it and, where a sampled break plays, the kick: each rung a change of character at one level (his word 11-10 on two kick sketches: 'a and b sound alright, i wonder if we could merge them so Root between 100-130% goes between sub to overdrive, so we can use tool for one sound or another'; on Root at the top elsewhere: 'bass was affected in liquid dnb, it became more pronounced, but interestingly also a lot louder so mix of dnb was unbalanced'; his design 11-06: 'bass goes from 0 light to regular to sub then to drive then overdrive at 1'). What Root plays past the house on every build (his word 11-10: 'this is the decision we decided to go and approved through listening'). The house's own kick is not on it (his word: 'not distortion for house'). At and under the house's Root (`house`) nothing here reads. Every number is a line through points [Root, value], held at its ends; the rungs' ends are `rungs.at` (the ring shows a bird's 1.00 as 130 %, so 0.77 is its 100 % and 0.885 its 115 %). Read by `src/root-scale.ts` on the birds and the plan's facts (the theme has drums, the kit pass played, the bass voice, its family and its topology, which bars the bass holds); never a place, a genre, a theme or a seed. MEASURED (the round's notes, eight bars of a groove, each build's own stems): before the scale Root at the top stood the bass 3.1-3.9 dB louder by ear against the rest on the Liquid tile and a featured liquid track (the driven copy +3.6, Root's own lifts and the turned riff +2.6, a give-back of -3.0), 12 dB on a house groove, 7.5 dB on a held-lead Breaks theme with the drums' tops 3.5 dB down; here within about a decibel on every bass with a body (a sine alone comes up 4 dB, see `bass`), the tops within 0.7 dB, the mix's loudness within 0.6 LU.",
+  "bird": "root",
+  "house": 0.717,
+  "rungs": {
+    "says": "past the house's Root: the clean sub up to `sub` (the ring's 100 %), the drive up to `drive` (115 %), the overdrive up to one (130 %)",
+    "at": {
+      "sub": 0.77,
+      "drive": 0.885,
+      "overdrive": 1
+    }
+  },
+  "kick": {
+    "says": "one kick whose body moves with Root, where the kit pass plays a sampled break: each hit of the break kick (`from`) plays `voice`, a row whose numbers at rest are the break kick's own, its body voiced by the theme's room (`voicing`, the engine's `kitKick`), so the body is one line along Root and not rows to step between. Never a second kick under the first: two kicks at 58 and 56-46 Hz beat against each other for the break kick's 90 ms (measured in the round before). `body`: the note the body lands on, how far over it the fall starts (`drop`, a ratio: the fall starts near 200 Hz at every rung), how long it falls, the body's level and its corner, its drive, its length (`t10`, the seconds to ten decibels down; `seconds` the rendered length that holds it) and the row's trim, which carries the body's weight; `punch` is the break kick's own click and skin, which the plan lowers as the trim rises so the punch stays where it was while the body grows under it. To the ring's 100 %: a still sub under the punch (the fall as short as the break kick's, landing a third lower and ringing a third longer, the body 12 dB up against the click): the sub band rising and falling with each kick, which is what moves the air (the band's swing a beat on a held-lead theme: 4.5 dB before the scale, 10.6 here, 14 at the top; the kick's sub 2.6 dB over the bass's where it stood 5.8 under). To 115 %: the fall lengthens and the body is driven. To 130 %: a long fall from 200 Hz onto 55, driven, ringing twice as long (the kick's low pitch 102 Hz in its first 40 ms, 65 by 100, 55 after; the sub ringing 226 ms where the break kick's rang 97): the big beat benchmark's deeper kicks (they fall through 113 Hz at 30-60 ms onto 57-59 Hz and rest there a tenth of a second). `levels`: the fields that carry the body's weight, eased where the bass is itself struck with gaps: there the bass is the weight, as the benchmark's is, and a full sub kick on top is the low end twice, so those fields move `struckShare` of their way on a theme whose bass never holds a bar (`heldThrough` of it or more on one note) and the whole way where every bar is held, by the share of held bars. `duckDb`: the bass's own dip under each kick, from the room's 8 dB at the house, so the kick's sub has the band for its ring. `giveBackDb`: the decibels the heavier kick adds to the mix's loudness, MEASURED (the loudness model reads the kick's lane by the row's stated level), given back on the trim so the mix holds its level, by the same share. The kick is the one voice that is louder by design (by ear 2.5, 5 and 6 dB at the three rungs' tops on a held-lead theme): the weight is the rung.",
+    "from": "kickBreak",
+    "voice": "kickBreakRoot",
+    "voicing": "kitKick",
+    "body": {
+      "hz": [
+        [
+          0.717,
+          58
+        ],
+        [
+          0.77,
+          50
+        ],
+        [
+          0.885,
+          52
+        ],
+        [
+          1,
+          55
+        ]
+      ],
+      "drop": [
+        [
+          0.717,
+          3.5
+        ],
+        [
+          0.77,
+          4
+        ],
+        [
+          0.885,
+          3.85
+        ],
+        [
+          1,
+          3.6
+        ]
+      ],
+      "dropTime": [
+        [
+          0.717,
+          0.03
+        ],
+        [
+          0.77,
+          0.03
+        ],
+        [
+          0.885,
+          0.045
+        ],
+        [
+          1,
+          0.06
+        ]
+      ],
+      "bodyLevel": [
+        [
+          0.717,
+          0.85
+        ],
+        [
+          0.77,
+          0.9
+        ],
+        [
+          1,
+          0.9
+        ]
+      ],
+      "bodyLp": [
+        [
+          0.717,
+          900
+        ],
+        [
+          0.77,
+          600
+        ],
+        [
+          0.885,
+          420
+        ],
+        [
+          1,
+          300
+        ]
+      ],
+      "drive": [
+        [
+          0.717,
+          0
+        ],
+        [
+          0.77,
+          0
+        ],
+        [
+          0.885,
+          0.1
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
+      "t10": [
+        [
+          0.717,
+          0.09
+        ],
+        [
+          0.77,
+          0.12
+        ],
+        [
+          0.885,
+          0.15
+        ],
+        [
+          1,
+          0.19
+        ]
+      ],
+      "seconds": [
+        [
+          0.717,
+          0.5
+        ],
+        [
+          0.77,
+          0.5
+        ],
+        [
+          0.885,
+          0.68
+        ],
+        [
+          1,
+          0.8
+        ]
+      ],
+      "trim": [
+        [
+          0.717,
+          0.517
+        ],
+        [
+          0.77,
+          2.0
+        ],
+        [
+          0.885,
+          1.5
+        ],
+        [
+          1,
+          1.25
+        ]
+      ]
+    },
+    "levels": [
+      "trim"
+    ],
+    "punch": {
+      "clickLevel": 2.5,
+      "skinLevel": 3
+    },
+    "struckShare": 0.5,
+    "heldThrough": 0.75,
+    "duckDb": [
+      [
+        0.717,
+        -8
+      ],
+      [
+        0.77,
+        -12
+      ],
+      [
+        1,
+        -14
+      ]
+    ],
+    "giveBackDb": [
+      [
+        0.717,
+        0
+      ],
+      [
+        0.77,
+        -0.6
+      ],
+      [
+        0.885,
+        -1.5
+      ],
+      [
+        1,
+        -2.0
+      ]
+    ]
+  },
+  "kit": {
+    "says": "the kit's bus where a sampled break plays (the engine's `master.kitBus`), over what the kit pass set at the house's Root (its grit and pump, the held rule's glue where a held layer leads): the kick in the drums' group at every rung, so the kit breathes under it. To the ring's 100 % the bus is clean. Past it the break passes a sampler and a desk, in a straight line to the round bigbeat-grit-2 rungs his ear took to the top ('fine through h', 11-09): the sampler's rate and bits, the drive into the curve (given back after it, `outDb`), the glue (not where the held rule set its own), and the grit layer, which stays and grows where the character's curve traded it away (its mix and its corner), under a top held open (`lpHz`: a closed top was the mush: the drums 7 dB darker over 8 kHz, measured in the round before). `easeDb`: what the eased chain gives back per unit of easing as the drive and the glue ride the form (the kit pass's ride). Ember scales the drive as it did (the kit pass's read).",
+    "sampler": {
+      "rateHz": [
+        [
+          0.77,
+          48000
+        ],
+        [
+          0.885,
+          30000
+        ],
+        [
+          1,
+          28000
+        ]
+      ],
+      "bits": [
+        [
+          0.77,
+          16
+        ],
+        [
+          0.885,
+          13
+        ],
+        [
+          1,
+          12
+        ]
+      ],
+      "lpHz": [
+        [
+          0.77,
+          18000
+        ],
+        [
+          0.885,
+          15000
+        ],
+        [
+          1,
+          15000
+        ]
+      ]
+    },
+    "drive": {
+      "driveDb": [
+        [
+          0.77,
+          0
+        ],
+        [
+          0.885,
+          5
+        ],
+        [
+          1,
+          7
+        ]
+      ],
+      "k": [
+        [
+          0.77,
+          1.5
+        ],
+        [
+          0.885,
+          1.8
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "asym": [
+        [
+          0.77,
+          0.25
+        ],
+        [
+          0.885,
+          0.3
+        ],
+        [
+          1,
+          0.3
+        ]
+      ],
+      "outDb": [
+        [
+          0.77,
+          -3.5
+        ],
+        [
+          0.885,
+          -10
+        ],
+        [
+          1,
+          -13
+        ]
+      ]
+    },
+    "glue": {
+      "threshold": [
+        [
+          0.77,
+          0
+        ],
+        [
+          0.885,
+          -30
+        ],
+        [
+          1,
+          -34
+        ]
+      ],
+      "knee": [
+        [
+          0.77,
+          6
+        ],
+        [
+          0.885,
+          5
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "ratio": [
+        [
+          0.77,
+          1
+        ],
+        [
+          0.885,
+          4.5
+        ],
+        [
+          1,
+          7
+        ]
+      ],
+      "attack": [
+        [
+          0.77,
+          0.01
+        ],
+        [
+          0.885,
+          0.008
+        ],
+        [
+          1,
+          0.007
+        ]
+      ],
+      "release": [
+        [
+          0.77,
+          0.18
+        ],
+        [
+          0.885,
+          0.22
+        ],
+        [
+          1,
+          0.24
+        ]
+      ],
+      "makeupDb": [
+        [
+          0.77,
+          0
+        ],
+        [
+          0.885,
+          -1.5
+        ],
+        [
+          1,
+          -1.5
+        ]
+      ]
+    },
+    "grit": {
+      "bits": 6,
+      "driveDb": 6,
+      "hpHz": [
+        [
+          0.77,
+          9000
+        ],
+        [
+          1,
+          6500
+        ]
+      ],
+      "mixDb": [
+        [
+          0.77,
+          6
+        ],
+        [
+          1,
+          10
+        ]
+      ]
+    },
+    "easeDb": [
+      [
+        0.77,
+        0
+      ],
+      [
+        0.885,
+        3
+      ],
+      [
+        1,
+        4.5
+      ]
+    ],
+    "kitRoom": 0.3
+  },
+  "backbeat": {
+    "says": "past the house's Root the break's backbeat is its snare: the kit pass leaves a drawn rimshot a rimshot (a colour at the house's Root and under it); with Root's weight under the kick a rimshot backbeat is the thin one, so on the backbeat lane it plays the break snare, each hit at its own gain, as a clap there already does",
+    "lane": "clap",
+    "swap": {
+      "rimshot": "snareBreak"
+    }
+  },
+  "bass": {
+    "says": "the bass's rungs. `copy`: the driven copy of the bass on the bass bus (`bass.parallel`: the clean path untouched, the copy the harmonics a clip makes of it), nought to the ring's 100 % (the clean sub) and rising through the drive to the overdrive, by what the bass is: a bass that is a sine alone (`pure`, by its topology: `pureTopologies`) takes it lightest over a low floor, the copy being the whole of what the ear hears of it; a sine with a body under it (`sine`: the sine reese, the warm struck bass) the same band fuller; a bass with a body of its own (`bodied`: a saw-bodied reese, a bass with its own grit, `families` off `voice-classes.json`) over its body, not in it: the floor past the low mids (a floor at 125 Hz filled 200-500 Hz, the mud his ear named), the tone opened, so the drive arrives as a growl over 300 Hz; `share` the part of the blend a family takes (a bass with its own grit stands part way up already). Over a place's own copy the blend fills the room left above it and keeps the place's band. `mass`: the voice's own body or sub (its `mass` knob, which Root lifts): to the ring's 100 % it reads Root as it always did, past it it stays what it is there (the weight past 100 % is the drive's); where the kick's body takes the sub (the kit pass played) the voice plays the knob it has at the house's Root times `underKick`, stepping out of the kick's way by the ring's 100 %. `lift`: the share of the level Root's own rules lift the bass by past the ring's 100 % (a fast place's line lift and low shelf, an ensemble's sub) that is given back: to 100 % Root lifts the sub as it always did, past it the rungs change the bass's character, not its level. `match`: the decibels on the bass bus that hold the bass's perceived level against the rest of the mix as the copy comes in, MEASURED on renders (the bass stem against the mix without it, both through an equal-loudness weighting, the 80-phon contour: K-weighting reads a sub whole and a growl 25 dB under it as nothing, where his ear on the Liquid tile at the top heard 'a lot louder' and this reads 3 dB), by the copy's kind, `free` and where the kick's body takes the sub (`underKick`, where the voice's own step down is most of the match already), never more than `mostDb`. Set between the ear's reading and the energy's (the sub gives 1.2-1.5 dB at the top on a sine reese and the bass stands within about a decibel by ear). A bass that is a sine alone cannot be held level by the ear's measure (its body is the copy: holding it would take 10 dB off the sub), so its copy is lighter and its line a compromise: at the top the sub 2.3 dB down, the bass 4 dB up by ear from 21 dB under the rest (today 12 dB up).",
+    "copy": {
+      "preHz": 50,
+      "families": {
+        "bassSine": "sine",
+        "bassSaw": "bodied",
+        "bassEdged": "bodied"
+      },
+      "share": {
+        "bassEdged": 0.6
+      },
+      "sine": {
+        "blend": [
+          [
+            0.77,
+            0
+          ],
+          [
+            0.885,
+            0.2
+          ],
+          [
+            1,
+            0.28
+          ]
+        ],
+        "drive": [
+          [
+            0.77,
+            0.4
+          ],
+          [
+            0.885,
+            0.5
+          ],
+          [
+            1,
+            0.6
+          ]
+        ],
+        "floorHz": [
+          [
+            0.77,
+            130
+          ],
+          [
+            1,
+            130
+          ]
+        ],
+        "toneHz": [
+          [
+            0.77,
+            1200
+          ],
+          [
+            1,
+            1500
+          ]
+        ]
+      },
+      "bodied": {
+        "blend": [
+          [
+            0.77,
+            0
+          ],
+          [
+            0.885,
+            0.1
+          ],
+          [
+            1,
+            0.15
+          ]
+        ],
+        "drive": [
+          [
+            0.77,
+            0.5
+          ],
+          [
+            0.885,
+            0.68
+          ],
+          [
+            1,
+            0.8
+          ]
+        ],
+        "floorHz": [
+          [
+            0.77,
+            300
+          ],
+          [
+            1,
+            380
+          ]
+        ],
+        "toneHz": [
+          [
+            0.77,
+            2400
+          ],
+          [
+            1,
+            3600
+          ]
+        ]
+      },
+      "pureTopologies": [
+        "sub"
+      ],
+      "pure": {
+        "blend": [
+          [
+            0.77,
+            0
+          ],
+          [
+            0.885,
+            0.11
+          ],
+          [
+            1,
+            0.16
+          ]
+        ],
+        "drive": [
+          [
+            0.77,
+            0.4
+          ],
+          [
+            0.885,
+            0.5
+          ],
+          [
+            1,
+            0.6
+          ]
+        ],
+        "floorHz": [
+          [
+            0.77,
+            130
+          ],
+          [
+            1,
+            130
+          ]
+        ],
+        "toneHz": [
+          [
+            0.77,
+            1200
+          ],
+          [
+            1,
+            1500
+          ]
+        ]
+      }
+    },
+    "mass": {
+      "underKick": [
+        [
+          0.717,
+          1
+        ],
+        [
+          0.77,
+          0.6
+        ],
+        [
+          1,
+          0.5
+        ]
+      ],
+      "ownSub": {
+        "says": "a bass whose sub is a layer of its own under its body, by its topology (the resonant line's sine after its filter, round techno-acid-line): the copy's growl sits over the body and never in the sub, so its sub reads Root on past the ring's 100 % to the rim, the weight past 100 % the sub's and the drive's both (his ear on the house at 130 %: heavier past 100 % is never less sub than at 100 %)",
+        "topologies": [
+          "line303"
+        ]
+      }
+    },
+    "heavy": {
+      "says": "a sine alone held as a line, past the ring's 100 % (round root-scale-house, 11-10, two sketches c and d; his ear: 'for deep house particularly c is a better fit, d could be used sometimes, but if we need to choose then c', so c is the scale's and d is retired, its numbers kept in this note; `on` below is the copy rule every other bass takes): every rung as written but on a bass that is a sine alone (`pure`) held as a line (a note sounding through `line` or more of the bars it plays in: the house's sub, held note to note; a struck sine with gaps between its notes keeps `on`), past the ring's 100 %. His ear on `on`: past 100 % the house bass was not heavier, 'distorted bass rather sinks behind over voice where in Sub at 100% it's punching harder'. MEASURED on three house grooves at 130 %: `on` took 2.2-2.4 dB off the sub and 1.5 off the 80-250 Hz under it, and the copy's harmonics (floor 130 Hz, tone 1.5 kHz) stood 11-19 dB under the pad and keys at 250-500 Hz: masked, the weight given away. Both letters hold the bass bus at its 100 % level and lift it to +0.5 dB at 115 % and +1 at 130 % (`match`, never under nought), so the sub only grows. `c`, the body: no copy; the sine's own body (its `mass` knob: the triangle and the octave saturated under the clean sine, under its own corner) reads Root on past 100 % as it reads it to 100 % (`bodyAt`, the Root it is read at), so the harmonics sit on the bass at 60-250 Hz, under the voices, and flare on each note. `d`, the low copy: the body held as at 100 %, the driven copy moved down and darker (fed from 30 Hz, floor 100 Hz, tone 550-600 Hz, blend 0.12 / 0.18): a held growl at 100-500 Hz over the sub. By ear against the rest at 115 % / 130 %: `on` +0.5 / +3.1 (the house groove), c +4.3 / +8.6, d +3.7 / +8.8; the mix at 130 % c +0.2 to +1.4 LU, d 0.0 to +0.4.",
+      "line": 0.75,
+      "copy": { "blend": [[0.77, 0], [1, 0]], "drive": [[0.77, 0.5], [1, 0.6]], "floorHz": [[0.77, 100], [1, 100]], "toneHz": [[0.77, 900], [1, 900]], "preHz": 30 },
+      "bodyAt": [[0.77, 0.77], [1, 1]],
+      "match": [[0.77, 0], [0.885, 0.5], [1, 1]]
+    },
+    "lift": 1,
+    "match": {
+      "says": "lines by the copy's kind; `free` where the bass is the low end, `underKick` where a sampled break's kick took the sub (round root-scale-measure, 11-10; his ear on the pairs 11-11: 'all tracks sound fine'): the bass bus past the ring's 100 % refitted on a reading of the bass inside the mix that counts masking (its partial loudness against the rest of the mix, Moore-Glasberg style; the sub's own share of it is the bass's weight). MEASURED on 46 links (the digest's rows past the house and three seeds of each tile with drums), eight bars of the main groove and of the peak, the rest held at its 100 %: `match` took the sub 1.0-2.4 dB under its 100 % level on every kind it cuts (a sine with a body: -1.6 at 130 %, a bass with a body of its own: -1.6, a struck sine: -2.0, a struck sine under a break kick: -1.0), and the bass's weight with it, while most of the presence the copy adds above 130 Hz sits under the voices: the level the match gave back was mostly the sub. So the bus holds the sub at its 100 % level on every kind (nought: the offsets measured to hold it land within 0.3 dB of nought at both rungs). `copyHold`: a kind whose bass already sits over the benchmark's heaviest at the ring's 100 % (the sine with a body: 10-21 % of the mix's loudness, where the big beat benchmark's heaviest bars hold 4-8 %) keeps its copy's blend where it stands at `copyHold` (the drive still rising), so the overdrive is a harder copy and not a bigger one: with the sub held and the copy grown, the liquid line at 130 % would stand where the Root ladder stood when the bass tipped the mix; the 80-phon level match it replaced (the sub 0.5-2.5 dB under at 130 %) read the bass alone and missed that the voices mask it",
+      "mostDb": -4,
+      "free": {
+        "pure": [[0.77, 0], [1, 0]],
+        "sine": [[0.77, 0], [1, 0]],
+        "bodied": [[0.77, 0], [1, 0]]
+      },
+      "underKick": {
+        "pure": [[0.77, 0], [1, 0]],
+        "bodied": [[0.77, 0], [1, 0]]
+      },
+      "copyHold": { "sine": 0.885 }
+    }
+  },
+  "edge": {
+    "says": "the struck voices through the harmonic bus's edge (`effects/harmonic-edge.ts`), from the ring's 100 %: the place's own blend where it writes one, else the house's grain fading in over the first of the drive (`fadeTo`), scaled down as the drive rises so the voice's level stands (`blend` over its first value); the held layers (the `cleanLanes`, the `cleanFamilies`) pass the clean door from `cleanFrom` (a door is open or shut: a step, placed where the drive has risen enough to matter)",
+    "blend": [
+      [
+        0.77,
+        0.25
+      ],
+      [
+        0.885,
+        0.165
+      ],
+      [
+        1,
+        0.145
+      ]
+    ],
+    "drive": [
+      [
+        0.77,
+        0.6
+      ],
+      [
+        0.885,
+        0.8
+      ],
+      [
+        1,
+        0.88
+      ]
+    ],
+    "fadeTo": 0.81,
+    "preHz": 250,
+    "floorHz": 1800,
+    "toneHz": 5000,
+    "cleanFrom": 0.79,
+    "cleanLanes": [
+      "pad"
+    ],
+    "cleanFamilies": [
+      "vocal",
+      "sustained"
+    ]
+  },
+  "letters": {
+    "says": "inside a family Root picks the letter (his idea 11-09: 'voice change following root, to ones that have harder grit'): a struck voice with a rawer letter of itself takes it, the melody keeping its instrument. One table and one die for every theme: the share grows from nought at `from` to one at `to`, each theme's die off its own stream (`<seed>::root-letters`), so in a playing track the letter turns at the Root where the die is crossed and stays",
+    "from": 0.79,
+    "to": 0.93,
+    "swap": {
+      "riffBuzz": "riffBuzzRaw",
+      "riffBuzzDark": "riffBuzzRaw",
+      "stabGate": "stabGateRaw",
+      "stabGateBright": "stabGateRawBright",
+      "brassBend": "brassBendRaw",
+      "callSlide": "callSlideRaw",
+      "marimba": "marimbaGrit",
+      "bassWarm": "bassWarmRaw",
+      "bassWarmDark": "bassWarmRaw",
+      "bassWarmMoving": "bassWarmRaw",
+      "bassPulseZap": "bassPulseZapHard",
+      "bassPulseZapDark": "bassPulseZapHard",
+      "bassPulseZapWide": "bassPulseZapHard"
+    }
+  },
+  "needs": [
+    "drums"
+  ],
+  "lists": {
+    "says": "past the top of the clean sub every draw list reads Root as it stands there (`holdFrom`, never under the place's own Root): the drive and the overdrive are the same track driven. Up to it Root moves the dice as any bird does, so every link at or under the ring's 100 % draws what it drew. MEASURED on a featured track at Root 0.85 pulled to one before the hold: half the kicks (240 against 474), half again as many bass notes (752 against 499) an octave lower, the hat another voice: the pattern, the key and the voice lists read Root like any bird, and a level-matched rung cannot be heard through another groove",
+    "holdFrom": 0.77
+  },
+  "lean": {
+    "says": "across families Root leans the draw, never a switch: past the house, on a theme with drums, a struck timbre list's weights tilt toward the voices that take drive (`src/voice-drive.json`, measured: the harmonics the edge adds against the legibility it keeps), `per` the log-weight per unit of the fact over the whole stretch from the house's Root to one; the held lists (the pads, the sustained leads) read none, as the held layers pass the clean door. Read by `src/spell.ts` (`driveLeaned`)",
+    "per": 1.2
+  }
+}

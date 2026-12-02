@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "stabGate",
+  "revision": 1,
+  "topology": "supersaw-grit",
+  "parameters": {
+    "trim": 1.6,
+    "attack": 0.002,
+    "decay": 2,
+    "sustain": 1,
+    "release": 0.008,
+    "detune": 0.12,
+    "lightDetune": 1.3,
+    "centre": 1.2,
+    "spread": 0,
+    "cutoffHz": 1150,
+    "envMult": 1,
+    "envTime": 0.05,
+    "resonanceDb": 9,
+    "hpHz": 740,
+    "topHz": 6000,
+    "drive": 2,
+    "crushBits": 6,
+    "crushMix": 0.05,
+    "noise": 0.03,
+    "lightOpen": 1.6,
+    "lightTop": 1.5,
+    "lightLevel": 1.2,
+    "lightDrive": 0.6,
+    "edgeDrive": 0.8,
+    "octaveMix": 0
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "melodic",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {},
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "supersaw-grit.ts",
+    "note": "A gated band stab for the broken places, built against a big beat intro's chopped stabs: a bright saw stack on one low note, mono, cut to a sixteenth with hard edges, through a resonant corner at 1.15 kHz and a floor at 560 Hz, the band of the record's dark stabs (600 Hz-1.2 kHz); its bright side is stabGateBright, and the record alternates the two.",
+    "notes": {
+      "timbres": "none declared: a sketch row, held at nought (AWAITING) until his pick admits it"
+    }
+  }
+}

@@ -78,7 +78,7 @@ export function struckFigureProblems(value: any): string[] {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return [`${at} must be an object`];
   const bad: string[] = [];
   if (value.follows !== 'harmony' || !['struck', 'sustained'].includes(value.articulation) || value.register !== 'mid') bad.push(`${at}: expected a struck or sustained mid-register phrase following harmony`);
-  if (Object.keys(value).some(k => !['follows', 'articulation', 'register', 'families', 'properties', 'prefer', 'motif', 'strength', 'entry', 'spacing', 'behavior', 'duration', 'envelope', 'voicings', 'phrasing', 'rests', 'support', 'pedal', 'landing', 'vary', 'as', 'range', 'leaves', 'near', 'home', 'drift', 'stays'].includes(k))) bad.push(`${at}: unknown instruction`);
+  if (Object.keys(value).some(k => !['follows', 'articulation', 'register', 'families', 'properties', 'prefer', 'motif', 'strength', 'entry', 'spacing', 'behavior', 'duration', 'envelope', 'voicings', 'phrasing', 'rests', 'support', 'pedal', 'landing', 'vary', 'as', 'range', 'leaves', 'near', 'home', 'drift', 'stays', 'palette'].includes(k))) bad.push(`${at}: unknown instruction`);
   if (value.stays !== undefined) {
     const st = value.stays, th = st?.thin;
     if (!st || typeof st !== 'object' || Array.isArray(st) || Object.keys(st).some((k: string) => !['back', 'thin', 'solo'].includes(k)) || (st.solo !== undefined && st.solo !== true)
@@ -94,6 +94,8 @@ export function struckFigureProblems(value: any): string[] {
   if (value.near !== undefined && (!value.near || (value.near.voice !== undefined && typeof value.near.voice !== 'string') || (value.near.max !== undefined && !(value.near.max >= 0)) || !(value.near.falloff > 0)
     || Object.keys(value.near).some((k: string) => !['voice', 'max', 'falloff'].includes(k)))) bad.push(`${at}.near: a source voice, a largest distance and a falloff`);
   if (value.leaves !== undefined && (!Array.isArray(value.leaves) || value.leaves.some((k: any) => typeof k !== 'string'))) bad.push(`${at}.leaves: section kinds`);
+  // (an ensemble role's own family, laid by `ensembleTrack`; never written in a row's wants)
+  if (value.palette !== undefined && (!Array.isArray(value.palette) || !value.palette.length || value.palette.some((x: any) => !x || typeof x.v !== 'string' || !(x.w > 0)))) bad.push(`${at}.palette: voices with weights over nought`);
   if (value.range !== undefined && (!Array.isArray(value.range) || value.range.length !== 2 || value.range.some((n: any) => !Number.isInteger(n) || n < 24 || n > 108)
     || value.range[1] - value.range[0] < 24)) bad.push(`${at}.range: a MIDI register of two octaves or more inside 24-108`);
   if (value.landing !== undefined && (!Array.isArray(value.landing) || !value.landing.length || value.landing.length > 5

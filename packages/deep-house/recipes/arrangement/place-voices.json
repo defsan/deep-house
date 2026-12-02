@@ -1,0 +1,953 @@
+{
+ "schema": 1,
+ "kind": "place-voices",
+ "round": "bigbeat-grit-voices (11-11); the riff's phrase, the bass's strike and the dark tape pad's level: breaks-leftovers (11-11)",
+ "revision": 6,
+ "note": "A place's own voices, drawn by the birds in the place of the house's on its held lane, its struck lane, its bass and its seam gesture. Read by `src/place-voices.ts` where a place's lane-sound entry names a row here (`LaneSoundEntry.voices`); the private `voices=house` plays the place as it did before the row. A theme first takes one **scene** (voices that belong on one record: a driven band, a sampler record, the deep side), each scene's weight its own times exp(-d^2 / 2 sigma^2) of the birds' distance from its `at` (only the birds it names), off a stream of its own (`place-voices`), so no other die moves. In the scene each lane takes one **family** by weight (off the same stream) and the family's **letter** is the one the birds stand nearest (no die: a pull morphs the voice along its family; a letter's `at` names only the birds it stands apart on, the rest the row's `tile`). A family of `v: null` keeps the lane as the place draws it today. `db`: a letter's level against the lane's, measured on a phrase so every letter of a lane stands where the house's voice stood. `voicing` (`root`): the lane's chords played as their lowest note alone, folded into `register` (a riff on the root where the house struck a chord). `phrase`: a riff family's own phrase (read by `src/riff-phrase.ts`): the bars its voice plays written again as a cell of one or two bars (`twoBar`, the chance along `length`), open strokes (`open` a bar along `density`, the one always, the rest by `positions`, a weight a sixteenth, `onKick` times more where the kit kicks; `away` of them off the bar's home on one of the two `tones` the theme draws, one a cell at the least, each folded into the family's register) and written muted strokes on the home (`muted` a bar, `mutedLen` of a sixteenth, their strength `vel.muted` growing into the open stroke they lead to), `rest` sixteenths kept empty in every bar, a pickup into the cell's line (`pickup`, its chance: the `under` tone or two muted sixteenths), every `answerEvery` bars the second half one of `answers` (`[sixteenth, o or m, home / tone / other / under, sixteenths it rings, strength]`; one a theme, two in turn or a new one each time along `variation`), `mutations` small things moved from the second section on; `level`: the phrase's notes take the gain that keeps the lane's energy where its old notes had it (an `open` stroke's loudness against a muted one's, MEASURED; `palm`, the seconds under which the family's voices mute a note by themselves). `notes`: what the birds write on each note of the family's voices (`edge`, `light`: nought at `from`, whole at `to` along the bird). A bass family takes the place of the bass named in `from` (the sub a sampled break's kit pass plays; a theme that keeps its own bass line keeps its voice). A gesture takes the place of the seam sweeps named in `from`, the last `tail` beats of each where it names one. `drivenMost`: the most lanes of a theme (the struck lane, the held lane, the bass) that play a `driven` family; past it the held lane plays its family's `clean` voice (the pad is the glue); counted on the finished plan, on the lanes that play. `figure.chord`: the notes a strike a family is for, at the least (a short sampled stab is chords in the background; as a line of single notes up front it is a stub), and `else` the family that plays a figure it is not for. `voicing.apart`: strikes kept no closer than so many beats; `voicing.long`: a note shorter than `under` beats (any, where absent) held until the next strike, so many beats at the most. `grind`: a ground family's notes walked from the plain body (`from`) into the ground one (`to`) across each phrase of `bars`. A bass family's `floor`: the note under which a note of its line goes up an octave. `kick`: a struck line (its notes shorter than `under` beats; a held line is left) with less than `most` of its strikes on a kick is struck again on the kicks, `bar` a bar at the most, each kick taking the line's note there, and every note of a struck line holds `hold` beats at the most and ends `gap` beats before the next. `kick.carry`: the struck line carried along a bird (nothing at `from` and under it, whole at `to`): a note's length grows from the rule's `hold` to the carry's and the rest before the next strike closes; past `own` each kick takes the line's own note there; the line's own strikes between the kicks come back, `between` a bar at the most, under `soft` of the kicks' strikes' velocity; past `roll.from` the last bar of each `roll.bars` ends in `roll.notes` sixteenths; a note held past the rule's `hold` closes its lid to `lid` of its place and holds at `sustain` of its strike (at `from`, at `to`). `kick.strike`: every note of a struck line stands `db` up and holds at `sustain` of its strike (the strike against the kick's: MEASURED in the mix on four themes at two Looms, the strike 2.6 to 3.4 dB up, the hold and what stands between the strikes where they were; the carry's `sustain` is written against the same strike). `heldLedKeeps`: where true, a theme a held layer leads (the plan's `heldLeads`) keeps its own held layer and front; false until the listening says which. `glue`: a main or a drop in which nothing pitched sounds but the bass gets the place's held voice on the theme's own chords (`voices` of each chord's voicing, struck again every `bars`, `db` under the gain the theme's held notes stand at elsewhere, `gain` where it has none). No voice over about two fifths of a place's themes: the scenes and the families are weighted for it and the round's notes count it.",
+ "rows": {
+  "broken-driving-own": {
+   "says": "the broken driving place's own voices: a driven band (a string riff, an organ through an amplifier, a growling bass, a wall), a sampler record (a dirty stab on chords, ground plucks and swells, the buzzing riff, pads off a tape and a converter) and the deep side (plucks, a sine organ, grain, the warm struck bass); two driven lanes a theme at the most",
+   "sigma": 0.22,
+   "tile": {
+    "zephyr": 0.65,
+    "root": 0.717,
+    "gleam": 0.36,
+    "veil": 0.47,
+    "spark": 0.7,
+    "tide": 0.45
+   },
+   "scenes": [
+    {
+     "id": "driven",
+     "says": "a driven band: strings and an organ through amplifiers",
+     "w": 1,
+     "at": {
+      "root": 0.82,
+      "spark": 0.8,
+      "zephyr": 0.6,
+      "tide": 0.4
+     }
+    },
+    {
+     "id": "sampler",
+     "says": "a sampler record: stabs and pads off a converter and a tape",
+     "w": 1,
+     "at": {
+      "veil": 0.6,
+      "zephyr": 0.7,
+      "spark": 0.7,
+      "root": 0.7
+     }
+    },
+    {
+     "id": "deep",
+     "says": "the deep side: plucks, a sine organ, air",
+     "w": 1.3,
+     "at": {
+      "tide": 0.65,
+      "spark": 0.55,
+      "root": 0.62,
+      "zephyr": 0.6
+     }
+    }
+   ],
+   "notes": {
+    "edge": {
+     "bird": "spark",
+     "from": 0.7,
+     "to": 1
+    },
+    "light": {
+     "bird": "gleam",
+     "from": 0.36,
+     "to": 0.9
+    }
+   },
+   "lanes": {
+    "stab": [
+     {
+      "id": "driven-string",
+      "standDb": 2,
+      "scenes": [
+       "driven"
+      ],
+      "w": 2,
+      "voicing": {
+       "root": true,
+       "register": [
+        38,
+        49
+       ]
+      },
+      "letters": [
+       {
+        "v": "riffAmp",
+        "at": {}
+       },
+       {
+        "v": "riffAmpDark",
+        "at": {
+         "zephyr": 0.35
+        },
+        "db": 1.5
+       },
+       {
+        "v": "riffAmpRaw",
+        "at": {
+         "root": 0.95
+        }
+       },
+       {
+        "v": "riffAmpOpen",
+        "at": {
+         "gleam": 0.75
+        }
+       },
+       {
+        "v": "riffAmpCrush",
+        "at": {
+         "veil": 0.8
+        }
+       }
+      ],
+      "driven": true,
+      "phrase": {
+       "heldLedFigure": true,
+       "density": {
+        "bird": "spark",
+        "from": 0.55,
+        "to": 1
+       },
+       "length": {
+        "bird": "loom",
+        "from": 0.3,
+        "to": 0.9
+       },
+       "variation": {
+        "bird": "veil",
+        "from": 0.2,
+        "to": 0.8
+       },
+       "twoBar": [
+        0.25,
+        0.85
+       ],
+       "open": [
+        2,
+        4
+       ],
+       "muted": [
+        1,
+        7
+       ],
+       "positions": [
+        0,
+        0,
+        0.5,
+        1.2,
+        0.7,
+        0.3,
+        1.4,
+        0.6,
+        0.9,
+        0.3,
+        1.2,
+        0.9,
+        0.8,
+        0.3,
+        0.9,
+        0.2
+       ],
+       "onKick": 1.6,
+       "away": [
+        0.25,
+        0.5
+       ],
+       "tones": [
+        [
+         3,
+         1
+        ],
+        [
+         5,
+         0.8
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         10,
+         0.9
+        ]
+       ],
+       "under": -2,
+       "ring": 3,
+       "mutedLen": 0.55,
+       "rest": 2,
+       "vel": {
+        "muted": [
+         0.5,
+         0.72
+        ],
+        "open": 0.92
+       },
+       "level": {
+        "open": 0.7,
+        "palm": 0.16
+       },
+       "pickup": [
+        0.5,
+        0.9
+       ],
+       "answerEvery": 4,
+       "answers": [
+        {
+         "id": "climb",
+         "w": 1,
+         "notes": [
+          [
+           8,
+           "o",
+           "home",
+           2,
+           0.95
+          ],
+          [
+           10,
+           "o",
+           "tone",
+           2,
+           1
+          ],
+          [
+           12,
+           "o",
+           "other",
+           2,
+           1
+          ],
+          [
+           14,
+           "o",
+           "under",
+           2,
+           0.95
+          ]
+         ]
+        },
+        {
+         "id": "land",
+         "w": 1,
+         "notes": [
+          [
+           8,
+           "o",
+           "tone",
+           6,
+           1
+          ],
+          [
+           15,
+           "m",
+           "home",
+           0,
+           0.6
+          ]
+         ]
+        },
+        {
+         "id": "run",
+         "w": 1.2,
+         "notes": [
+          [
+           8,
+           "m",
+           "home",
+           0,
+           0.45
+          ],
+          [
+           9,
+           "m",
+           "home",
+           0,
+           0.5
+          ],
+          [
+           10,
+           "m",
+           "home",
+           0,
+           0.56
+          ],
+          [
+           11,
+           "m",
+           "home",
+           0,
+           0.64
+          ],
+          [
+           12,
+           "o",
+           "other",
+           2,
+           1
+          ],
+          [
+           14,
+           "m",
+           "home",
+           0,
+           0.6
+          ],
+          [
+           15,
+           "m",
+           "home",
+           0,
+           0.72
+          ]
+         ]
+        },
+        {
+         "id": "stop",
+         "w": 0.8,
+         "notes": [
+          [
+           8,
+           "o",
+           "home",
+           2,
+           1
+          ],
+          [
+           14,
+           "o",
+           "under",
+           2,
+           0.95
+          ]
+         ]
+        }
+       ],
+       "mutations": [
+        0,
+        3
+       ],
+       "grammars": {
+        "chug": { "lead": [1, 3], "trail": [0, 2], "openKicks": [0.5, 0.9],
+         "answers": [
+          { "id": "gallop", "w": 1, "notes": [[8, "m", "home", 0, 0.55], [9, "m", "home", 0, 0.62], [10, "o", "home", 2, 1], [12, "m", "home", 0, 0.55], [13, "m", "home", 0, 0.62], [14, "o", "tone", 2, 1]] },
+          { "id": "stab-stop", "w": 1, "notes": [[8, "o", "home", 1, 1], [11, "o", "home", 1, 1]] },
+          { "id": "chug-out", "w": 1, "notes": [[8, "m", "home", 0, 0.45], [9, "m", "home", 0, 0.5], [10, "m", "home", 0, 0.56], [11, "m", "home", 0, 0.62], [12, "m", "home", 0, 0.68], [13, "m", "home", 0, 0.72], [14, "o", "other", 2, 1]] }
+         ] },
+        "dark": { "tones": [[6, 1], [1, 0.9]], "away": [0.4, 0.6] },
+        "walk": { "notes": [3, 4], "between": [0.3, 1] },
+        "pop": { "pops": [1, 3], "muted": [3, 7], "positions": [0, 0, 0.6, 1.4, 0.5, 0.8, 1.3, 1, 0.3, 0.6, 1.4, 1.2, 0.4, 0.8, 1.3, 0.6],
+         "answers": [
+          { "id": "gallop", "w": 1, "notes": [[8, "m", "home", 0, 0.55], [9, "m", "home", 0, 0.62], [10, "o", "home", 2, 1], [12, "m", "home", 0, 0.55], [13, "m", "home", 0, 0.62], [14, "o", "tone", 2, 1]] },
+          { "id": "stab-stop", "w": 1, "notes": [[8, "o", "home", 1, 1], [11, "o", "home", 1, 1]] }
+         ] },
+        "bounce": { "groups": [[3, 3, 2, 3, 3, 2], [3, 3, 3, 3, 4], [3, 3, 3, 3, 2, 2], [3, 3, 4, 3, 3]], "fill": [0.15, 0.8] },
+        "hits": { "hits": [2, 3], "ring": 6, "spacing": 3, "db": -1,
+         "answers": [
+          { "id": "stab-stop", "w": 1, "notes": [[8, "o", "home", 1, 1], [11, "o", "home", 1, 1]] },
+          { "id": "drop", "w": 1, "notes": [[8, "o", "tone", 2, 1], [10, "o", "other", 2, 1], [12, "o", "home", 4, 1]] }
+         ] },
+        "grind": { "accents": [2, 3], "stop": 2,
+         "answers": [
+          { "id": "stab-stop", "w": 1, "notes": [[8, "o", "home", 1, 1], [11, "o", "home", 1, 1]] },
+          { "id": "drop", "w": 1, "notes": [[8, "o", "tone", 2, 1], [10, "o", "other", 2, 1], [12, "o", "home", 4, 1]] }
+         ] },
+        "stops": { "call": [6, 8], "muted": [2, 4], "db": -1,
+         "answers": [
+          { "id": "chug-out", "w": 1, "notes": [[8, "m", "home", 0, 0.45], [9, "m", "home", 0, 0.5], [10, "m", "home", 0, 0.56], [11, "m", "home", 0, 0.62], [12, "m", "home", 0, 0.68], [13, "m", "home", 0, 0.72], [14, "o", "other", 2, 1]] },
+          { "id": "drop", "w": 1, "notes": [[8, "o", "tone", 2, 1], [10, "o", "other", 2, 1], [12, "o", "home", 4, 1]] }
+         ] }
+       },
+       "birds": {
+        "note": "Which grammar a theme's riff plays: a die weighted by each grammar's w (the owner's score of it, 11-26) and by how near the birds stand to its stand (sigma wide); a bird a stand says nothing on stands at the centre, the place's own. Spark and Loom are left out: they already set the riff's density and its cell's length.",
+        "sigma": 0.2,
+        "centre": { "ember": 0.72, "root": 0.717, "gleam": 0.359, "tide": 0.45 },
+        "pool": [
+         { "grammar": "strokes", "w": 5, "at": {}, "why": "today's riff, ringing notes climbing on the off sixteenths: the place's own middle, so it stands at the centre" },
+         { "grammar": "chug", "w": 5, "at": { "ember": 0.85, "root": 0.85, "tide": 0.3 }, "why": "the low string under the palm on every kick: a hard hit, a heavy low end and dry strokes" },
+         { "grammar": "dark", "w": 6, "at": { "gleam": 0.15 }, "why": "the flat fifth and the flat second over the home: the darkest harmony, so a low Gleam pulls it in and a high one pushes it away" },
+         { "grammar": "walk", "w": 6, "at": { "root": 0.55, "tide": 0.3 }, "why": "a line by half steps on the eighths, back into the home: a lighter, higher figure for a lighter low end, its notes a sixteenth each, so dry" },
+         { "grammar": "bounce", "w": 5, "at": { "ember": 0.45, "root": 0.55 }, "why": "accents in threes across the four: groove more than weight, for a softer hit and a lighter low end" },
+         { "grammar": "hits", "w": 6, "at": { "ember": 0.85, "tide": 0.75 }, "why": "two or three full strokes a bar ringing to the next: the heaviest single stroke, and it needs long tails" },
+         { "grammar": "grind", "w": 7, "at": { "ember": 0.95, "root": 0.95, "tide": 0.2 }, "why": "the home under the palm on every sixteenth: the hardest, lowest and driest motor, past where chug stands" },
+         { "grammar": "stops", "w": 6, "at": { "tide": 0.7 }, "why": "a call, a hole and a push: the hole is heard where the call's strokes ring into it" }
+        ],
+        "breaks": {
+         "why": "where the arrangement thins out the riff plays one of the three the owner heard as break riffs, drawn by the same stands: an arrangement phrase whose riff bars have the bass in a quarter of them at the most and one other pitched lane at the most (a lane counts where it sounds in a quarter of the bars), the drums aside, the riff in four of its bars at the least; a theme whose riff plays only in such phrases keeps its main riff there",
+         "pool": ["walk", "hits", "stops"], "bass": 0.25, "others": 1, "lane": 0.25, "least": 4
+        }
+       }
+      }
+     },
+     {
+      "id": "amplified-organ",
+      "scenes": [
+       "driven",
+       "deep"
+      ],
+      "w": 0.6,
+      "letters": [
+       {
+        "v": "organAmp",
+        "at": {}
+       },
+       {
+        "v": "organAmpDark",
+        "at": {
+         "zephyr": 0.35
+        }
+       },
+       {
+        "v": "organAmpRaw",
+        "at": {
+         "root": 0.95
+        }
+       }
+      ],
+      "driven": true,
+      "voicing": {
+       "long": 2,
+       "under": 0.75
+      }
+     },
+     {
+      "id": "dirty-stab",
+      "scenes": [
+       "sampler"
+      ],
+      "w": 1.0,
+      "letters": [
+       {
+        "v": "stabDirt",
+        "at": {}
+       },
+       {
+        "v": "stabDirtBrass",
+        "at": {
+         "spark": 0.92
+        }
+       },
+       {
+        "v": "stabDirtCrush",
+        "at": {
+         "root": 0.95
+        }
+       }
+      ],
+      "driven": true,
+      "figure": {
+       "chord": 2
+      },
+      "else": "ground-pluck"
+     },
+     {
+      "id": "ground-pluck",
+      "scenes": [
+       "sampler",
+       "deep"
+      ],
+      "w": 0.5,
+      "driven": true,
+      "voicing": {
+       "apart": 0.5
+      },
+      "grind": {
+       "from": 0.1,
+       "to": 0.85,
+       "bars": 8
+      },
+      "letters": [
+       {
+        "v": "pluckGround",
+        "at": {}
+       },
+       {
+        "v": "pluckGroundDark",
+        "at": {
+         "zephyr": 0.35
+        }
+       },
+       {
+        "v": "pluckGroundWood",
+        "at": {
+         "gleam": 0.75
+        }
+       },
+       {
+        "v": "pluckGroundRaw",
+        "at": {
+         "root": 0.95
+        }
+       }
+      ]
+     },
+     {
+      "id": "ground-swell",
+      "scenes": [
+       "sampler"
+      ],
+      "w": 0.1,
+      "driven": true,
+      "voicing": {
+       "apart": 2,
+       "long": 8
+      },
+      "grind": {
+       "from": 0.1,
+       "to": 0.9,
+       "bars": 8
+      },
+      "letters": [
+       {
+        "v": "swellGround",
+        "at": {}
+       },
+       {
+        "v": "swellGroundDark",
+        "at": {
+         "zephyr": 0.35
+        }
+       }
+      ]
+     },
+     {
+      "id": "buzzing-riff",
+      "scenes": [
+       "sampler",
+       "driven"
+      ],
+      "w": 0.8,
+      "voicing": {
+       "root": true,
+       "register": [
+        36,
+        47
+       ]
+      },
+      "letters": [
+       {
+        "v": "riffBuzz",
+        "at": {}
+       },
+       {
+        "v": "riffBuzzDark",
+        "at": {
+         "zephyr": 0.35
+        },
+        "db": 1
+       },
+       {
+        "v": "riffBuzzRaw",
+        "at": {
+         "zephyr": 0.9
+        }
+       },
+       {
+        "v": "riffGrowl",
+        "at": {
+         "spark": 0.92
+        },
+        "db": -1
+       },
+       {
+        "v": "riffClav",
+        "at": {
+         "root": 0.95
+        },
+        "db": -4.5
+       }
+      ],
+      "driven": true
+     },
+     {
+      "id": "high-pluck",
+      "scenes": [
+       "deep"
+      ],
+      "w": 0.7,
+      "letters": [
+       {
+        "v": "pluckSine",
+        "at": {},
+        "db": 3
+       },
+       {
+        "v": "pluckSineBright",
+        "at": {
+         "gleam": 0.7
+        },
+        "db": 3
+       },
+       {
+        "v": "pluckSineRound",
+        "at": {
+         "tide": 0.7
+        },
+        "db": 1
+       },
+       {
+        "v": "pluckString",
+        "at": {
+         "zephyr": 0.35
+        },
+        "db": 2.5
+       }
+      ]
+     }
+    ],
+    "pad": [
+     {
+      "id": "driven-wall",
+      "scenes": [
+       "driven"
+      ],
+      "w": 0.8,
+      "letters": [
+       {
+        "v": "wallAmp",
+        "at": {}
+       },
+       {
+        "v": "wallAmpDark",
+        "at": {
+         "zephyr": 0.35
+        }
+       }
+      ],
+      "driven": true,
+      "clean": "padTapeClean"
+     },
+     {
+      "id": "tape-pad",
+      "scenes": [
+       "sampler",
+       "driven",
+       "deep"
+      ],
+      "w": 1,
+      "letters": [
+       {
+        "v": "padTape",
+        "at": {}
+       },
+       {
+        "v": "padTapeDark",
+        "at": {
+         "zephyr": 0.35
+        }
+       },
+       {
+        "v": "padTapeWorn",
+        "at": {
+         "veil": 0.8
+        }
+       }
+      ],
+      "driven": true,
+      "clean": "padTapeClean"
+     },
+     {
+      "id": "grain-pad",
+      "scenes": [
+       "sampler",
+       "deep"
+      ],
+      "w": 1,
+      "letters": [
+       {
+        "v": "grainEnsemble",
+        "at": {},
+        "db": -3.5
+       },
+       {
+        "v": "grainEnsembleDark",
+        "at": {
+         "zephyr": 0.35
+        },
+        "db": -5.5
+       },
+       {
+        "v": "grainEnsembleWide",
+        "at": {
+         "spark": 0.92
+        },
+        "db": -5
+       },
+       {
+        "v": "grainEnsembleSwing",
+        "at": {
+         "veil": 0.8
+        },
+        "db": -2
+       },
+       {
+        "v": "sawEnsemble",
+        "at": {
+         "gleam": 0.75
+        },
+        "db": -6.5
+       },
+       {
+        "v": "grainAir",
+        "at": {
+         "zephyr": 0.92
+        },
+        "db": -2
+       },
+       {
+        "v": "grainAirWarm",
+        "at": {
+         "zephyr": 0.9,
+         "tide": 0.7
+        },
+        "db": -2
+       }
+      ]
+     },
+     {
+      "id": "clean-tape-pad",
+      "scenes": [
+       "deep"
+      ],
+      "w": 0.8,
+      "letters": [
+       {
+        "v": "padTapeClean",
+        "at": {}
+       }
+      ]
+     },
+     {
+      "id": "sine-organ",
+      "scenes": [
+       "deep",
+       "driven"
+      ],
+      "w": 0.8,
+      "letters": [
+       {
+        "v": "organSine",
+        "at": {},
+        "db": -7.5
+       },
+       {
+        "v": "organSineBright",
+        "at": {
+         "gleam": 0.7
+        },
+        "db": -7
+       },
+       {
+        "v": "organRotary",
+        "at": {
+         "spark": 0.92
+        },
+        "db": 5
+       },
+       {
+        "v": "organSineSwell",
+        "at": {
+         "tide": 0.7
+        },
+        "db": -7.5
+       }
+      ]
+     }
+    ],
+    "bass": [
+     {
+      "id": "growling-bass",
+      "scenes": [
+       "driven",
+       "sampler"
+      ],
+      "w": 1.2,
+      "letters": [
+       {
+        "v": "bassGrowl",
+        "at": {}
+       },
+       {
+        "v": "bassGrowlDark",
+        "at": {
+         "zephyr": 0.35
+        }
+       },
+       {
+        "v": "bassGrowlRaw",
+        "at": {
+         "root": 0.95
+        }
+       },
+       {
+        "v": "bassGrowlMoving",
+        "at": {
+         "spark": 0.92
+        }
+       }
+      ],
+      "from": [
+       "subBreak"
+      ],
+      "driven": true,
+      "floor": 31,
+      "kick": {
+       "under": 2,
+       "most": 0.6,
+       "hold": 1,
+       "least": 0.75,
+       "gap": 0.25,
+       "bar": 4,
+       "carry": {
+        "bird": "loom",
+        "from": 0.58,
+        "to": 1,
+        "hold": 2,
+        "own": 0.3,
+        "between": 1,
+        "soft": 0.7,
+        "lid": 0.15,
+        "sustain": [
+         0.225,
+         0.157
+        ],
+        "roll": {
+         "from": 0.7,
+         "bars": 8,
+         "notes": 3
+        }
+       },
+       "strike": {
+        "db": 5,
+        "sustain": 0.28
+       }
+      }
+     },
+     {
+      "id": "warm-struck-bass",
+      "scenes": [
+       "deep",
+       "driven"
+      ],
+      "w": 1,
+      "letters": [
+       {
+        "v": "bassWarm",
+        "at": {}
+       },
+       {
+        "v": "bassWarmDark",
+        "at": {
+         "zephyr": 0.35
+        }
+       },
+       {
+        "v": "bassWarmRaw",
+        "at": {
+         "root": 0.95
+        }
+       },
+       {
+        "v": "bassWarmMoving",
+        "at": {
+         "spark": 0.92
+        }
+       }
+      ],
+      "from": [
+       "subBreak"
+      ]
+     },
+     {
+      "id": "the-place-s-bass",
+      "scenes": [
+       "deep",
+       "sampler",
+       "driven"
+      ],
+      "w": 0.8,
+      "letters": [
+       {
+        "v": null,
+        "at": {}
+       }
+      ]
+     }
+    ],
+    "gesture": [
+     {
+      "id": "hand-scratch",
+      "scenes": [
+       "sampler",
+       "driven"
+      ],
+      "w": 1,
+      "from": [
+       "sweepUp",
+       "sweepDown"
+      ],
+      "tail": 2,
+      "letters": [
+       {
+        "v": "scratchHand",
+        "at": {}
+       }
+      ]
+     },
+     {
+      "id": "jet-wash",
+      "scenes": [
+       "deep",
+       "sampler",
+       "driven"
+      ],
+      "w": 1,
+      "from": [
+       "sweepUp",
+       "sweepDown"
+      ],
+      "letters": [
+       {
+        "v": "washJet",
+        "at": {}
+       }
+      ]
+     },
+     {
+      "id": "the-place-s-sweep",
+      "scenes": [
+       "deep",
+       "sampler",
+       "driven"
+      ],
+      "w": 1,
+      "letters": [
+       {
+        "v": null,
+        "at": {}
+       }
+      ]
+     }
+    ]
+   },
+   "drivenMost": 2,
+   "glue": {
+    "gain": 0.4,
+    "db": -6,
+    "vel": 0.5,
+    "voices": 3,
+    "bars": 8
+   },
+   "heldLedKeeps": false
+  }
+ }
+}

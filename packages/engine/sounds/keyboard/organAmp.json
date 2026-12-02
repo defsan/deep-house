@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "organAmp",
+  "revision": 1,
+  "topology": "grit-body",
+  "parameters": {
+    "trim": 2.477,
+    "seconds": 1.6,
+    "level": 0.22,
+    "ceiling": 0.9,
+    "ring": 0.1,
+    "takes": 1,
+    "every": 1,
+    "muteUnder": 0,
+    "fit": false,
+    "attack": 0.003,
+    "decay": 0.3,
+    "sustain": 0.8,
+    "release": 0.07,
+    "lpHz": 7000,
+    "lpEnvMul": 1,
+    "lpEnvTime": 0.05,
+    "lpSteep": false,
+    "veloOpen": 0.4,
+    "lightOpen": 1.5,
+    "edgeOpen": 1.3,
+    "hpHz": 70,
+    "detuneCents": 5,
+    "spread": 0.4,
+    "offset": 0.37,
+    "fallSemis": 0,
+    "fallTime": 0.05,
+    "cacheLimit": 48,
+    "reverb": 0.1,
+    "delay": 0.04,
+    "organ": {
+      "bars": [
+        [
+          0.5,
+          0.8
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1.5,
+          0.7
+        ],
+        [
+          2,
+          0.6
+        ],
+        [
+          3,
+          0.35
+        ],
+        [
+          4,
+          0.2
+        ]
+      ],
+      "click": 0.7,
+      "leak": 0.03
+    },
+    "wander": {
+      "cents": 7,
+      "hz": 6.3,
+      "walkCents": 3,
+      "jitterCents": 2
+    },
+    "breath": [
+      0.25,
+      0.8
+    ],
+    "amp": {
+      "hpHz": 70,
+      "midHz": 900,
+      "midDb": 3,
+      "gainDb": 17,
+      "stages": 1,
+      "bias": 0.75,
+      "toneHz": 3400
+    },
+    "cabinet": {
+      "lowHz": 75,
+      "lowQ": 1.0,
+      "highHz": 3000,
+      "bells": [
+        [
+          1200,
+          3,
+          1.5
+        ]
+      ]
+    },
+    "tape": {
+      "wowCents": 3,
+      "wowHz": 0.6,
+      "flutterCents": 2,
+      "drive": 0.2,
+      "lpHz": 6000,
+      "hiss": 0.06
+    },
+    "loop": {
+      "start": 0.5,
+      "len": 1.1,
+      "fade": 0.2
+    }
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "mid",
+    "timbres": {
+      "organAmp": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.3,
+        "brightnessHz": 3000,
+        "topHz": 4650,
+        "loudnessDb": -12.9,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-grit-voices",
+    "module": "grit-body.ts",
+    "note": "A drawbar organ through an amplifier: the wheels leaking, the key clicking into the drive, the cabinet over it and a little tape.",
+    "notes": {
+      "timbres": "loudnessDb measured in the round (the voice alone on a two-bar phrase against the gritty supersaw riff on the same phrase, whose stated loudness it is set from), to be measured again by the fit at the merge"
+    }
+  }
+}

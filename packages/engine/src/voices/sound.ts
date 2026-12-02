@@ -52,7 +52,7 @@ import type {
   Anticipates, Controls, Descriptor, Knobs, LazyReturn, PrepareHook, TimbreFacts, VoiceBus, VoiceCost, VoiceFamily,
   VoiceRenderer, VoiceRole,
 } from './descriptor.ts';
-import { BUSES, FAMILIES, LAZY_RETURNS, ROLES, controlFaults, knobFaults } from './descriptor.ts';
+import { BUSES, FAMILIES, LAZY_RETURNS, ROLES, controlFaults, knobFaults, knobScale, knobEven } from './descriptor.ts';
 import type { Settings } from '../settings.ts';
 import { contractFaults } from './schema.ts';
 import { BLOCKS, INSTRUMENTS, VOICINGS } from '../params.ts';
@@ -177,6 +177,17 @@ export interface Topology {
   cost: VoiceCost;
   parameters: Contract<any>;
   knobOf?: Readonly<Record<string, string>>;
+  /**
+   * **A knob the note takes as a factor on one of its own multipliers** (round bird-glides): by knob, the note
+   * parameter the voice already reads as a factor against its row's number (a lid's `cutoffMul`, a field's
+   * `spreadMul`, a drift's `driftMul`; a struck bar's `hardness`). A row of the topology that declares the knob has
+   * the knob's factor (`knobScale`: its setting over its default, exactly 1 where none is set) multiplied onto that
+   * parameter of each note, the note's own factor kept (`own: true`: a note that writes the parameter itself keeps its
+   * word and the knob stands aside, where the two would be one bird said twice; `even: true`: the factor taken evenly
+   * in octaves along the knob's travel, `knobEven`, as a lid wants). A note with no knobs is handed on as it came.
+   * Absent, the topology reads its knobs itself.
+   */
+  knobVia?: Readonly<Record<string, string | Readonly<{ param: string; own?: true; even?: true }>>>;
   controlOf?: Readonly<Record<string, string>>;
   /** the voice function for this row: a closure over the row, the same five arguments as every voice */
   render(row: SoundRow): VoiceRenderer;
@@ -349,6 +360,27 @@ export function soundFaults(row: SoundRow, topology: Topology | undefined): stri
 }
 
 /**
+ * A row's renderer with its knobs written onto each note's own multipliers (`Topology.knobVia`): the renderer itself
+ * where the row declares none of the topology's via-knobs, and a note that carries no knobs goes through untouched.
+ */
+function withKnobsVia(render: VoiceRenderer, knobs: Knobs | undefined, via: Topology['knobVia']): VoiceRenderer {
+  const doors = Object.entries(via ?? {}).filter(([knob]) => knobs?.[knob]).map(([knob, to]) => (typeof to === 'string' ? { knob, param: to, own: false, even: false } : { knob, param: to.param, own: !!to.own, even: !!to.even }));
+  if (!doors.length) return render;
+  return (ctx, out, time, p, settings) => {
+    if (!p || !p.knobs) return render(ctx, out, time, p, settings);
+    let q = p;
+    for (const { knob, param, own, even } of doors) {
+      const k = even ? knobEven(p, knobs, knob) : knobScale(p, knobs, knob);
+      const had = (p as Record<string, unknown>)[param];
+      if (k === 1 || (own && had != null)) continue;
+      if (q === p) q = { ...p };
+      (q as Record<string, unknown>)[param] = (typeof had === 'number' && Number.isFinite(had) ? had : 1) * k;
+    }
+    return render(ctx, out, time, q, settings);
+  };
+}
+
+/**
  * The descriptor the registry gathers for a row: the row's own words, the
  * topology's functions, and the row itself (`row`) so a tool that measures the
  * sound writes what it read back into the row and not into a module.
@@ -374,7 +406,7 @@ export function soundDescriptor(row: SoundRow, topology: Topology | undefined): 
     treat: d.treat,
     anticipates: topology.anticipatesOf ? topology.anticipatesOf(row) : topology.anticipates ?? null,
     prepare: topology.prepare ?? null,
-    render: withOutputEnvelope(topology.render(row), d.contour ?? null, row.id),
+    render: withOutputEnvelope(withKnobsVia(topology.render(row), d.knobs, topology.knobVia), d.contour ?? null, row.id),
     cost: d.cost ?? topology.cost,
     ...(d.knobs ? { knobs: d.knobs } : {}),
     ...(d.controls ? { controls: d.controls, noteControls: Object.keys(d.controls) } : {}),

@@ -313,8 +313,18 @@ export function strike(
     * (1 + (spec.velDecay ?? 0) * (vel - 0.9)));
   // A kit hat's `tail` (round SPARK-2, `hat-grain.ts`) rings on at its first
   // slope to -20 dB before the dive; every other drum has none and rings 3.4 t10.
-  const tail = tailFor(spec.tail ?? 0, spec.t10);
-  const dur = t10 * ringOf(tail) + 0.02;
+  const rowTail = tailFor(spec.tail ?? 0, spec.t10);
+  // **A note's own tail** (round breaks-hats, 11-23): `ringTail`, nought to one as the row's `tail` (to two, below), played whatever
+  // the hat's ring. `tailFor` keeps a room's longer hats choked (a place voices the closed and the open hat together,
+  // and an open hat in a house groove is closed by the foot); a sampled break's hat rings on to its next hit, and the
+  // composer says so on the note. The hit stays the row's: the tail is added after -10 dB, never traded off the hit's
+  // level (the grain's hold below reads the row's tail only).
+  // Past one the fall after -10 dB is slower than the hit's first (`t20Of`); `ringDb` holds the tail's slope on past
+  // -20 dB to that far under the hit before the record's dive (`tailRamps`).
+  const ownTail = typeof p.ringTail === 'number' && Number.isFinite(p.ringTail) ? Math.max(0, Math.min(2, p.ringTail)) : null;
+  const tail = ownTail ?? rowTail;
+  const depthDb = ownTail != null && typeof p.ringDb === 'number' && Number.isFinite(p.ringDb) ? Math.max(20, Math.min(60, p.ringDb)) : 20;
+  const dur = t10 * ringOf(tail, 1, 1e-4, depthDb) + 0.02;
 
   const g = ctx.createGain();
   // Two channels leave every voice of this kitchen, explicitly. Round G
@@ -334,7 +344,7 @@ export function strike(
   const vi = Math.min(n - 1, Math.floor(d.variant * n));
   if (ready && grained(spec)) {
     const plain = bodiesFor(ctx, inst, plainOf(spec), true);
-    if (Array.isArray(plain)) held = makeUp(meanSquare(plain[vi]), meanSquare(bodies[vi]), t10, tail, Math.max(0.0008, spec.attack ?? 0.0025));
+    if (Array.isArray(plain)) held = makeUp(meanSquare(plain[vi]), meanSquare(bodies[vi]), t10, rowTail, Math.max(0.0008, spec.attack ?? 0.0025));
   }
   if (ready) {
     const src = ctx.createBufferSource();
@@ -368,7 +378,7 @@ export function strike(
   g.gain.setValueAtTime(0, time);
   g.gain.linearRampToValueAtTime(peak, time + attack);
   // -10 dB at t10, the benchmark's own unit, then the dive to the floor
-  const floorAt = tailRamps(g.gain, time, peak, t10, tail, GAIN_FLOOR);
+  const floorAt = tailRamps(g.gain, time, peak, t10, tail, GAIN_FLOOR, depthDb);
   g.gain.linearRampToValueAtTime(0, floorAt + MIN_RELEASE);
   const end = floorAt + MIN_RELEASE;
 
@@ -571,6 +581,8 @@ export interface KitBuild<S extends Fields> {
    * the shakers say it; the kick, the toms, the hands and the blocks do not.
    */
   air?: number;
+  /** the fields a room may voice on a row that names a voicing (`voicedBy`); none when absent */
+  voiced?: readonly string[];
 }
 
 // What a patch is, as a short word for a cache key: the same numbers are the
@@ -604,6 +616,7 @@ export function kitTopology<S extends Fields>(b: KitBuild<S>): Topology {
     id: b.id,
     cost: b.cost,
     parameters: b.parameters,
+    ...(b.voiced ? { voiced: b.voiced } : {}),
     render(row: SoundRow): VoiceRenderer {
       const inst: DrumInstrument = {
         id: row.id,

@@ -68,6 +68,7 @@ import pianoRow from '../sounds/keyboard/piano.json' with { type: 'json' };
 import stringsPadRow from '../sounds/ensemble/stringsPad.json' with { type: 'json' };
 import stringsSwellRow from '../sounds/ensemble/stringsSwell.json' with { type: 'json' };
 import keysRhodesRow from '../sounds/keyboard/keysRhodes.json' with { type: 'json' };
+import kickBreakRootRow from '../sounds/drum/kickBreakRoot.json' with { type: 'json' };
 import keysGlassRow from '../sounds/keyboard/keysGlass.json' with { type: 'json' };
 import keysEpRow from '../sounds/keyboard/keysEp.json' with { type: 'json' };
 import keysOrganRow from '../sounds/keyboard/keysOrgan.json' with { type: 'json' };
@@ -595,6 +596,12 @@ export type SoundBlock = keyof typeof BLOCKS;
  *   keyboardPatches.<name>   the voicing a style writes over one patch's tone
  *                            (house-v2's quieter electric piano); a partial, so
  *                            the instruments table holds none of them
+ *   kitKick                  the body of a sampled break's kick as a theme's
+ *                            Root voices it (round root-scale): the note it
+ *                            lands on, its fall, its length, its level against
+ *                            the click; a partial a plan writes, so the
+ *                            instruments table holds none of it and at rest
+ *                            the row plays its own numbers
  */
 export const VOICINGS: Readonly<Record<string, readonly string[]>> = {
   strings: [stringsPadRow.id, stringsSwellRow.id],
@@ -604,6 +611,7 @@ export const VOICINGS: Readonly<Record<string, readonly string[]>> = {
   'keyboardPatches.ep': [keysEpRow.id],
   'keyboardPatches.organ': [keysOrganRow.id],
   'keyboardPatches.pluck': [keysPluckRow.id],
+  kitKick: [kickBreakRootRow.id],
 };
 
 // There used to be one live params object here that every voice imported, and

@@ -1,0 +1,436 @@
+{
+  "schema": 1,
+  "kind": "arrangement",
+  "round": "bigbeat",
+  "revision": 3,
+  "note": "Big beat as the whole form, read off his benchmark (rounds bigbeat 1-2, 11-05; the reading in the lab, never shipped) and drawn at the place by the birds: the kit before the bass with the kit thinning toward its arrival, a fill and the crash (the bass's arrival is the first drop); a hole and a fill alternating before every 8-bar line with the line's one a step louder; layers stacked on the lines over an unchanged core (the second break's ghosts, the hats to every eighth, a doubled kick, the hats to the beats); the stop into a drop that keeps the hats and rolls the snare into the loudest fill; the breakdown that keeps the break under a lid (far and low, no hats) opening over its last two bars; the half drop (a build after a breakdown with the kit full and the bass rationed into a one-bar stop and the fill); the bass one note struck each bar with a pickup into the bar line whose pitch moves by 8-bar block, or on every kick with a breath (his picture); the outro the intro's mirror; the drums above the riff. The families are drawn once a theme at their shares (`draws`, the tripwire about 40 % a technique), all of them where Spark stands at the corner; several ensembles may sit here (each its own beat, bass and wave line mined from a record), one drawn a theme by weight. No golden track: Drive - Eli's Ignition is one theme that moves. `src/big-beat.ts`; the private switch `rig=2` plays the follower over the draw. Round bigbeat-recipes (11-06): a mined recipe row names its ensemble (`recipes`), so a theme that plays the row (pinned or drawn) plays that classic's form: the bass's strike falls into its note (`bass-falls-in`), the kit may come after the riff and the bass (`riff-before-the-kit`), a stop may be one bar with the bass down (`stop-and-slam` with `rollBars` nought and `bassDb`); the recipe's own bass stands where the ensemble draws neither rig. Round bigbeat-ensembles (11-06): an ensemble row of `recipes/ensembles/` drawn by the birds at the place (`ENSEMBLE`) names this file's ensemble the same way (`recipes`), so a theme the place gives the struck core plays the benchmark's form.",
+  "fits": {
+    "kits": [
+      "breaks"
+    ],
+    "bpm": [
+      100,
+      150
+    ],
+    "spark": 0.6,
+    "corner": 0.9,
+    "note": "the kit in front (`src/broken-mix.ts`: a broken kit at the house's pace, Spark at 0.6 or over) is the gate; this window is the form's own and sits inside the top form's; `corner` is the Spark at which every family is drawn"
+  },
+  "rows": [
+    {
+      "id": "kit-before-the-bass",
+      "kind": "entry",
+      "says": "the first main's first phrase without the bass: the kit and the front alone, the bass landing on the next line as the first drop",
+      "benchmark": "28 bars (49 s) of kit and riff before the bass lands at bar 29",
+      "share": 0.5,
+      "serves": "the bass's arrival is the first drop",
+      "bars": 8
+    },
+    {
+      "id": "kit-thins",
+      "kind": "entry",
+      "says": "the three bars before the first drop: half the kicks (the bar's first ones), the hats on the 'and's only: the held breath",
+      "benchmark": "bars 21-27: two or three kicks a bar, the hats on the 'and's; bar 28 the fill with the crash",
+      "serves": "the bass's arrival is the first drop",
+      "bars": 3,
+      "kicksKept": 0.5
+    },
+    {
+      "id": "hole",
+      "kind": "seam",
+      "says": "the bar before a phrase line: the kick out on beats three and four, one pickup kick on the last sixteenth; the backbeat and the hats play on",
+      "benchmark": "bars 59, 67, 75 of the first main: three of six seams are holes, the other three fills",
+      "share": 0.5,
+      "serves": "the kit breaks into the next wave",
+      "kickClearFrom": 8,
+      "pickupStep": 15,
+      "pickupLevel": 0.8
+    },
+    {
+      "id": "fill-into-the-line",
+      "kind": "seam",
+      "says": "the bar before a phrase line: the snare rolling from beat four, the kick doubled on the second half; its last hits the loudest of the phrase",
+      "benchmark": "bars 43, 51 of the first main; the fills at 28, 80 and 144 carry the loudest snare hits of the track (135-145 % of the main's backbeat)",
+      "share": 0.5,
+      "serves": "the kit breaks into the next wave",
+      "rollFrom": 12,
+      "rollBase": 0.5,
+      "rollRise": 0.6,
+      "lastHitsDb": 3
+    },
+    {
+      "id": "the-landing",
+      "kind": "line",
+      "says": "the line's one: the kick and the backbeat together, a step louder",
+      "benchmark": "every 8-bar line of a main; the drop's first bar (28, 80, 144) carries the crash",
+      "share": 1,
+      "serves": "in your face: the entry on the wave's bar",
+      "oneDb": 2,
+      "crashVoice": "crash",
+      "crashGain": 0.5
+    },
+    {
+      "id": "layer-ghosts",
+      "kind": "layer",
+      "says": "the second break",
+      "benchmark": "bars 37-44: a second break layer on top, busier kick and snare ghosts",
+      "serves": "layers over an unchanged core",
+      "ghostVel": 0.3,
+      "kickVel": 0.5,
+      "core": true,
+      "colourBars": 2,
+      "coreNote": "11-10, his ear on Drive - Eli's Ignition: the ghosts write into the kick and the snare, so held for a line inside a section they play a second main pattern ('feels like two songs'); a section's own pattern from its first line, else two bars of colour into the line's seam"
+    },
+    {
+      "id": "layer-hats-8ths",
+      "kind": "layer",
+      "says": "the hats on every eighth",
+      "benchmark": "bars 45-52; 89-96 with the 'and's added",
+      "serves": "layers over an unchanged core",
+      "vel": 0.9
+    },
+    {
+      "id": "layer-double-kick",
+      "kind": "layer",
+      "says": "the kick doubled every other bar",
+      "benchmark": "bars 61-68: a doubled kick layer (bars 64, 66 eight kicks)",
+      "serves": "layers over an unchanged core",
+      "vel": 0.7
+    },
+    {
+      "id": "layer-hats-beats",
+      "kind": "layer",
+      "says": "the hats on the beats",
+      "benchmark": "bars 81-88 after the stop: X...X...X...X., the 'and's out",
+      "serves": "layers over an unchanged core"
+    },
+    {
+      "id": "stop-and-slam",
+      "kind": "stop",
+      "says": "the four bars into a drop: the kick and the bass out for three, the hats at full, the snare rolling in the third bar's second half and through the fourth, the fourth's last hits the loudest; everything lands on the drop's one; where `rollBars` is nought the snare keeps its own hits (a one-bar stop), and where `bassDb` is given the bass stays, that much down, instead of leaving; `before` names the section kinds it goes into (the drop by default; a breakdown for the classics whose stop or silence comes at a main's end), `silence` true takes everything out",
+      "benchmark": "bars 77-80 into the second main (four bars); 143-144 into the second drop (one bar and the fill, after the half drop)",
+      "share": 0.6,
+      "serves": "the stops keep the hats; the fill is the loudest hit",
+      "bars": 4,
+      "rollBars": 2,
+      "lastHitsDb": 3,
+      "barsAfterHalfDrop": 2,
+      "rollBarsAfterHalfDrop": 1,
+      "rollFromAfterHalfDrop": 8,
+      "rollNote": "11-10, his ear on Drive - Eli's Ignition at 1:50 ('a bit too long for this snare pattern … in songs they don't do it that long'): after the half drop the roll is the fill bar alone, as the benchmark's 143-144 (one bar stopped, the snare's own hits, and the fill); it rolled a bar and a half; then (his ear on the bar, 'I still hear pretty long roll') the fill bar's last two beats alone",
+      "before": [
+        "drop"
+      ],
+      "silence": false
+    },
+    {
+      "id": "lidded-break",
+      "kind": "break",
+      "says": "the breakdown keeps the break: the kick and the snare far and low, no hats; over the last two bars the lid opens and the hats come back halfway",
+      "benchmark": "bars 97-119: the break under a low-pass at a fifth of its level (kick 25-40 %, snare 15-25 %), no hats from 101; 118-119 the lid opens; the kit lands on 120 with one bar of bass",
+      "serves": "the pulse never stops",
+      "db": -14,
+      "openToDb": -4,
+      "openBars": 2,
+      "background": 0.6
+    },
+    {
+      "id": "bass-rationed",
+      "kind": "build",
+      "says": "the half drop: the line's bar, then one bar in two over the middle third, then every bar quieter into the stop; the kit full and unchanged under it",
+      "benchmark": "bars 120-143, the half drop: the bass on 120, 128, 136, then 130, 132, 134, then every bar quieter, the stop at 143",
+      "share": 0.5,
+      "serves": "the bass itself is the tension",
+      "quietDb": -3
+    },
+    {
+      "id": "bass-struck-each-bar",
+      "kind": "bass",
+      "says": "one note held the bar, struck on each bar line, a pickup on the last eighth a fifth, an octave, a third or a seventh up, the pickup's note changing by 8-bar block",
+      "benchmark": "A1 the whole track, re-struck once a bar (the envelope's one modulation is 0.566 Hz, once a bar), the pickup A2/C2/Bb2/D2/G2/F2 by block; under the kick 1-3 dB down, never in its gaps",
+      "share": 0.5,
+      "serves": "the bass against the kick",
+      "holdSteps": 14,
+      "pickupStep": 14,
+      "pickupLevel": 0.8,
+      "pickupsMinor": [
+        12,
+        7,
+        3,
+        10
+      ],
+      "pickupsMajor": [
+        12,
+        7,
+        4,
+        9
+      ]
+    },
+    {
+      "id": "bass-follows-the-kick",
+      "kind": "bass",
+      "says": "a note on every kick, held to the next, the root; the filter breathing once a bar on the bar line",
+      "benchmark": "his picture (11-05): a bass rig that just follows the kick with some reese wobble for gravity; the benchmark's wobble is the bar-long strike, no faster rate",
+      "share": 0.3,
+      "serves": "the bass against the kick",
+      "breathPerBar": 1
+    },
+    {
+      "id": "outro-mirror",
+      "kind": "outro",
+      "says": "the outro the intro's mirror: the break alone under the lid closing, the hats leaving halfway, no bass",
+      "benchmark": "bars 185-192: the filtered break alone, the hats gone from 188",
+      "serves": "how the drums leave",
+      "hatsLeaveAt": 0.5
+    },
+    {
+      "id": "drums-above-the-riff",
+      "kind": "mix",
+      "says": "the backbeat level with the kick, the kit over the front where the kit is in front; `bassDb` lifts the bass where an ensemble names it (the benchmark's bass is the drop's loudest part)",
+      "benchmark": "the snare 0.8 dB over the kick per backbeat hit; ours 5.4 dB under it (the kit refit's reading); the high band at 0 dB against the mid at -3 through every main",
+      "share": 1,
+      "serves": "in your face",
+      "backbeatDb": 4.5,
+      "kickDb": 0.5,
+      "trimDb": 0,
+      "measured": "Drive - Eli's Ignition, the first main's bars 12-28 on stems (lab, 11-05): the mix 0.5 dB louder with the form (the louder backbeat); the snare's loudest 60 ms per bar from 7.8 dB under the kick to 6.6 after the master's compressors (the plan's +4.5), its rms +2.7; the benchmark's snare 0.8 dB over its kick. No trim given back: the trim is the loudness model's, read before the form",
+      "bassDb": 0
+    },
+    {
+      "id": "bass-falls-in",
+      "kind": "bass",
+      "says": "every bass strike falls into its note from `semitones` above over `beats` of the bar: the pitch gesture inside the strike, on whatever bass the theme plays (the recipe's own, the struck one, the follower)",
+      "benchmark": "the benchmark's bass strikes with each kick (0, 10, 13) and each strike falls five semitones into A1 over about 200 ms (the stems, 11-06); classic 8's falls about three semitones in each beat",
+      "share": 0,
+      "serves": "the bass against the kick",
+      "semitones": 5,
+      "beats": 0.45,
+      "note": "the sub voice already plays a note from `slideFrom` over `slideTime`; no row wrote the gesture before"
+    },
+    {
+      "id": "riff-before-the-kit",
+      "kind": "entry",
+      "says": "every main is entered the same way, the kit last: `kitlessBars` with no drums, the first `bassOutBars` of them with no bass either (the front alone), then `halfKitBars` with the backbeat and the hats but no kick, then the kit and the full bass land together on the line with the crash; the first main's entry is inside it, a later main's over the bars before it, in the row's proportions where they are fewer",
+      "benchmark": "classic 8: the riff alone 1-6, the riff and bass 7-14, the kit on 15 (again at 83 and 141); classic c: the bass and the drone 13-28, the kit on 31; classic 2: the pluck alone 1-7, the kit and the bass together on 8; classic 6: the bass and the pad 2-16, the riff 17-24, the half kit 25-36, the full kit on 37",
+      "share": 0,
+      "serves": "the kit lands last",
+      "kitlessBars": 14,
+      "bassOutBars": 6,
+      "halfKitBars": 0
+    },
+    {
+      "id": "seams-style",
+      "kind": "seam",
+      "says": "how the bar before a line is marked: `alternate` a hole and a fill (the benchmark), `accent` the crack and the top up `crackDb` and `topDb` with nothing taken away (classic 2's seam on each eighth bar of a verse)",
+      "benchmark": "classic 2: the crack and the top +3-4 dB on bars 16, 24, 32",
+      "share": 0,
+      "serves": "the kit breaks into the next wave",
+      "style": "alternate",
+      "crackDb": 3,
+      "topDb": 3
+    }
+  ],
+  "ensembles": [
+    {
+      "id": "benchmark",
+      "says": "the benchmark's own: a 2-bar funk break held through every main, a pedal bass struck each bar, the layers stacked on the lines",
+      "weight": 1,
+      "draws": {
+        "entry": 0.35,
+        "seams": 0.35,
+        "layers": 0.35,
+        "stop": 0.35,
+        "lid": 0.35,
+        "half-drop": 0.35,
+        "bass-struck": 0.35,
+        "bass-follows": 0.15,
+        "outro": 0.35,
+        "mix": 1
+      },
+      "cycle": [
+        "ghosts",
+        "hats-8ths",
+        "double-kick",
+        "hats-beats"
+      ],
+      "rows": {}
+    },
+    {
+      "id": "held-break-pedal",
+      "recipes": [
+        "bigbeat/held-break-pedal",
+        "ensembles/the-struck-core"
+      ],
+      "says": "the benchmark's own, as the mined recipe plays it: the recipe's beat, bass and riff, the bass falling five semitones into each strike, the form's families at the salt's shares; the struck core ensemble (round bigbeat-ensembles) plays the same form, its riff on the buzzing family",
+      "weight": 0,
+      "draws": {
+        "entry": 0.7,
+        "seams": 0.8,
+        "layers": 0.6,
+        "stop": 0.7,
+        "lid": 0.7,
+        "half-drop": 0.5,
+        "bass-struck": 0,
+        "bass-follows": 0,
+        "bass-falls-in": 1,
+        "outro": 0.5,
+        "mix": 1
+      },
+      "cycle": [
+        "ghosts",
+        "hats-8ths",
+        "double-kick",
+        "hats-beats"
+      ],
+      "rows": {
+        "bass-falls-in": {
+          "semitones": 5,
+          "beats": 0.45
+        },
+        "drums-above-the-riff": {
+          "bassDb": 6
+        }
+      }
+    },
+    {
+      "id": "boom-after-the-backbeat",
+      "recipes": [
+        "bigbeat/boom-after-the-backbeat"
+      ],
+      "says": "classic c's form as the mined recipe plays it: the bass and the drone before any kit (the swell first), the kit landing on one bar; a bar of silence before each breakdown; the half-break with the bass down as the half drop; no seams, no layers, no lid; the bass falling from the third into each strike; the bass not lifted (on the record's stems the boom's weight sits in the drums)",
+      "weight": 0,
+      "draws": {
+        "riff-first": 0.9,
+        "entry": 0,
+        "seams": 0,
+        "layers": 0,
+        "stop": 0.7,
+        "lid": 0,
+        "half-drop": 0.4,
+        "bass-struck": 0,
+        "bass-follows": 0,
+        "bass-falls-in": 1,
+        "outro": 0.4,
+        "mix": 1
+      },
+      "cycle": [],
+      "rows": {
+        "bass-falls-in": {
+          "semitones": 4,
+          "beats": 0.6
+        },
+        "stop-and-slam": {
+          "bars": 1,
+          "rollBars": 0,
+          "before": [
+            "breakdown"
+          ],
+          "silence": true,
+          "barsAfterHalfDrop": 1
+        },
+        "riff-before-the-kit": {
+          "kitlessBars": 16,
+          "bassOutBars": 2,
+          "halfKitBars": 0
+        },
+        "bass-rationed": {
+          "quietDb": -5
+        },
+        "drums-above-the-riff": {
+          "bassDb": 0
+        }
+      }
+    },
+    {
+      "id": "kick-off-the-one",
+      "recipes": [
+        "bigbeat/kick-off-the-one"
+      ],
+      "says": "classic 2's form as the mined recipe plays it: the pluck alone, then the kit and the bass together on one bar; the accent seam on the bar before each line; the breakdown deep under the lid (the bass alone, then a half kit); no stops, no layers",
+      "weight": 0,
+      "draws": {
+        "riff-first": 0.9,
+        "entry": 0,
+        "seams": 0.8,
+        "layers": 0,
+        "stop": 0,
+        "lid": 0.8,
+        "half-drop": 0,
+        "bass-struck": 0,
+        "bass-follows": 0,
+        "bass-falls-in": 0,
+        "outro": 0.3,
+        "mix": 1
+      },
+      "cycle": [],
+      "rows": {
+        "riff-before-the-kit": {
+          "kitlessBars": 7,
+          "bassOutBars": 7,
+          "halfKitBars": 0
+        },
+        "seams-style": {
+          "style": "accent",
+          "crackDb": 3,
+          "topDb": 3
+        },
+        "lidded-break": {
+          "db": -22,
+          "openToDb": -6,
+          "openBars": 2,
+          "background": 0.8
+        },
+        "drums-above-the-riff": {
+          "bassDb": 5
+        }
+      }
+    },
+    {
+      "id": "half-kit-way-in",
+      "recipes": [
+        "bigbeat/half-kit-way-in"
+      ],
+      "says": "classic 6's form as the mined recipe plays it: the bass and the held layer alone, then the half kit (the backbeat and the hats, no kick), then the full kit on one bar; a four-bar break into each breakdown with the kick out, the hats on and the bass down; the bass sliding up into each strike; no seams, no layers, no lid",
+      "weight": 0,
+      "draws": {
+        "riff-first": 0.9,
+        "entry": 0,
+        "seams": 0,
+        "layers": 0,
+        "stop": 0.7,
+        "lid": 0,
+        "half-drop": 0,
+        "bass-struck": 0,
+        "bass-follows": 0,
+        "bass-falls-in": 1,
+        "outro": 0.4,
+        "mix": 1
+      },
+      "cycle": [],
+      "rows": {
+        "bass-falls-in": {
+          "semitones": -1,
+          "beats": 0.25
+        },
+        "stop-and-slam": {
+          "bars": 4,
+          "rollBars": 0,
+          "before": [
+            "breakdown",
+            "drop"
+          ],
+          "bassDb": -7,
+          "barsAfterHalfDrop": 2
+        },
+        "riff-before-the-kit": {
+          "kitlessBars": 8,
+          "bassOutBars": 0,
+          "halfKitBars": 8
+        },
+        "drums-above-the-riff": {
+          "bassDb": 6
+        }
+      }
+    }
+  ]
+}

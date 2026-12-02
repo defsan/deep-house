@@ -3,7 +3,7 @@
 // another, in this session or the next.
 //
 // Eugene's decision (10-04): *nothing outlives the view unless saved by name*.
-// The unsaved desk still goes with the view; a saved one is a scene, kept per
+// (Since round machine-midi the unsaved desk stays too, until RESET.) A saved one is a scene, kept per
 // viewer the way the page keeps the viewer's other choices (`desk.ts`,
 // `SCENES_KEY`), **never in the address and never in a link**: the link stays
 // the promise of the composition.

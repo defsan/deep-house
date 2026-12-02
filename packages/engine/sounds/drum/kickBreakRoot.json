@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "kickBreakRoot",
+  "revision": 1,
+  "topology": "kit-kick",
+  "voicedBy": [
+    "kitKick"
+  ],
+  "dice": 168.3,
+  "parameters": {
+    "hz": 58,
+    "drop": 3.5,
+    "dropTime": 0.03,
+    "bodyLevel": 0.85,
+    "bodyLp": 900,
+    "drive": 0,
+    "clickHz": 1100,
+    "clickQ": 0.5,
+    "clickDecay": 0.025,
+    "clickLevel": 2.5,
+    "t10": 0.09,
+    "seconds": 0.5,
+    "variants": 2,
+    "variantCents": 6,
+    "attack": 0.0004,
+    "trim": 0.517,
+    "rateSpread": 0.012,
+    "gainSpread": 0.05,
+    "decaySpread": 0.07,
+    "velBright": 0.1,
+    "velDecay": 0.2,
+    "skinHz": 560,
+    "skinLevel": 3.0,
+    "skinDecay": 0.015,
+    "holdS": null,
+    "releaseS": null,
+    "wobbleCents": null,
+    "harmonics": [
+      0.18,
+      0.05,
+      0.02
+    ]
+  },
+  "descriptor": {
+    "family": "drum",
+    "roles": [
+      "kick"
+    ],
+    "bus": "kick",
+    "level": "kick",
+    "layer": "kick",
+    "plays": null,
+    "mono": true,
+    "treat": false,
+    "cost": "cheap",
+    "timbres": {
+      "kickBreakRoot": {
+        "family": "drum",
+        "struck": true,
+        "hold": 0,
+        "brightnessHz": 220,
+        "loudnessDb": -13.4
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "root-scale (11-10)",
+    "module": "kit-kick.ts",
+    "note": "The sampled break's kick as Root voices it past the house (round root-scale, the private switch `scale=on`): one kick whose body moves with Root, never a second kick under the first (two kicks, 58 against 56-46 Hz, beat against each other for the break kick's 90 ms: measured in round root-grit). At rest it is the break kick's own numbers, to the digit, with the break kick's offset in the strike dice, so just past the house's Root it is the hit the break kick would have played; a theme's room voices its body through the `kitKick` voicing (the note it lands on, how far and how long it falls, the body's level against the click and the skin, its length, its drive), read off Root's position as the plan is made (`recipes/arrangement/root-scale.json`): a still sub under the punch toward the ring's 100 %, a long squashed fall onto 55 Hz at the top, as the big beat benchmark's deeper kicks have it (they fall from about 200 Hz through 113 at 30-60 ms onto 57-59 Hz and rest there a tenth of a second, the low band's crest 7.5-10 dB)."
+  },
+  "measured": {
+    "clickStep": 0
+  }
+}

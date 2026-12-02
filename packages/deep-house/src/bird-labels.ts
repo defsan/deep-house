@@ -391,7 +391,7 @@ interface BirdRow {
   /** Zephyr's air (the bird-labels round, 10-18): the scale its big word is cut on, and the front voice's role as a sentence says it */
   air?: AirRow;
 }
-export const LABEL_TABLE = LABELS as unknown as { kind: string; schema: number; birds: Record<Bird, BirdRow>; timbres: Record<string, string>; cellWords: Record<string, string> };
+export const LABEL_TABLE = LABELS as unknown as { kind: string; schema: number; birds: Record<Bird, BirdRow>; timbres: Record<string, string>; cellWords: Record<string, string>; roleWords?: Record<string, string> };
 
 // --- Zephyr's air (the bird-labels round, 10-18) -----------------------------------------------------------------
 
@@ -642,6 +642,14 @@ export function timbrePhrase(id: string | undefined): string {
 export function timbreWords(id: string | undefined): string {
   return (id && LABEL_TABLE.cellWords[id]) || (id || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
 }
+/**
+ * **A front voice's role where it plays** (round breaks-leftovers, 11-11; his rule of 10-18: a label names the local
+ * role): the cell's small word under the voice. The role the program gives it (keys, held, call), or the table's own
+ * word where the voice's part is neither (`roleWords`: a riff is no keyboard).
+ */
+export function roleWord(id: string | null | undefined, role: string): string {
+  return (id && LABEL_TABLE.roleWords?.[id]) || role;
+}
 export function maskBits(m: Mask): number[] {
   if (Array.isArray(m)) return m.slice(0, 16).map((v) => (v ? 1 : 0));
   if (typeof m === 'string') return m.slice(0, 16).split('').map((ch) => (ch === 'x' || ch === 'X' || ch === '1' ? 1 : 0));
@@ -689,7 +697,7 @@ export function lockedReading(bird: Bird, t: LabelTheme): CellValue {
     // A timbre's id is a name in camel case (`reedOrgan`); the cell prints it as words.
     // K30: the keys that play, not the stab the dice rolled (the reviews of 09-26)
     // (the bird-labels round: with no keys, the voice that holds, which Zephyr's lists draw and brighten)
-    case 'zephyr': { const k = keysOf(t); if (k) return { word: timbreWords(k), sub: 'keys' }; const h = heldOf(t); return h ? { word: timbreWords(h), sub: 'held' } : { word: 'no keys', sub: 'keys' }; }
+    case 'zephyr': { const k = keysOf(t); if (k) return { word: timbreWords(k), sub: roleWord(k, 'keys') }; const h = heldOf(t); return h ? { word: timbreWords(h), sub: 'held' } : { word: 'no keys', sub: 'keys' }; }
     // Until the sound engine exposes the density and wetness dice, these two
     // fall through to the theme's length and how many sections it has.
     case 'loom': return d.density ? { word: dieLabel(d.density), sub: 'density' } : { word: String(t.bars), sub: 'bars' };
@@ -758,7 +766,7 @@ function generalCell(bird: Bird, t: LabelTheme, style: Style, locked: CellValue)
     case 'ember': return locked;
     // the air of the voice in front, and the voice under it with its role: CLEAR · PIANO · KEYS, AIRY · SHIMMER PAD · HELD
     // (a voice the table has not measured keeps its name as the word)
-    case 'zephyr': { const a = frontAir(t); return a ? { word: a.band.word, sub: `${timbreWords(a.id)} · ${a.role}` } : locked; }
+    case 'zephyr': { const a = frontAir(t); return a ? { word: a.band.word, sub: `${timbreWords(a.id)} · ${roleWord(a.id, a.role)}` } : locked; }
     case 'spark': {
       // K30: with no drum in the theme the word is no beat, not a band of one
       const f = factsOf(t);

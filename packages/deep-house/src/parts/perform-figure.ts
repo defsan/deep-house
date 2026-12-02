@@ -16,6 +16,7 @@ import type { PartPin } from '../composition-policy.ts';
 import { placeInRegister } from '../motif-perform.ts';
 import type { BarContext, EventMeta, FigureSource, PlanEvent } from '../generator.ts';
 import type { MomentNote } from '../keys-moments.ts';
+import { isTwoTone } from '../two-tone.ts';
 
 export interface FigureRoll {
   style: Style;
@@ -42,7 +43,9 @@ const UPPERS = parts.struckFigures.map((want, part) => {
   const family: MotifFamily = { id: `${originFor('figure')}/figure${part ? `:${part}` : ''}`, name: 'struck part', register: 'mid', weight: 1, box: want.motif, note: 'A bounded musical family, not a transcription.' };
   const motif = rollMotif(family, r);
   if (!motif) throw new Error('recipe struck phrase cannot be rolled');
-  return { ...candidate, motif, family, part, articulation: want.articulation, envelope: want.envelope, voicings: want.voicings, phrasing: want.phrasing, rests: want.rests, pedal: want.pedal, landing: want.landing, as: want.as, range: want.range, leaves: want.leaves, stays: want.stays, home: want.home,
+  return { ...candidate, motif, family, part, articulation: want.articulation,
+    // (round siren) the two-tone line, by its path: its notes are marked for the long curve (`src/two-tone.ts`)
+    twoTone: isTwoTone(want), envelope: want.envelope, voicings: want.voicings, phrasing: want.phrasing, rests: want.rests, pedal: want.pedal, landing: want.landing, as: want.as, range: want.range, leaves: want.leaves, stays: want.stays, home: want.home,
     // its register drifted where the part asks (`PitchedFigure.drift`): scale steps in the key, one draw every drifting
     // part reads alike so their order holds, about seven steps to the octave
     lift: want.drift ? ((k: number) => dice('ensemble-drift').int(-k, k + 1))(Math.round(want.drift * 7 / 12)) : 0,
@@ -283,7 +286,7 @@ export function recipeFigureSource({ seed, UPPERS, FIGURE, streamFor, progressio
             }, { bar: c.bar, step, layer: layerOf(part.voice), note: noteName(pitch),
               ...(pinned?.role === 'figure' ? { part: pinned.id } : {}),
               ...(noteDuration !== undefined && part.articulation === 'struck' ? { articulation: 'struck' as const } : {}),
-              ...(part.as ? { ensemble: part.as } : {}) });
+              ...(part.as ? { ensemble: part.as } : {}), ...(part.twoTone ? { twoTone: 'line' as const } : {}) });
             upperEvents.add(events[events.length-1]);
             if (part.phrasing) {
               const profile = characters!.phrases![part.phrasing.character];

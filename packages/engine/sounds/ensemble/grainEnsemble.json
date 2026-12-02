@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "grainEnsemble",
+  "revision": 1,
+  "topology": "grain-cloud",
+  "parameters": {
+    "sourceSeconds": 1,
+    "sourceHz": 110,
+    "sourcePartials": 40,
+    "sourceStretch": 0.0022,
+    "sourceTilt": 0.95,
+    "every": 0.02,
+    "grainSeconds": 0.12,
+    "grainLevel": 0.3,
+    "timeSpread": 0.8,
+    "rateSpread": 0.012,
+    "tiltHz": 4500,
+    "spread": 0.85,
+    "scanRate": 0.35,
+    "chord": [
+      0
+    ],
+    "attack": 0.4,
+    "release": 0.9,
+    "horizon": 24,
+    "trim": 3.02
+  },
+  "descriptor": {
+    "family": "ensemble",
+    "roles": [
+      "sustained"
+    ],
+    "bus": "melodic",
+    "level": "pad",
+    "layer": "pad",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "grainEnsemble": {
+        "family": "sustained",
+        "struck": false,
+        "hold": 0.9,
+        "brightnessHz": 2500,
+        "topHz": 5800,
+        "loudnessDb": -7.4,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "texture.ts",
+    "note": "A grainy held saw ensemble for the broken places, forked from the grain pad and fitted against a big beat breakdown pad's time-varying spectrum: one pitch a note, many short grains of a bright saw-like source, each a little off the note (the record's partials swing some twenty cents), so the chord shimmers without the detuned stack's sweeping comb.",
+    "notes": {
+      "timbres": "declared by round bigbeat-grit-voices (11-11) for the broken driving place's own voices (BY_PLACE; no list names it); loudnessDb set from the row alone on a phrase against a house voice of its lane on the same phrase (the saw pad for a held one, the struck organ for a struck one), to be measured by the fit at the merge"
+    }
+  }
+}

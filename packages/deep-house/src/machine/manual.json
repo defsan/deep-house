@@ -4,76 +4,83 @@
     "lane:drum": {
       "title": "Source · drum",
       "text": [
-        "A percussion part: the lane {label}, played now by {instrument}. Its hits go dry to its bus and, per note, to whichever sends the instrument asks for.",
-        "The strip's M and S act on the instrument, so a second lane playing the same one follows them."
+        "A percussion part: the strip {label}, played now by {instrument}. Its hits go dry to its bus and, per note, to whichever sends the instrument asks for.",
+        "The strip's M and S act on the part: whichever instrument plays it, in this theme and the next, follows them, and so does any other part playing the same instrument."
       ],
-      "v1": "Under house-v1 the lane plays the one instrument the style names for it.",
-      "v2": "Under house-v2 the instrument is drawn for each theme from the lane's candidates, so the name here can change at a seam.",
+      "v1": "Under house-v1 the part plays the one instrument the style names for it.",
+      "v2": "Under house-v2 the instrument is drawn for each theme from the part's candidates, so the name here can change at a seam, and only there.",
       "ring": "Under house-v2 the ring's controls can lean which candidate is drawn and move the instrument's own settings; the moved ones are listed in this box's readings. Under house-v1 the ring's controls only read the record."
     },
     "lane:noise": {
       "title": "Source · noise percussion",
       "text": [
-        "A part made of shaped noise — a hat, a shaker, a ride: the lane {label}, played now by {instrument}. It sits on the drums bus with the other percussion, which is why it is framed with the drums.",
+        "A part made of shaped noise — a hat, a shaker, a ride: the strip {label}, played now by {instrument}. It sits on the drums bus with the other percussion, which is why it is framed with the drums.",
         "Short and bright, it carries the time more than the level; a mute here is the quickest way to hear what the groove is without it."
       ],
-      "v1": "Under house-v1 the lane plays the one instrument the style names for it.",
-      "v2": "Under house-v2 the instrument is drawn for each theme from the lane's candidates.",
+      "v1": "Under house-v1 the part plays the one instrument the style names for it.",
+      "v2": "Under house-v2 the instrument is drawn for each theme from the part's candidates.",
       "ring": "Under house-v2 the ring's controls can lean the draw and the instrument's tone; under house-v1 they only read the record."
     },
     "lane:bass": {
       "title": "Source · bass",
       "text": [
-        "The low part: the lane {label}, played now by {instrument}. It lands on the sub bus, then passes the bass body, the bass compressor and the low duck before it meets the kick.",
+        "The low part: the strip {label}, played now by {instrument}. It lands on the sub bus, then passes the bass body, the bass compressor and the low duck before it meets the kick.",
         "Its level is the one most worth checking against the kick: solo the two together to hear the pair the glue treats as one instrument."
       ],
       "v1": "Under house-v1 the bass instrument is the style's own.",
-      "v2": "Under house-v2 the bass instrument is drawn per theme from the lane's candidates.",
+      "v2": "Under house-v2 the bass instrument is drawn per theme from the part's candidates.",
       "ring": "Under house-v2 the ring's controls can move the bass instrument's settings; the moved ones are listed in the readings.",
       "aside": "Registered and never drawn by the house: a reese, three detuned saws rolling over a sine; a driven reese with a clip in front of its filter; and a 303 line, a resonant filter thrown open on every note, with accents and glides between tied notes."
     },
     "lane:keyboard": {
       "title": "Source · keyboard",
       "text": [
-        "A pitched part played as notes and chords: the lane {label}, played now by {instrument}. Keyboard-like instruments land on the keys bus, which passes a shared chorus into the melodic bus; a few land on the melodic bus directly.",
+        "A pitched part played as notes and chords: the strip {label}, played now by {instrument}. Keyboard-like instruments land on the keys bus, which passes a shared chorus into the melodic bus; a few land on the melodic bus directly.",
         "Everything after the melodic bus moves with the kick through the duck."
       ],
       "v1": "Under house-v1 the instrument follows the style's timbre die for the theme.",
-      "v2": "Under house-v2 the instrument is drawn per theme from the registered voices that play this lane's layer.",
+      "v2": "Under house-v2 the instrument is drawn per theme from the registered voices that play this part's layer.",
       "ring": "Under house-v2 the ring's controls can lean the draw and the instrument's own settings; under house-v1 they only read the record.",
       "aside": "Registered and never drawn by the house: a supersaw lead, seven saws spread across the field and held for the whole note, its filter opening as it holds; and a struck organ, drawbars with a key click, falling away like a stab."
     },
     "lane:ensemble": {
       "title": "Source · sustained",
       "text": [
-        "A held part — a pad or a string-like layer: the lane {label}, played now by {instrument}. It lands on the melodic bus and is the part the duck is most audible on.",
-        "When the rota puts an insert on this lane, the insert box sits on the wire between this row and its bus."
+        "A held part — a pad or a string-like layer: the strip {label}, played now by {instrument}. It lands on the melodic bus and is the part the duck is most audible on.",
+        "When the rota puts an insert on this part, the insert box sits on the wire between this row and its bus."
       ],
       "v1": "Under house-v1 the instrument follows the style's timbre die for the theme.",
-      "v2": "Under house-v2 the instrument is drawn per theme from the lane's candidates.",
+      "v2": "Under house-v2 the instrument is drawn per theme from the part's candidates.",
       "ring": "Under house-v2 the ring's controls can move the instrument's own settings; the moved ones are listed in the readings.",
       "aside": "Registered and never drawn by the house: a shimmer, a held tone above 2 kHz whose octaves climb round a loop with a pitch shifter in it."
     },
     "lane:vocal": {
       "title": "Source · voice-like",
       "text": [
-        "A sustained voice-like layer: the lane {label}, played now by {instrument}. It lands on the melodic bus and moves with the duck like the other held parts."
+        "A sustained voice-like layer: the strip {label}, played now by {instrument}. It lands on the melodic bus and moves with the duck like the other held parts."
       ],
       "v2": "It appears only where a house-v2 theme's parts ask for it."
     },
     "lane:effect": {
       "title": "Source · effect",
       "text": [
-        "A transition sound — a riser, a sweep, an impact, a swell: the lane {label}, played now by {instrument}. It speaks at section boundaries and is silent most bars, so a dim row here is normal.",
+        "A transition sound — a riser, a sweep, an impact, a swell: the strip {label}, played now by {instrument}. It speaks at section boundaries and is silent most bars, so a dim row here is normal.",
         "It lands on the melodic bus, so it is ducked under the kick like the held parts."
       ],
-      "v2": "Under house-v2 the sound is drawn per theme from the lane's candidates.",
+      "v2": "Under house-v2 the sound is drawn per theme from the part's candidates.",
       "aside": "Registered and never drawn by the house: a siren, a tone that glides up or down by a stated interval over a share of its note and holds there."
+    },
+    "lane:resting": {
+      "title": "Not playing",
+      "text": [
+        "The parts of this frame the theme playing gives nothing to: {made}. They keep one dim line at the frame's foot, with no keys, so a part that falls idle stays in sight and the strips above it do not move.",
+        "The line changes only at a change of theme, as the strips do: within a theme the parts that play are the plan's for every bar of it."
+      ]
     },
     "lane:other": {
       "title": "Source",
       "text": [
-        "The lane {label}, played now by {instrument}. Its family is not one the frames name, so it stands under \"other\"."
+        "The strip {label}, played now by {instrument}. Its family is not one the frames name, so it stands under \"other\"."
       ]
     },
     "insert": {
@@ -376,21 +383,21 @@
     "key:mute": {
       "title": "Key · M (mute)",
       "text": [
-        "Mutes every instrument on this strip or bus: they stop sounding, and the parts they play go on being planned and scheduled, so letting go brings them back in time, mid-phrase. A desk move: it is written to the ledger, lasts until it is reset or the view closes, and never touches the link.",
+        "Mutes every instrument on this strip or bus: they stop sounding, and the parts they play go on being planned and scheduled, so letting go brings them back in time, mid-phrase. A desk move: it is written to the ledger, lasts until it is reset here or by RESET, through the view closing, a reload and a crash, and never touches the link.",
         "Lit red while on, as a desk's mute is. Press it again to let go."
       ]
     },
     "key:solo": {
       "title": "Key · S (solo)",
       "text": [
-        "Solos this strip or bus: everything not soloed is muted, so you hear these instruments alone. Solos add up — solo a second strip and you hear both — and a mute wins over a solo. A desk move: it is written to the ledger, lasts until it is reset or the view closes, and never touches the link.",
+        "Solos this strip or bus: everything not soloed is muted, so you hear these instruments alone. Solos add up — solo a second strip and you hear both — and a mute wins over a solo. A desk move: it is written to the ledger, lasts until it is reset here or by RESET, through the view closing, a reload and a crash, and never touches the link.",
         "Lit amber while on, as a desk's solo is. Press it again to let go."
       ]
     },
     "key:dry": {
       "title": "Key · sends off",
       "text": [
-        "Cuts this bus's sends to the returns: every instrument on it keeps playing on its own path, but nothing from it reaches the delay, the reverb, the room or the hall, so you hear the bus dry. A desk move: it is written to the ledger, lasts until it is reset or the view closes, and never touches the link.",
+        "Cuts this bus's sends to the returns: every instrument on it keeps playing on its own path, but nothing from it reaches the delay, the reverb, the room or the hall, so you hear the bus dry. A desk move: it is written to the ledger, lasts until it is reset here or by RESET, through the view closing, a reload and a crash, and never touches the link.",
         "Press it to hear how much of the bus is its returns. On a strip the key's corner shows a small D while its sends are off."
       ]
     },
@@ -404,7 +411,7 @@
     "key:level": {
       "title": "Fader · level",
       "text": [
-        "The instrument's level, in percent of the plan's own: 100 % is what the composition asked for, 0 % silence, 200 % twice the gain. − and + move it a step of 1 % for the fine moves a finger cannot make on the slider. All parts playing this instrument follow this strip: a shared instrument follows it everywhere. A desk move: it is written to the ledger, lasts until it is reset or the view closes, and never touches the link. The strip's key reads the level and its unit beside a small device, three short lines with a fader's cap on each, and keeps a thin amber line under it while any of its instruments is off 100 %. The manual's page for a source says the raw gain the mix multiplies by.",
+        "The instrument's level, in percent of the plan's own: 100 % is what the composition asked for, 0 % silence, 200 % twice the gain. − and + move it a step of 1 % for the fine moves a finger cannot make on the slider. All parts playing this instrument follow this strip: a shared instrument follows it everywhere. A desk move: it is written to the ledger, lasts until it is reset here or by RESET, through the view closing, a reload and a crash, and never touches the link. The strip's key reads the level and its unit beside a small device, three short lines with a fader's cap on each, and keeps a thin amber line under it while any of its instruments is off 100 %. The manual's page for a source says the raw gain the mix multiplies by.",
         "Under the fader and its keys, always, the instrument's device: every number its sound is made from, as this theme renders it — one line a parameter, with its value in its unit, the range the engine admits in its title, and a mark where the ring moves it (the knob's name and the number the spell set) or where a part writes it on the note. The head says which topology renders it, the row's revision, whether the room may voice the numbers (a block) or they are the row's own (frozen), its bus and its level in this room; a pointer resting on it says how the lines are moved. Looking is a reading, not a move: no line is written. Where one name stands for several sounds — the pad and the keys, whose notes name the timbre they play — the device reads first the sound each timbre of this theme plays, named by its timbres, a sound like any other with every number a line to move; under it, folded, the name's own table. One name for several sounds: each timbre a note names plays the row in its line. The rows this theme plays stand above it, each with its own numbers. The strings under the pad carry their breath, the filtered noise under the saws, at nought where no place writes one."
       ]
     },
@@ -412,7 +419,7 @@
       "title": "Fader · band lean",
       "text": [
         "Leans one of the master's five bands over the room this seed plays in, up to 6 dB either way; − and + move it half a decibel. The fader reads the lean and the band's gain it makes.",
-        "A desk move, written to the ledger when the hand lets go; it goes back to the room when the next cast arrives, and when the view closes, and never touches the link."
+        "A desk move, written to the ledger when the hand lets go; it goes back to the room before the next cast retunes the master and is leant again once it lands; it lasts until it is reset here or by RESET, and never touches the link."
       ]
     },
     "key:room": {
@@ -426,7 +433,7 @@
       "title": "Fader · a device line",
       "text": [
         "Press a number to move it. A move is heard on the notes sounding now, over 40 ms, and on every note after; a line marked next note is heard from the next note, and a note already sounding keeps its own. A knob the ring turns scales a moved number as it scales the row's. The fader opens under the line and has no name of its own: the line is its label and its readout, amber while moved. This page is the device head's — a pointer resting on the head opens it, and working a fader opens nothing. It moves the number inside the range the engine admits for it: a frequency or a time travels its range in ratio, about 1 % a step, so a kick's pitch or a short tail moves as finely as a filter's corner; everything else in equal steps. − and + move it one step. Most lines are live, walked to the moved number over 40 ms — a corner, a resonance, a movement's rate, a level. A line marked next note is one a sounding note has already been built from — how many oscillators, a clip's curve, an envelope's legs, a drum's body rendered ahead. Words, names, switches and lists stay readings. The knob marks in amber are the ones the ring reaches.",
-        "A desk move: one line is written to the ledger when the hand lets go, saying where it went and what the row had. It is the instrument's, so it stays through a cast; it goes when the view closes or RESET is pressed, and never touches the link. A drum that renders its sound ahead renders it again from the moved number, beside the music."
+        "A desk move: one line is written to the ledger when the hand lets go, saying where it went and what the row had. It is the instrument's, so it stays through a cast, the view closing, a reload and a crash; it goes when it is reset or RESET is pressed, and never touches the link. A drum that renders its sound ahead renders it again from the moved number, beside the music."
       ]
     },
     "key:row": {
@@ -440,7 +447,7 @@
       "title": "Fader · a stage line",
       "text": [
         "Press a number to move it. A live line moves the sound that is playing, over 40 ms; a depth of the duck from the next kick. The room is this theme's own number; a cast keeps the moves, and the arriving theme is built with them. This page is the box's head's: a pointer resting on the head opens it, and working a fader opens nothing. The fader opens under the line with no name of its own, and moves the number inside the range declared for it: a frequency or a time travels its range in ratio, about 1 % a step, and everything else in equal steps; − and + move it one step. A line that waits says so under its fader: one marked next theme is heard when the next theme's graph is built with it; one the arrangement's line writes this theme is held until a theme without that line; one whose box is not built is heard when a theme builds it.",
-        "A desk move: one line is written to the ledger when the hand lets go, saying where it went and what the room had. It stays through a cast — the arriving theme's stage is built with it — and goes when the view closes or RESET is pressed. It never touches the link: the plan, its program and its record are the plan's own."
+        "A desk move: one line is written to the ledger when the hand lets go, saying where it went and what the room had. It stays through a cast — the arriving theme's stage is built with it — and through the view closing, a reload and a crash, and goes when it is reset or RESET is pressed. It never touches the link: the plan, its program and its record are the plan's own."
       ]
     },
     "key:stageroom": {
@@ -461,7 +468,7 @@
       "title": "Key · recall",
       "text": [
         "Puts the desk back to clean and lays the scene on it, layer by layer through the desk's own controls, so what plays is the scene and nothing else; the ledger writes one line a layer. A strip, a device line or a stage line this page no longer has is left out, and the ledger names it. Device and stage lines are kept as numbers, so a scene saved in one theme plays the same numbers in another; the band leans are offsets over whatever room is playing.",
-        "The recalled scene stays armed — edged green — until RESET or the view closes, and is edged amber once the desk has moved since. A cast still takes the bands back to the room before it retunes the master; once it has landed, the armed scene's leans are leant again over the new room, walked in over a bar. Each scene says how many of its lines the theme playing cannot use — a strip whose instrument is on no lane, a device line of an instrument not playing, a stage line on a box this theme does not build — and those lines wait, unheard, for a theme that has them."
+        "The recalled scene stays armed — edged green — until RESET, and is edged amber once the desk has moved since. A cast still takes the bands back to the room before it retunes the master; once it has landed, the armed scene's leans are leant again over the new room, walked in over a bar. Each scene says how many of its lines the theme playing cannot use — a strip whose instrument is on no lane, a device line of an instrument not playing, a stage line on a box this theme does not build — and those lines wait, unheard, for a theme that has them."
       ]
     },
     "key:delete": {

@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "bassSawStruck",
+  "revision": 1,
+  "topology": "line303",
+  "parameters": {
+    "trim": 0.2,
+    "attack": 0.003,
+    "release": 0.03,
+    "cutoffHz": 260,
+    "resonanceDb": 4,
+    "envAmount": 6,
+    "decay": 0.42,
+    "glide": 0.06,
+    "accentGain": 1.6,
+    "accentEnv": 2.2,
+    "accentDecay": 0.8,
+    "squareLevel": 0.7,
+    "hpHz": 28,
+    "subLevel": 3,
+    "subRelease": 0.04,
+    "subTiltHz": 65,
+    "subTiltDb": 3
+  },
+  "descriptor": {
+    "family": "bass",
+    "roles": [
+      "bassline"
+    ],
+    "bus": "sub",
+    "level": "sub",
+    "layer": "bass",
+    "plays": null,
+    "mono": true,
+    "treat": true,
+    "cost": "mid",
+    "knobs": {
+      "brightnessHz": {
+        "unit": "hz",
+        "min": 120,
+        "default": 260,
+        "max": 900,
+        "bird": "zephyr",
+        "sense": 1,
+        "slopeDb": -0.0012
+      },
+      "resonanceDb": {
+        "unit": "db",
+        "min": 2,
+        "default": 4,
+        "max": 9,
+        "bird": "veil",
+        "sense": 1,
+        "slopeDb": 0.102
+      },
+      "envAmount": {
+        "unit": "ratio",
+        "min": 1.5,
+        "default": 6,
+        "max": 9,
+        "bird": "ember",
+        "sense": 1,
+        "slopeDb": -0.0336
+      },
+      "decay": {
+        "unit": "seconds",
+        "min": 0.1,
+        "default": 0.42,
+        "max": 0.7,
+        "bird": "tide",
+        "sense": 1,
+        "slopeDb": -0.486
+      },
+      "glide": {
+        "unit": "seconds",
+        "min": 0.02,
+        "default": 0.06,
+        "max": 0.2,
+        "bird": "loom",
+        "sense": 1,
+        "slopeDb": 0.366
+      },
+      "mass": {
+        "unit": "ratio",
+        "min": 0,
+        "default": 3,
+        "max": 6,
+        "bird": "root",
+        "sense": 1,
+        "slopeDb": 0.3
+      }
+    },
+    "controls": {
+      "accent": {
+        "unit": "switch",
+        "min": 0,
+        "max": 1,
+        "default": 0
+      },
+      "square": {
+        "unit": "switch",
+        "min": 0,
+        "max": 1,
+        "default": 0
+      },
+      "sweep": {
+        "unit": "ratio",
+        "min": 0.25,
+        "max": 4,
+        "default": 1
+      },
+      "glideTime": {
+        "unit": "seconds",
+        "min": 0.02,
+        "max": 0.5,
+        "default": 0.06
+      }
+    },
+    "timbres": {},
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "trance-bass",
+    "module": "line-303.ts",
+    "note": "The struck saw bass: one saw through the two low-passes of the 303 line, the resonance low, each note throwing the corner open and letting it fall over about an eighth, a sine at the note under it after the filter (Root's `mass`) and stopped with the gate. The records' offbeat bass, read off their separated bass part (round trance-bass): a saw's harmonics to 1-2 kHz at each strike, falling across the note, the fundamental at 40-70 Hz, the note gated before the next kick. Not a measurement fit: the numbers are set by the picture against the records and by ear."
+  }
+}

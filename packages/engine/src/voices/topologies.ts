@@ -63,6 +63,7 @@ import { SUPERSAW_SMOOTH } from './supersaw-smooth.ts';
 // dark-fronts (11-03): the FM growl (the neuro stab, the low call) and the crushed metal pluck, sketch rows only
 import { FM_GROWL } from './fm-growl.ts';
 import { CRUSH_PLUCK } from './crush-pluck.ts';
+import { GRIT_BODY } from './grit-body.ts';
 
 export const TOPOLOGIES: Readonly<Record<string, Topology>> = Object.freeze({
   [KICK.id]: KICK,
@@ -121,4 +122,5 @@ export const TOPOLOGIES: Readonly<Record<string, Topology>> = Object.freeze({
   [CHANT.id]: CHANT,
   [FM_GROWL.id]: FM_GROWL,
   [CRUSH_PLUCK.id]: CRUSH_PLUCK,
+  [GRIT_BODY.id]: GRIT_BODY,
 });

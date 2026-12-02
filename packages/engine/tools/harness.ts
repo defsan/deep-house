@@ -200,12 +200,18 @@ export interface LaunchOptions {
 export function launchOptions(name: string): LaunchOptions {
   const o: LaunchOptions = { headless: true };
   if (name === 'chromium') o.args = ['--autoplay-policy=no-user-gesture-required', '--mute-audio'];
-  if (name === 'firefox')
+  if (name === 'firefox') {
     o.firefoxUserPrefs = {
       'media.autoplay.default': 0,
       'media.autoplay.blocking_policy': 0,
       'media.volume_scale': '0.0',
     };
+    // A sound device that sleeps (a display's speakers while the display is off) stalls Firefox's output, and a
+    // started set hangs the page with it; Chromium and WebKit don't wait on it. A run that names a device that never
+    // sleeps (a virtual one) sends Firefox there.
+    const device = process.env.DEEP_HOUSE_FIREFOX_OUTPUT;
+    if (device) o.firefoxUserPrefs['media.cubeb.output_device'] = device;
+  }
   return o;
 }
 

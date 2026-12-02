@@ -183,10 +183,14 @@ const leanOf = (penalty: number) => Math.exp(-WANT_LEAN * penalty);
  * instruments depending on where it lands, and a want about a family has to ask
  * the same question the composer asks.
  */
-function voiceOfTimbre(style: Style, listId: string, timbre: string): string | null {
+/** The gate a timbre of a list plays through: the pad's for a pad partner and a sustained lead, the keys' otherwise. */
+function gateOfTimbre(style: Style, listId: string, timbre: string): 'pad' | 'keys' {
   const cat: any = style.catalogue || {};
   const sustained = (cat.sustainedLeads || []).includes(timbre);
-  const gate = listId === 'padPartners' || (listId === 'leadTimbres' && sustained) ? 'pad' : 'keys';
+  return listId === 'padPartners' || (listId === 'leadTimbres' && sustained) ? 'pad' : 'keys';
+}
+function voiceOfTimbre(style: Style, listId: string, timbre: string): string | null {
+  const gate = gateOfTimbre(style, listId, timbre);
   try {
     return voicePlaying(gate, timbre) || null;
   } catch {
@@ -573,6 +577,17 @@ export function interpretWants(
     // a lane declares about what it plays.
     for (const l of (style.lanes || []) as any[]) {
       if (l.gate && set.has(l.role) && !silent.includes(l.gate)) { silent.push(l.gate); zeroed.push(`${l.id} (the lane goes quiet)`); }
+    }
+    // A timbre list with no lane of its own plays through its gate (`gateOfTimbre`: a pad partner on the pad's): where
+    // the role pass has held that gate off, the refused list is quiet with it, nothing left alone (round rc-fix-rules,
+    // 11-10: a row forbidding the held layer holds the drone off, and the pad partners only ever sound there)
+    for (const id of [...kept]) {
+      const row = rows.find((r) => r.id === id);
+      if (row?.of !== 'timbre') continue;
+      const gates = new Set(row.list().map((e: any) => gateOfTimbre(style, id, String(e && e.v !== undefined ? e.v : e))));
+      if (![...gates].every((g) => silent.includes(g))) continue;
+      kept.splice(kept.indexOf(id), 1);
+      zeroed.push(`${id} (its gate, ${[...gates].join(' and ')}, goes quiet)`);
     }
     if (zeroed.length) notes.push({ block: 'forbids', state: 'applied', say: zeroed.join('; ') });
     if (kept.length) notes.push({ block: 'forbids', state: 'unsatisfied', say: `${kept.join(', ')} would be emptied and there is no lane to switch off; left alone` });

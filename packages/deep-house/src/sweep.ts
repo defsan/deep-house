@@ -200,6 +200,127 @@ export function sweepsOf(input: SweepInput): SweepMove[] {
   return out;
 }
 
+// --- the openings inside the cast's band ----------------------------------------
+//
+// **A filter opening moves what is under its corner, and nothing else** (round eli-build-filter; his ear, 11-11, the
+// third time on Drive - Eli's Ignition: with the house's voices "the high pass filter in the build at 1:34", with the
+// Breaks place's own voices "still no HP filter in build up"). The form's openings on the melodic bus — a breakdown's
+// close and opening (the macro's line, or the bus's carry of it) and a build's opening — were written for the house's
+// voices, whose air reaches the record's top. A place's own voices have their top baked into their body (an amp and a
+// cabinet, a tape, a sampler): the Breaks place's tape pad ends at 4.1 kHz and its dark riff at 3.75 kHz. MEASURED on
+// Eli's breakdown: the strings' top (99.9 % of their power) climbed from 2.6 to 8.2 kHz across its eight bars; the tape
+// pad's stopped at 4.0 kHz on bar 40 and stood there four bars before the build, and the build's opening (2.6 to 15 kHz)
+// moved it by 7 dB in its top band where it moved the strings by 17.
+//
+// So where the voices on the bus have a measured top (`topHz`, the rows a place draws, `tools/voice-tops.ts`), an
+// opening whose open end stands more than `CAST_ROOM` over the brightest of them is moved down by as many octaves as
+// its open end stands over their top (two at the most, `CAST_SHIFT_MOST`), its shape kept: each corner stands as far
+// under the cast's top as it stood under the top it was written for, so the voices' own top octave is cut as deep and
+// opens as far as the strings' did. (MEASURED: keeping the lowest corner and compressing the rest opened the tape pad's
+// top octave from -14 dB, where the strings' opens from -35, and cut nothing at all in the build.) The bus's low-pass
+// carries it (`carry`), beside the macro the drums pass through, which keeps its line. A voice with no measured top
+// (the house's: its air is the room's) reaches the record's top, so a bus with one on it is left as written; a cast
+// whose top is under the opening's lowest corner was never reached by it, and is left too. Only the form's own
+// sections (`FITTED_SECTIONS`); a carry already laid is fitted where it stands, and a new one is never laid in the
+// seam's bars, where the decks' own filters move.
+
+/** An opening whose highest corner stands more than this many times over the cast's top leaves its last octave nothing to move. */
+export const CAST_ROOM = 2;
+/**
+ * The furthest an opening is moved down, as a ratio (two octaves): past it the corners stand under the voices' own
+ * fundamentals and the opening is a fade, not a filter (a sine pluck's top at 1.4 kHz would take a breakdown's 900 Hz
+ * corner to 115 Hz).
+ */
+export const CAST_SHIFT_MOST = 4;
+/** The sections whose openings are fitted to the cast: the form's own (the intro and the outro are the seam's). */
+export const FITTED_SECTIONS: readonly string[] = ['breakdown', 'build'];
+
+/**
+ * The top of what sounds on the melodic bus's harmonic lanes over bars [from, to) (struck there or held into it): the
+ * brightest voice's measured top; a voice with no fact reaches `OPEN.lp`. `null` where nothing plays there.
+ */
+export function castTopOf(
+  events: SweepInput['events'],
+  from: number, to: number, barSeconds: number,
+  tuned: ReadonlySet<string>,
+  topOf: (timbre: string) => number | undefined = (t) => TIMBRES[t]?.topHz,
+): number | null {
+  let top: number | null = null;
+  for (const e of events) {
+    if (e.role === 'texture' || !tuned.has(e.layer) || typeof e.p?.midi !== 'number') continue;
+    // a note sounding in the span: struck in it, or held into it from before
+    const bar = e.bar ?? e.t / barSeconds, end = bar + Math.max(0, Number(e.p.dur) || 0) / barSeconds;
+    if (bar >= to - 1e-6 || end <= from + 1e-6) continue;
+    const own = topOf(String(e.p.timbre ?? e.voice)) ?? topOf(e.voice);
+    top = Math.max(top ?? 0, own ?? OPEN.lp);
+  }
+  return top;
+}
+
+/** An opening's corners moved down onto a cast's top, its shape in octaves kept (`CAST_ROOM`, `CAST_SHIFT_MOST`); `null` where it is left as written. */
+export function fitToCast(points: ReadonlyArray<{ bar: number; hz: number }>, top: number): Array<{ bar: number; hz: number }> | null {
+  if (points.length < 2) return null;
+  const hzs = points.map((p) => p.hz);
+  const lo = Math.min(...hzs), hi = Math.max(...hzs);
+  if (hi <= top * CAST_ROOM || hi <= lo * 1.01 || top <= lo) return null;
+  const down = Math.min(hi / top, CAST_SHIFT_MOST);
+  return points.map((p) => ({ bar: p.bar, hz: +(p.hz / down).toFixed(2) }));
+}
+
+/** What the fit did in one section, for the survey and the round's notes. */
+export interface CastFit { section: string; bar: number; top: number; from: number[]; to: number[]; laid: 'carry fitted' | 'carry laid' }
+
+/**
+ * The plan's bus moves with the form's openings fitted to the voices that play them (the rule above), and what it did.
+ * `macro` is the macro filter's line as the plan writes it (theme seconds, the shape applied); a section a carry
+ * already takes has the carry's own corners fitted, another takes a carry of the macro's line, fitted, unless a
+ * low-pass move of the bus's own is laid across it. Pure; the moves handed in are not changed.
+ */
+export function fitOpeningsToCast(input: {
+  moves: readonly SweepMove[];
+  macro: ReadonlyArray<Pt>;
+  arrangement: Arrangement;
+  events: SweepInput['events'];
+  lanes: readonly Lane[];
+  barSeconds: number;
+  bars: number;
+  seamFloor: number;
+  topOf?: (timbre: string) => number | undefined;
+}): { moves: SweepMove[]; fits: CastFit[] } {
+  const { arrangement, events, lanes, barSeconds, bars, seamFloor, topOf } = input;
+  const tuned = new Set(lanes.filter((l) => l.gate && HARMONIC_ROLES.includes(l.role)).map((l) => l.gate!));
+  const floor = Math.floor(bars * seamFloor);
+  const moves = input.moves.slice();
+  const fits: CastFit[] = [];
+  for (const s of arrangement.sections) {
+    const a = s.startBar, z = s.startBar + s.bars;
+    if (!FITTED_SECTIONS.includes(s.kind)) continue;
+    const top = castTopOf(events, a, z, barSeconds, tuned, topOf);
+    if (top == null || top >= OPEN.lp) continue;
+    const at = moves.findIndex((m) => m.laid && m.kind === 'carry' && m.bar === a);
+    const carry = at >= 0 ? moves[at] : null;
+    // a carry already on the bus is fitted where it stands; a new one keeps out of the seam's bars, where the decks' own filters move
+    if (!carry && (a < SEAM_IN_BARS || z > floor)) continue;
+    const line = carry?.points ?? input.macro.filter((p) => p.t >= a * barSeconds - 1e-6 && p.t < z * barSeconds - 1e-6)
+      .map((p) => ({ bar: +(p.t / barSeconds).toFixed(6), hz: p.value }));
+    const fitted = fitToCast(line, top);
+    if (!fitted) continue;
+    const fit: CastFit = { section: s.kind, bar: a, top, from: line.map((p) => p.hz), to: fitted.map((p) => p.hz), laid: carry ? 'carry fitted' : 'carry laid' };
+    if (carry) {
+      moves[at] = { ...carry, points: fitted, hz: fitted[0].hz, cast: `${carry.cast}, inside the cast's top (${top} Hz)` };
+    } else {
+      // a low-pass of the bus's own across the section keeps it (an exit closing onto its line hands over there)
+      const busy = moves.some((m) => m.laid && m.stage === 'lp' && m.bar < z && m.bar + m.bars > a && !(m.kind === 'exit' && m.line === a));
+      if (busy) continue;
+      moves.push({ kind: 'carry', stage: 'lp', bar: a, bars: s.bars, line: a, section: s.kind, hz: fitted[0].hz, points: fitted,
+        spell: 'the cast', cast: `the macro's line inside the cast's top (${top} Hz)`, sectionVerdict: 'carry', laid: true });
+    }
+    fits.push(fit);
+  }
+  moves.sort((x, y) => x.bar - y.bar);
+  return { moves, fits };
+}
+
 /** A point on a plan's curve, in theme seconds. */
 interface Pt { t: number; value: number }
 

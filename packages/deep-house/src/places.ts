@@ -9,7 +9,7 @@
 // ten BPM. No dead zone: some entry is always nearest, the house's own place
 // among them. A place may say how far it claims (`radius`, a place added for a
 // tile: round trance-2); past that the table reads as if it were not there.
-import { BIRDS, HOUSE, PLACE_TEMPO_WEIGHT, derive, placeDistanceOf, type Bird, type Spell } from './spell.ts';
+import { BIRDS, HOUSE, PLACE_TEMPO_WEIGHT, derive, placeDistanceOf, rootClimbs, type Bird, type Spell } from './spell.ts';
 import { zoneFaults, type ZoneShape } from './place-zone.ts';
 import { EQ_BANDS, type EqProfile } from '@deep-house/engine/master';
 import type { Settings } from '@deep-house/engine/settings';
@@ -209,7 +209,23 @@ export interface BassEntry extends PlaceEntry {
   wobblePhase?: number;
   glideS?: number;
   pitchCents?: number;
+  /**
+   * The line the lane plays at the place, a row's id (round techno-acid-line): `acid-line` writes the lane's bars again
+   * as the resonant line's grammar (`src/acid-line.ts`, `recipes/arrangement/acid-line.json`); absent, the theme's own line
+   */
+  line?: string;
+  /**
+   * The place's basses as a draw (round techno-bass-variety, his word 11-11 on the acid line in every theme of its place:
+   * *"yeah let's make variety here"*): each theme draws one off its own stream (`<seed>::bass-line`, `src/bass-lines.ts`),
+   * its sound, line and mass in the place of the entry's; the entry's own `sound`, `line` and `mass` are the first draw's
+   * (the commonest), so a reader that never draws reads it. Absent, every theme plays the entry as written.
+   */
+  draws?: ReadonlyArray<BassDraw>;
+  /** the birds on the draws' weights (`leanFactor`): a bird's lean on the knob named by a draw's `line` */
+  leans?: BirdLeans;
 }
+/** One of a place's basses: its sound word, the line its lane plays (a row's id), its mass, its weight among the place's. */
+export interface BassDraw { sound: string; line?: string; mass?: number; w: number }
 /**
  * A harmonic lane's sound by place: the pad (the held layer) or the stab (the
  * struck layer on the keys) swapped for the voice the sound word resolves to —
@@ -227,6 +243,12 @@ export interface LaneSoundEntry extends PlaceEntry {
    * (`place-sound`), so a theme that keeps the sound moves nothing.
    */
   share?: number;
+  /**
+   * the place's own voices (round bigbeat-grit-voices, `src/place-voices.ts`): a row of `recipes/arrangement/place-voices.json`
+   * the place's held lane, struck lane, bass and seam gesture are drawn from by the birds, in the place of this entry's
+   * sound (the private `voices=house` plays the entry as it did before the row)
+   */
+  voices?: string;
 }
 /**
  * **The master's tone by place** (round E1): the five gains of the master's
@@ -363,6 +385,11 @@ export interface DrumsEntry extends PlaceEntry {
   bassBodyDb?: number;
   /** the room's and the reverb's numbers at the place (`sends` in the settings) */
   sends?: Record<string, number>;
+  /**
+   * false: the place keeps its kit's room as its row writes it, and takes no air between the hits (round kick-and-air,
+   * `stereo-stage.ts` `ROOM_AIR`): the liquid place, the airiest drums, whose sixteenths and air textures fill the top
+   */
+  roomAir?: boolean;
   /** the kick's lift over its lane's level, in dB (round DNB-4); absent, nought */
   kickDb?: number;
   /** the bass line's lift over its lane's level, in dB (the sub under a kick that does not bury it) */
@@ -598,6 +625,14 @@ export interface BedEntry extends PlaceEntry {
   up?: Readonly<{ octaves: number; floor: number; ceiling: number; db: number }>;
   keysCeilDb?: number;
   padCeilDb?: number;
+  /**
+   * **The ceilings hold under an answer only** (round breaks-review, pass 3; his ear on Drive - Eli's Ignition: *"we lost
+   * the fundamental component that made it Featured: the pad strings in the main section"*): where set, the place's
+   * ceilings (`keysCeilDb`, `padCeilDb`, `pianoCeilDb`) come down only on a theme whose bass plays a phrase of its own and a
+   * struck part answers it, and whose held layer is not the drone in front; anywhere else the held layer is the track's
+   * carrier and keeps the room's level.
+   */
+  ceilUnderAnAnswer?: boolean;
   pianoCeilDb?: number;
   duckDb?: number;
   struckDuckDb?: number;
@@ -966,6 +1001,12 @@ export interface StylePlaces {
   drumGrainHouse?: DrumGrainEntry;
   /** the drums' weight by place (round DNB-1): the backbeat's lift, the kick's decay, the duck */
   drums?: readonly DrumsEntry[];
+  /**
+   * Root on the low end at the house's own place (round bird-glides): the leans the drums' and the EQ's readers take
+   * where no place's row stands nearer than the house (`subDb` on the bass line's lift, `lowShelfDb` on the master's
+   * low shelf), as a place's own row states them (`DrumsEntry.leans`, `EqEntry.leans`)
+   */
+  rootHouse?: BirdLeans;
   /** the broken kit's figures by place (round DNB-4): the break table a place draws from in place of the style's */
   breaks?: readonly BreaksEntry[];
   /** the small things by place (round DNB-1), read under `subSections`; `subSectionsHouse` is the house's own */
@@ -1048,7 +1089,10 @@ export function placesFaults(p: StylePlaces, vocab: { families: readonly string[
   const sounds = p.sounds ?? {};
   for (const [word, voice] of Object.entries(sounds)) if (voice !== null && !BY_NAME[voice]) bad.push(`sounds: ${word} resolves to ${voice}, no voice`);
   const word = (at: string, w: string | undefined) => { if (w !== undefined && !Object.hasOwn(sounds, w)) bad.push(`${at}: ${w} is not a sound word`); };
-  for (const e of p.bassSound ?? []) word(e.id, e.sound);
+  for (const e of p.bassSound ?? []) {
+    word(e.id, e.sound);
+    for (const d of e.draws ?? []) { word(e.id, d.sound); if (!(Number.isFinite(d.w) && d.w > 0)) bad.push(`${e.id}: a draw weighs ${d.w}`); }
+  }
   for (const e of p.laneSound ?? []) { word(e.id, e.sound); if (e.share !== undefined && !(e.share > 0 && e.share <= 1)) bad.push(`${e.id}: share ${e.share} is not a share of themes`); }
   for (const e of p.glueSound ?? []) word(e.id, e.sound);
   for (const e of p.drums ?? []) {
@@ -1137,7 +1181,8 @@ export function placesFaults(p: StylePlaces, vocab: { families: readonly string[
     for (const n of T.needs ?? []) if (!GRAMMAR_NEEDS.includes(n)) bad.push(`${lane} ${e.id}: needs ${n}, which is not a grammar's need (${GRAMMAR_NEEDS.join(', ')})`);
     if (T.zone) {
       bad.push(...zoneFaults(T.zone, e.place).map((x) => `${lane} ${e.id}: ${x}`));
-      if (T.zone.radius != null && e.place.radius != null && T.zone.radius !== e.place.radius) bad.push(`${lane} ${e.id}: a zone radius ${T.zone.radius} apart from its place's ${e.place.radius}`);
+      // (a zone with a fade ends its shoulder where its place's claim ends: core plus fade is the place's radius, round bigbeat-ensembles)
+      if (T.zone.radius != null && e.place.radius != null && T.zone.radius + (T.zone.fade ?? 0) !== e.place.radius) bad.push(`${lane} ${e.id}: a zone radius ${T.zone.radius}${T.zone.fade ? ` and fade ${T.zone.fade}` : ''} apart from its place's ${e.place.radius}`);
     }
     if (T.harmony?.cycles) bad.push(...cycleFaults({ id: e.id, place: e.place, cycles: T.harmony.cycles }).map((x) => `${lane} ${x}`));
     if (T.form && (!T.form.orders.length || T.form.orders.some((o) => !o.length))) bad.push(`${lane} ${e.id}: the form names no order`);
@@ -1319,6 +1364,24 @@ export function legacyTable(P: StylePlaces, lane: PlaceLane): readonly PlaceEntr
 }
 
 /**
+ * **The sound tables read Root at the house past it** (round root-ladder, his question 11-09: *"what's the rule behind
+ * picking lead voices on root value increase?"*; the design: past the house a heavier Root is the same track heavier,
+ * Root's scale, `src/root-scale.ts`).
+ * The tables that say which voice a lane plays and what it passes through (the bass's sound, the lanes' sounds, the glue,
+ * the grain, the drums' grain, the treatments) and the ensembles' entries read their nearest place with Root held at the
+ * house's where it stands over it, so Root's climb never flips a voice or a treatment; under the house Root reads as it
+ * always did (a lighter Root is a place of its own: the thin basses). The other tables (the form, the harmony, the drums,
+ * the roles, the riff, the tone, the bass drive, the journey) keep Root whole: Root's meaning there is theirs (the roller
+ * toward Root, the deep half's roles, the fast places' line lift). MEASURED before the hold (tools/root-ladder-measure.ts,
+ * the featured tracks, the digest's rows past the house, the tiles and a Root sweep at seven tiles): none of the held
+ * tables moved at any of them, so at the house's own themes the hold changes nothing; it is what keeps the climb steady
+ * wherever a heavy-Root spell stands between places.
+ */
+const ROOT_HELD_LANES: ReadonlySet<PlaceLane> = new Set<PlaceLane>(['bassSound', 'laneSound', 'glueSound', 'grain', 'drumGrain', 'treatments', 'ensemble']);
+// (only where Root climbs, `rootClimbs`: a drumless theme past the house climbs nothing and reads Root whole)
+const rootHeld = (spell: Spell): Spell => (rootClimbs(spell) ? { ...spell, root: HOUSE.root } : spell);
+
+/**
  * **The one read every lane makes** (PLAN-ZONES §3.2): inside a zone its own entry or its borrowed row; outside every
  * zone today's nearest entry (`nearestEntry`) over the lane's table less every zone's entries. A reader keeps its own
  * conditions (`!recipe`, the kit's, a held harmony's) and replaces only its read. `zone` is the theme's, read once at
@@ -1330,7 +1393,7 @@ export function readPlace<K extends PlaceLane>(P: StylePlaces, lane: K, spell: S
     const id = zone.rows[lane];
     if (id !== undefined) { got = (P[lane] as readonly PlaceEntry[] | undefined)?.find((e) => e.id === id) ?? null; how = 'zone'; }
     else { got = zone.borrow[lane] ?? null; how = 'borrowed'; }
-  } else { got = nearestEntry(legacyTable(P, lane), spell, bpm); how = 'legacy'; }
+  } else { got = nearestEntry(legacyTable(P, lane), ROOT_HELD_LANES.has(lane) ? rootHeld(spell) : spell, bpm); how = 'legacy'; }
   // a lane read twice in a theme (the conversation's row and its entry, the drums' kit and their sounds) is one line of the trace
   if (trace && !trace.some((r) => r.lane === lane && r.how === how && r.id === (got?.id ?? null))) trace.push({ lane, how, id: got?.id ?? null, zone: zone?.id ?? null });
   return got as LaneEntry<K> | null;

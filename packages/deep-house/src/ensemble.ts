@@ -30,6 +30,13 @@ export type RoleSelector = ({ as: string } | { layer: string } | { role: string 
    * draw's reach widens these by the block's `reach` factors (`tolerancesAt`).
    */
   tolerance?: { voice?: number; register?: number };
+  /**
+   * **The role's own family** (round bigbeat-ensembles, 11-06: *"each names its voices by role from the families, the
+   * letters left to the birds"*): the voices a mined role may take, laid on its part as a palette beside the style's
+   * lists (`PitchedFigure.palette`), so a family no list names (a place's alone, `BY_PLACE`) plays inside the ensemble's
+   * zone and nowhere else; `near` and the birds' lean choose among the letters.
+   */
+  voices?: Array<{ v: string; w: number }>;
 };
 
 /** One measured relation and the range it must sit in (`tools/ensemble-salt.ts` reads the measures by name). */
@@ -128,6 +135,8 @@ export function ensembleProblems(e: any): string[] {
     if (sel.tolerance !== undefined && (typeof sel.tolerance !== 'object' || Object.entries(sel.tolerance).some(([k, v]) => !['voice', 'register'].includes(k) || !(Number(v) >= 0))))
       bad.push(`ensemble.roles.${name}.tolerance: a voice distance and a register band, at nought or over`);
     if (sel.register !== undefined && !(Number.isInteger(sel.register) && sel.register >= 12 && sel.register <= 108)) bad.push(`ensemble.roles.${name}.register: a MIDI note`);
+    if (sel.voices !== undefined && (!('as' in sel) || !Array.isArray(sel.voices) || !sel.voices.length
+      || sel.voices.some((x: any) => !x || typeof x.v !== 'string' || !(Number(x.w) > 0)))) bad.push(`ensemble.roles.${name}.voices: a family of voices with weights over nought, on a named part`);
   }
   if (!Array.isArray(e.relations) || !e.relations.length) bad.push('ensemble.relations: the measured salt');
   for (const [i, r] of (e.relations ?? []).entries()) {
@@ -178,12 +187,22 @@ export function tolerancesAt(e: EnsembleBlock, reach: number): Record<string, { 
 /**
  * How far the pitched parts' registers may drift together at a reach, in semitones: the narrowest widening among the
  * parts that name a register band (the bass keeps its own; the pulse moves by the parts' steps), 0 at reach 0.
+ *
+ * The salt never widens with the reach, so the drift is also held to the room a register relation (`over`) between a
+ * part that drifts and one that keeps its own (a layer's, the bass) leaves: its range past the octave a part's home folds
+ * through with the key, split both ways (round rc-fix-rules, 11-10: the struck core's riff over the bass, -2 to 14, sits
+ * 0 or 12 over it by key at reach 0, so it has 2 to drift where the reach gave it 4 and 7; the far ostinato over the bass
+ * of body and distance, 24 to 48, leaves 6, past the drift its reach gives).
  */
 export function driftAt(e: EnsembleBlock, reach: number): number {
   const at = tolerancesAt(e, reach), was = tolerancesAt(e, 0);
   const wide = Object.entries(e.roles).filter(([, s]) => 'as' in s)
     .filter(([name]) => at[name].register !== undefined).map(([name]) => at[name].register! - was[name].register!);
-  return wide.length ? Math.round(Math.min(...wide)) : 0;
+  if (!wide.length) return 0;
+  const keeps = (name: string | undefined) => !!name && !!e.roles[name] && 'layer' in e.roles[name];
+  const room = (e.relations ?? []).filter((r) => r.measure === 'over' && r.b && keeps(r.a) !== keeps(r.b))
+    .map((r) => Math.max(0, (r.range[1] - r.range[0] - 12) / 2));
+  return Math.round(Math.min(...wide, ...room));
 }
 
 const tracks = new WeakMap<object, Map<number, Recipe>>();
@@ -211,6 +230,9 @@ export function ensembleTrack(row: Recipe, reach = 0): Recipe {
   for (const f of wants.figures?.figure ? [wants.figures.figure].flat() : []) {
     if (f.near && sourceOf(f.as)) f.near = nearAt(f.near, f.as);
     if (drift > 0 && f.as) f.drift = drift;
+    // the role's own family, as the part's palette (round bigbeat-ensembles)
+    const voices = f.as ? e.roles[f.as]?.voices : undefined;
+    if (voices) f.palette = voices.map((x) => ({ ...x }));
   }
   const pulseRole = Object.entries(e.roles).find(([, s]) => 'role' in s && s.role === 'texture')?.[0];
   if (wants.figures?.texture?.near && sourceOf(pulseRole)) wants.figures.texture.near = nearAt(wants.figures.texture.near, pulseRole);

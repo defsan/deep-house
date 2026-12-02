@@ -135,6 +135,61 @@ export function airDraw<T>(rng: Rng, centre: ReadonlyArray<{ v: T; w: number }>,
 }
 
 /**
+ * **The coupled draw in steps** (round root-ladder): `airDraw`'s walk once, then each step read the same way, the point
+ * where the die fell carried from one ladder to the next: from the centre's weights to the first step's by its order,
+ * from there to the second's by its order, and so on. One die for all, so at the first list every voice is the centre's
+ * to the bit, and along each step a voice only ever moves one way in that step's order as its weights tilt (Zephyr's
+ * air, then Root's drive). A step whose weights are the list before it, entry for entry, moves nothing; a step's
+ * `groupOf` keeps each group's share as the list before it had it, as `airDraw` does.
+ */
+export function drawCoupled<T>(rng: Rng, centre: ReadonlyArray<{ v: T; w: number }>,
+  steps: ReadonlyArray<{ to: ReadonlyArray<{ v: T; w: number }>; order: (v: T) => number; groupOf?: (v: T) => string }>): T {
+  let total = 0;
+  for (const p of centre) total += p.w;
+  const u = rng.next() * total;
+  let r = u, at = -1, before = 0, last = -1;
+  for (let i = 0; i < centre.length; i++) {
+    const p = centre[i];
+    if (!(p.w > 0)) continue;
+    last = i;
+    if (r - p.w <= 0) { at = i; break; }
+    r -= p.w; before += p.w;
+  }
+  if (at < 0) at = last >= 0 ? last : centre.length - 1;
+  let from = centre, pickedAt = at;
+  let share = centre[at].w > 0 ? Math.max(0, Math.min(1, (u - before) / centre[at].w)) : 0;
+  for (const step of steps) {
+    const same = from.length === step.to.length && from.every((p, i) => p.w === step.to[i].w && p.v === step.to[i].v);
+    if (same || !(from[pickedAt].w > 0)) { from = step.to; continue; }
+    const groupOf = step.groupOf;
+    const to = !groupOf ? step.to : (() => {
+      const sum = (xs: ReadonlyArray<{ v: T; w: number }>) => { const m = new Map<string, number>(); for (const p of xs) if (p.w > 0) m.set(groupOf(p.v), (m.get(groupOf(p.v)) ?? 0) + p.w); return m; };
+      const was = sum(from), now = sum(step.to);
+      return step.to.map((p) => { const g = groupOf(p.v), n = now.get(g) ?? 0; return n > 0 ? { v: p.v, w: p.w * (was.get(g) ?? 0) / n } : p; });
+    })();
+    const gOf = (i: number) => (groupOf ? groupOf(from[i].v) : '');
+    const order = from.map((_, i) => i).sort((i, j) => (gOf(i) < gOf(j) ? -1 : gOf(i) > gOf(j) ? 1 : 0) || step.order(from[i].v) - step.order(from[j].v) || i - j);
+    let foot = 0, fromTotal = 0;
+    for (const i of order) { if (from[i].w > 0) fromTotal += from[i].w; }
+    for (const i of order) { if (i === pickedAt) break; foot += Math.max(0, from[i].w); }
+    const point = fromTotal > 0 ? (foot + share * from[pickedAt].w) / fromTotal : 0;
+    let toTotal = 0;
+    for (const p of to) toTotal += Math.max(0, p.w);
+    let x = point * toTotal, lastTo = -1, next = -1, nextShare = share;
+    for (const i of order) {
+      const w = Math.max(0, to[i].w);
+      if (!(w > 0)) continue;
+      lastTo = i;
+      if (x <= w) { next = i; nextShare = Math.max(0, Math.min(1, x / w)); break; }
+      x -= w;
+    }
+    if (next < 0) { next = lastTo >= 0 ? lastTo : pickedAt; nextShare = 1; }
+    from = to; pickedAt = next; share = nextShare;
+  }
+  return from[pickedAt].v;
+}
+
+/**
  * **Where Zephyr's centre stands** (the place tables' `air`): the places a draw was tuned at, each its Zephyr the centre
  * the air leans about, and the house's own among them.
  */

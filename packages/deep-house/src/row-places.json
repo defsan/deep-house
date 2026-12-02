@@ -1,5 +1,5 @@
 {
- "note": "Where each row the library's turn can draw sits, keyed by the row's own id (rounds GA2-GA5): the birds it plays at (dice, over the house where a bird is not named) and the tempi it plays at (its own window, the row's `tempo.bpm`; the house's 95-105 for the two mined whole themes). A turn takes the rows nearest the playing birds and tempo (`src/library-draw.ts`: Euclidean over the eight birds, the tempo outside a row's window at one bird step of 0.15 per ten BPM) \u2014 no radius, no dead zone. A pattern row's birds are the spell it was audited at (the audit table under tools/); nothing here names a style, only the rows.",
+ "note": "Where each row the library's turn can draw sits, keyed by the row's own id (rounds GA2-GA5): the birds it plays at (dice, over the house where a bird is not named) and the tempi it plays at (its own window, the row's `tempo.bpm`; the house's 95-105 for the two mined whole themes). A turn takes the rows nearest the playing birds and tempo (`src/library-draw.ts`: Euclidean over the eight birds, the tempo outside a row's window at one bird step of 0.15 per ten BPM) — no radius, no dead zone. A pattern row's birds are the spell it was audited at (the audit table under tools/); nothing here names a style, only the rows. A row's place may carry a `box`: the bounds its place holds a spell to before any distance is read, for every row, mined or not (a rule of the place, not a reading of a record): the big beat rows are held to Spark 0.6 and over, the big beat form's own edge (`recipes/arrangement/big-beat.json` `fits.spark`, `bigBeatFits`), so a house pull far from the Breaks place (Zephyr 0.95 at the house's Spark, round breaks-merge-check, 11-09) never draws one into its band.",
  "tempoStep": {
   "bpm": 10,
   "bird": 0.15
@@ -462,7 +462,13 @@
    "tempo": [
     120,
     140
-   ]
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
   },
   "bigbeat/riff-bass": {
    "birds": {
@@ -474,7 +480,13 @@
    "tempo": [
     120,
     140
-   ]
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
   },
   "bigbeat/stab-siren": {
    "birds": {
@@ -486,7 +498,13 @@
    "tempo": [
     120,
     140
-   ]
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
   },
   "bigbeat/dropout-build": {
    "birds": {
@@ -498,7 +516,13 @@
    "tempo": [
     120,
     140
-   ]
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
   },
   "bigbeat/hardcore-break": {
    "birds": {
@@ -510,7 +534,13 @@
    "tempo": [
     135,
     150
-   ]
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
   },
   "downtempo/trip-hop-dust": {
    "birds": {
@@ -749,6 +779,230 @@
     168,
     176
    ]
+  },
+  "bigbeat/held-break-pedal": {
+   "birds": {
+    "ember": 0.72,
+    "spark": 0.7,
+    "tide": 0.45,
+    "zephyr": 0.65
+   },
+   "tempo": [
+    125,
+    140
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/boom-after-the-backbeat": {
+   "birds": {
+    "ember": 0.46,
+    "spark": 0.7,
+    "tide": 0.5,
+    "zephyr": 0.5
+   },
+   "tempo": [
+    100,
+    116
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/kick-off-the-one": {
+   "birds": {
+    "ember": 0.72,
+    "spark": 0.7,
+    "tide": 0.45,
+    "zephyr": 0.75
+   },
+   "tempo": [
+    124,
+    136
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/half-kit-way-in": {
+   "birds": {
+    "ember": 0.6,
+    "spark": 0.7,
+    "tide": 0.45,
+    "zephyr": 0.6,
+    "root": 0.75
+   },
+   "tempo": [
+    114,
+    132
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/funk-break-chopped": {
+   "birds": {
+    "ember": 0.62,
+    "spark": 0.7,
+    "tide": 0.5,
+    "zephyr": 0.55
+   },
+   "tempo": [
+    108,
+    130
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/acid-line-breaks": {
+   "birds": {
+    "ember": 0.75,
+    "spark": 0.8,
+    "tide": 0.45,
+    "zephyr": 0.8,
+    "veil": 0.6
+   },
+   "tempo": [
+    125,
+    140
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/filtered-loop-squelch": {
+   "birds": {
+    "ember": 0.68,
+    "spark": 0.7,
+    "tide": 0.5,
+    "zephyr": 0.55,
+    "root": 0.75,
+    "veil": 0.6
+   },
+   "tempo": [
+    118,
+    134
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/rock-riff-breaks": {
+   "birds": {
+    "ember": 0.58,
+    "spark": 0.8,
+    "tide": 0.45,
+    "zephyr": 0.5,
+    "root": 0.8
+   },
+   "tempo": [
+    104,
+    124
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/nu-skool-roller": {
+   "birds": {
+    "ember": 0.74,
+    "spark": 0.7,
+    "tide": 0.3,
+    "zephyr": 0.7,
+    "root": 0.6
+   },
+   "tempo": [
+    128,
+    140
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/rave-piano-breaks": {
+   "birds": {
+    "ember": 0.8,
+    "spark": 0.8,
+    "tide": 0.55,
+    "zephyr": 0.75
+   },
+   "tempo": [
+    132,
+    150
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/florida-eight-oh-eight": {
+   "birds": {
+    "ember": 0.7,
+    "spark": 0.8,
+    "tide": 0.35,
+    "zephyr": 0.6,
+    "root": 0.85
+   },
+   "tempo": [
+    126,
+    136
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
+  },
+  "bigbeat/dusty-slow-breaks": {
+   "birds": {
+    "ember": 0.44,
+    "spark": 0.65,
+    "tide": 0.6,
+    "zephyr": 0.4,
+    "gleam": 0.3
+   },
+   "tempo": [
+    96,
+    112
+   ],
+   "box": {
+    "spark": [
+     0.6,
+     1
+    ]
+   }
   }
  }
 }

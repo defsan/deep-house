@@ -1,0 +1,501 @@
+{
+ "kind": "voice-drive",
+ "schema": 1,
+ "note": "Which voices take drive, measured from the sound by tools/voice-drive.ts and voice-drive.py (round root-ladder, his idea 11-09: voices following Root toward the ones that take a harder grit). Each voice alone, eight bars of a theme where it plays, rendered clean and through the stage the Root ladder drives it with (a struck or held voice: the harmonic bus edge at drive 0.88, its copy six decibels under the bus; a bass: the bass bus driven copy at drive 0.6, six under). thickenDb: the decibels the copy adds in the band the edge lives in (2-8 kHz; a bass 150 Hz-2 kHz). fizz: how much more noise-like that band became (spectral flatness, driven less clean). takes: thicken over 9 dB held to 0..1, times one less fizz over 0.2 held to 0..1: harmonics that thicken while the notes stay legible. Read by the timbre lists draw (spell.ts drawTimbre) past the house Root: a lean toward the voices that take it, never a switch. Re-run when a voice or the stage changes.",
+ "voices": {
+  "bellSmall": {
+   "layer": "keys",
+   "thickenDb": 0.0,
+   "fizz": 0.0,
+   "levelDb": 0.0,
+   "takes": 0.0,
+   "where": "Ambient - #6",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 4
+  },
+  "bellTemple": {
+   "layer": "keys",
+   "thickenDb": -0.0,
+   "fizz": 0.0,
+   "levelDb": 0.0,
+   "takes": 0.0,
+   "where": "tile Bells seed 1",
+   "bars": [
+    48,
+    56
+   ],
+   "notes": 4
+  },
+  "brightPiano": {
+   "layer": "keys",
+   "thickenDb": 11.05,
+   "fizz": 0.078,
+   "levelDb": 0.55,
+   "takes": 0.612,
+   "where": "tile Drone seed 1",
+   "bars": [
+    112,
+    120
+   ],
+   "notes": 77
+  },
+  "brightPianoBreak": {
+   "layer": "keys",
+   "thickenDb": 39.15,
+   "fizz": -0.228,
+   "levelDb": 1.67,
+   "takes": 1.0,
+   "where": "Drive - #1",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 128
+  },
+  "clavKey": {
+   "layer": "keys",
+   "thickenDb": 14.02,
+   "fizz": -0.022,
+   "levelDb": 7.73,
+   "takes": 1.0,
+   "where": "tile Tech House seed 1",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 64
+  },
+  "fmEp": {
+   "layer": "keys",
+   "thickenDb": 39.26,
+   "fizz": -0.05,
+   "levelDb": 2.4,
+   "takes": 1.0,
+   "where": "Drive - #4",
+   "bars": [
+    8,
+    16
+   ],
+   "notes": 64
+  },
+  "fmEpSoft": {
+   "layer": "keys",
+   "thickenDb": -0.0,
+   "fizz": 0.0,
+   "levelDb": -0.0,
+   "takes": 0.0,
+   "where": "riffs seed=1&v=2&spell=em:0.95,ti:0.45,ze:0.60,ro:0.75,ve:0.60,sp:",
+   "bars": [
+    48,
+    56
+   ],
+   "notes": 13
+  },
+  "fmGlass": {
+   "layer": "keys",
+   "thickenDb": 7.02,
+   "fizz": 0.003,
+   "levelDb": 0.49,
+   "takes": 0.768,
+   "where": "tile Downtempo seed 1",
+   "bars": [
+    24,
+    32
+   ],
+   "notes": 42
+  },
+  "formantCall": {
+   "layer": "keys",
+   "thickenDb": 23.24,
+   "fizz": 0.051,
+   "levelDb": 0.91,
+   "takes": 0.747,
+   "where": "tile Chillstep seed 2",
+   "bars": [
+    24,
+    32
+   ],
+   "notes": 6
+  },
+  "formantPad": {
+   "layer": "pad",
+   "thickenDb": 10.54,
+   "fizz": 0.05,
+   "levelDb": 1.2,
+   "takes": 0.75,
+   "where": "tile Tech House seed 2",
+   "bars": [
+    8,
+    16
+   ],
+   "notes": 15
+  },
+  "keys": {
+   "layer": "keys",
+   "thickenDb": 16.55,
+   "fizz": -0.114,
+   "levelDb": 5.28,
+   "takes": 1.0,
+   "where": "tile Tech House seed 2",
+   "bars": [
+    8,
+    16
+   ],
+   "notes": 64
+  },
+  "line303": {
+   "layer": "bass",
+   "thickenDb": 13.66,
+   "fizz": -0.186,
+   "levelDb": 11.22,
+   "takes": 1.0,
+   "where": "tile Techno seed 1",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 32
+  },
+  "marimba": {
+   "layer": "keys",
+   "thickenDb": 15.36,
+   "fizz": 0.031,
+   "levelDb": 0.13,
+   "takes": 0.843,
+   "where": "tile Ambient seed 1",
+   "bars": [
+    8,
+    16
+   ],
+   "notes": 92
+  },
+  "pad": {
+   "layer": "pad",
+   "thickenDb": 32.22,
+   "fizz": -0.633,
+   "levelDb": 0.22,
+   "takes": 1.0,
+   "where": "pulls seed=1&v=2&spell=ro:0.90",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 6
+  },
+  "piano": {
+   "layer": "keys",
+   "thickenDb": 0.0,
+   "fizz": -0.0,
+   "levelDb": 0.0,
+   "takes": 0.0,
+   "where": "tile House seed 1",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 72
+  },
+  "pianoMellow": {
+   "layer": "keys",
+   "thickenDb": 0.04,
+   "fizz": -0.0,
+   "levelDb": 0.05,
+   "takes": 0.005,
+   "where": "Vibe - #9",
+   "bars": [
+    16,
+    24
+   ],
+   "notes": 7
+  },
+  "pulseLead": {
+   "layer": "keys",
+   "thickenDb": 7.56,
+   "fizz": -0.056,
+   "levelDb": 2.3,
+   "takes": 0.841,
+   "where": "tile Downtempo seed 2",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 48
+  },
+  "reedOrgan": {
+   "layer": "keys",
+   "thickenDb": 8.29,
+   "fizz": 0.008,
+   "levelDb": 1.74,
+   "takes": 0.885,
+   "where": "pulls seed=1&v=2&spell=ro:0.90",
+   "bars": [
+    32,
+    40
+   ],
+   "notes": 38
+  },
+  "reeseSub": {
+   "layer": "bass",
+   "thickenDb": 14.84,
+   "fizz": -0.005,
+   "levelDb": 1.06,
+   "takes": 1.0,
+   "where": "riffs seed=1&v=2&spell=em:0.95,ti:0.45,ze:0.60,ro:0.75,ve:0.60,sp:",
+   "bars": [
+    48,
+    56
+   ],
+   "notes": 6
+  },
+  "reeseWobble": {
+   "layer": "bass",
+   "thickenDb": 14.15,
+   "fizz": -0.145,
+   "levelDb": 1.16,
+   "takes": 1.0,
+   "where": "tile Chillstep seed 1",
+   "bars": [
+    20,
+    28
+   ],
+   "notes": 48
+  },
+  "riffBuzz": {
+   "layer": "keys",
+   "thickenDb": 15.24,
+   "fizz": 0.013,
+   "levelDb": 10.49,
+   "takes": 0.936,
+   "where": "sweep Breaks seed 1 root 0.717",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 48
+  },
+  "riffBuzzRaw": {
+   "layer": "keys",
+   "thickenDb": 15.43,
+   "fizz": 0.011,
+   "levelDb": 10.56,
+   "takes": 0.946,
+   "where": "sweep Breaks seed 1 root 0.86",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 48
+  },
+  "riffGrowl": {
+   "layer": "keys",
+   "thickenDb": 17.64,
+   "fizz": 0.008,
+   "levelDb": 8.65,
+   "takes": 0.96,
+   "where": "sweep Breaks seed 2 root 0.717",
+   "bars": [
+    8,
+    16
+   ],
+   "notes": 48
+  },
+  "sawLead": {
+   "layer": "keys",
+   "thickenDb": 12.6,
+   "fizz": 0.057,
+   "levelDb": 0.87,
+   "takes": 0.715,
+   "where": "Vibe - #6",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 145
+  },
+  "sawPad": {
+   "layer": "pad",
+   "thickenDb": 13.32,
+   "fizz": 0.006,
+   "levelDb": 1.4,
+   "takes": 0.969,
+   "where": "riffs seed=1&v=2&spell=em:0.95,ti:0.45,ze:0.60,ro:0.75,ve:0.60,sp:",
+   "bars": [
+    112,
+    120
+   ],
+   "notes": 5
+  },
+  "sawStabDark": {
+   "layer": "keys",
+   "thickenDb": -0.04,
+   "fizz": 0.024,
+   "levelDb": 0.06,
+   "takes": 0.0,
+   "where": "tile Chillstep seed 2",
+   "bars": [
+    36,
+    44
+   ],
+   "notes": 6
+  },
+  "shimmerPad": {
+   "layer": "pad",
+   "thickenDb": 8.0,
+   "fizz": 0.013,
+   "levelDb": 6.97,
+   "takes": 0.829,
+   "where": "tile Ambient seed 1",
+   "bars": [
+    0,
+    8
+   ],
+   "notes": 10
+  },
+  "siren": {
+   "layer": "keys",
+   "thickenDb": 14.05,
+   "fizz": 0.0,
+   "levelDb": 14.05,
+   "takes": 0.999,
+   "where": "tile Field seed 1",
+   "bars": [
+    20,
+    28
+   ],
+   "notes": 4
+  },
+  "sub": {
+   "layer": "bass",
+   "thickenDb": 21.8,
+   "fizz": -0.042,
+   "levelDb": 2.22,
+   "takes": 1.0,
+   "where": "pulls seed=1&v=2&spell=ro:0.90",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 32
+  },
+  "subBreak": {
+   "layer": "bass",
+   "thickenDb": 22.3,
+   "fizz": -0.032,
+   "levelDb": 0.33,
+   "takes": 1.0,
+   "where": "sweep Breaks seed 1 root 0.717",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 24
+  },
+  "supersawGrit": {
+   "layer": "keys",
+   "thickenDb": 7.37,
+   "fizz": -0.041,
+   "levelDb": 1.35,
+   "takes": 0.819,
+   "where": "tile Trance seed 1",
+   "bars": [
+    80,
+    88
+   ],
+   "notes": 24
+  },
+  "supersawLead": {
+   "layer": "pad",
+   "thickenDb": 8.08,
+   "fizz": 0.039,
+   "levelDb": 1.29,
+   "takes": 0.723,
+   "where": "tile Trance seed 1",
+   "bars": [
+    16,
+    24
+   ],
+   "notes": 20
+  },
+  "supersawPad": {
+   "layer": "pad",
+   "thickenDb": 5.61,
+   "fizz": 0.045,
+   "levelDb": 0.25,
+   "takes": 0.484,
+   "where": "tile Techno seed 1",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 5
+  },
+  "tanpura": {
+   "layer": "keys",
+   "thickenDb": -0.0,
+   "fizz": 0.0,
+   "levelDb": 0.0,
+   "takes": 0.0,
+   "where": "tile Om seed 1",
+   "bars": [
+    8,
+    16
+   ],
+   "notes": 32
+  },
+  "triLead": {
+   "layer": "keys",
+   "thickenDb": 10.86,
+   "fizz": 0.053,
+   "levelDb": 0.93,
+   "takes": 0.737,
+   "where": "tile Techno seed 1",
+   "bars": [
+    36,
+    44
+   ],
+   "notes": 52
+  },
+  "vibes": {
+   "layer": "keys",
+   "thickenDb": -0.0,
+   "fizz": -0.0,
+   "levelDb": -0.0,
+   "takes": 0.0,
+   "where": "tile Dark Ambient seed 1",
+   "bars": [
+    12,
+    20
+   ],
+   "notes": 47
+  },
+  "wavePad": {
+   "layer": "pad",
+   "thickenDb": 8.59,
+   "fizz": 0.044,
+   "levelDb": 2.03,
+   "takes": 0.747,
+   "where": "tile House seed 1",
+   "bars": [
+    4,
+    12
+   ],
+   "notes": 7
+  },
+  "wordlessVocal": {
+   "layer": "pad",
+   "thickenDb": 26.76,
+   "fizz": -0.021,
+   "levelDb": 2.19,
+   "takes": 1.0,
+   "where": "riffs seed=1&v=2&spell=em:0.95,ti:0.45,ze:0.60,ro:0.75,ve:0.60,sp:",
+   "bars": [
+    72,
+    80
+   ],
+   "notes": 4
+  }
+ }
+}

@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "washJet",
+  "revision": 1,
+  "topology": "grit-body",
+  "parameters": {
+    "trim": 1.945,
+    "seconds": 4.0,
+    "level": 0.16,
+    "ceiling": 0.9,
+    "ring": 1.0,
+    "takes": 1,
+    "every": 1,
+    "muteUnder": 0,
+    "fit": true,
+    "attack": 0.2,
+    "decay": 1,
+    "sustain": 1,
+    "release": 0.3,
+    "lpHz": 12000,
+    "lpEnvMul": 1,
+    "lpEnvTime": 0.05,
+    "lpSteep": false,
+    "veloOpen": 0.4,
+    "lightOpen": 1.5,
+    "edgeOpen": 1.3,
+    "hpHz": 200,
+    "detuneCents": 14,
+    "spread": 0.7,
+    "offset": 0,
+    "fallSemis": 0,
+    "fallTime": 0.05,
+    "cacheLimit": 48,
+    "reverb": 0.25,
+    "delay": 0.1,
+    "fixedMidi": 40,
+    "noise": 1.0,
+    "stack": {
+      "saws": 3,
+      "detuneCents": 30,
+      "pulse": 0,
+      "width": 0.5,
+      "sub": 0,
+      "fifth": 0.5,
+      "octave": 0.3,
+      "drift": 20
+    },
+    "sweep": {
+      "fromHz": 9000,
+      "midHz": 900,
+      "toHz": 7000,
+      "q": 7,
+      "under": 0.12
+    },
+    "sampler": {
+      "rateHz": 20000,
+      "bits": 10,
+      "mix": 0.4,
+      "lpHz": 0
+    }
+  },
+  "descriptor": {
+    "family": "effect",
+    "roles": [
+      "texture"
+    ],
+    "bus": "melodic",
+    "level": "fx",
+    "layer": "fx",
+    "plays": null,
+    "mono": false,
+    "treat": false,
+    "cost": "mid",
+    "timbres": {},
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-grit-voices",
+    "module": "grit-body.ts",
+    "note": "A wash: noise over a detuned stack with a resonant band swept down and back up across it."
+  }
+}

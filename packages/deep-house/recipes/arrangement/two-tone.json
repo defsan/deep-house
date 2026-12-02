@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "kind": "arrangement-two-tone",
+ "round": "siren",
+ "revision": 2,
+ "note": "The two-tone line over a broken kit (the stab-and-siren row's second figure, `recipes/genres/bigbeat/stab-siren.json`, by the library row or by the rule `stab-and-two-tone`), played as a long curve, not a clock (src/two-tone.ts; the owner, 11-30: \"between B and I I actually like I tracks\"). Every theme that draws the line keeps its two tones (the chord's fifth and sixth) and the voice it was drawn on (the saw, the formant pad, the wave pad), its own sound; only the shape and the placement move. The drums, the bass, the riff, the wall and the form stay.",
+ "units": {
+  "db": "decibels on the note's gain over the line's as the row writes it (the lane's loudness where it plays, matched by ear-weighted level, the median over eleven themes)",
+  "bars": "bars of the theme",
+  "steps": "sixteenths of the bar",
+  "share": "a share of the note's length"
+ },
+ "curve": {
+  "says": "a cameo with an answer: the low tone held `hold` bars swelling in (over `swell` of its length), the step to the high tone for `step` sixteenths, and the low one again fading over `land` bars; at most one call a section, never closer than `apart` bars to the last, the first statement `from` bars into its section or later (or the section's last, where none is); a section of `answerFrom` bars or more answers once, shorter (the high tone a bar swelling in, the low one a bar fading), `apart` bars on; `octave` moves both tones by octaves; at the line's own loudest touch in the statement",
+  "octave": 0,
+  "hold": 2,
+  "step": 4,
+  "land": 1.5,
+  "from": 8,
+  "apart": 16,
+  "answerFrom": 32,
+  "swell": 0.6,
+  "db": 2.3
+ }
+}

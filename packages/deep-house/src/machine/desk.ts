@@ -20,8 +20,12 @@
 //   a click, and kept by the master over the profile a theme's boundary walks
 //   it to, so a hand's lean is never stepped away under it.
 //
-// **None of it is the link, and none of it outlives the view** (the link is a
-// promise; a view that only looks must not be a different record). Every move
+// **None of it is the link** (the link is a promise; a view that only looks
+// must not be a different record), **and all of it stays until RESET** (round
+// machine-midi, his word 11-14: the setup stays through the ring and back, a
+// new track, a reload and a crash; *"users reset settings in machine view
+// intentionally they want to go back to defaults"*): each change is written
+// to this browser at once (`desk-store.ts`) and put back by `keep.ts`. Every move
 // writes one ledger line — `desk` — carrying what was moved, to what and over
 // what, which is the grounded feedback: a report can hold *"the kick bus was
 // muted"* beside the clip it explains.
@@ -43,7 +47,7 @@
 // A drum whose bodies are rendered ahead renders the upcoming window's again
 // from the moved patch, off the tick. One `desk` line a move (a slider's on its
 // release), one for a line put back to the row; a cast keeps the moves, since
-// they are the instrument's and not the room's; and they go with the view, as
+// they are the instrument's and not the room's; and they stay until RESET, as
 // everything on it does until a saved desk (D3) says otherwise.
 //
 // **The stage's blocks are setters too** (PLAN-DESK D2, 10-04): the bass
@@ -55,9 +59,9 @@
 // graph's own door, ramped over 40 ms (the duck's depth from the next kick);
 // or **at the next theme**, where the graph holds no parameter for it — the
 // mix builds every graph with the layer on. A cast keeps the moves; RESET,
-// the box's reset and the view closing put them back.
+// the box's reset and RESET put them back (round machine-midi: not the view closing).
 //
-// **Nothing outlives the view unless saved** (PLAN-DESK D3, 10-04, Eugene's
+// **A scene keeps the desk by name** (PLAN-DESK D3, 10-04, Eugene's
 // word: *"proceed with D1-3"*). A **scene** is the desk's whole state as one
 // value — the strips, the master's band leans, the device moves and the stage
 // moves, under a head that says when, on which seed and theme and engine — read
@@ -66,7 +70,8 @@
 // recall (`apply`) cleans the desk first and then writes the scene through the
 // desk's own setters, so a recall is the scene and nothing else, a line the
 // tree no longer has is left out and said, and the ledger says one line a
-// layer. The recalled scene stays **armed** until RESET or the view closes:
+// layer. (Since round machine-midi the unsaved desk stays too, kept in this
+// browser until RESET: `desk-store.ts`.) The recalled scene stays **armed** until RESET:
 // the bands go back to the room before a cast (M1's rule, kept) and the armed
 // scene's leans are leant again over the new room once it has landed, walked
 // in over a bar beside the room's own walk. The unsaved desk still goes with
@@ -84,6 +89,8 @@ import type { Settings } from '@deep-house/engine/settings';
 import { clearStage, roomOf, setStageParam, stageLine, stageMoves } from '@deep-house/engine/stage';
 import type { StageHow, StageMove } from '@deep-house/engine/stage';
 import { BY_NAME } from '@deep-house/engine/voices';
+import { keptDesk, writeDesk } from '../desk-store.ts';
+import type { KeptDesk } from '../desk-store.ts';
 
 /** The master's five bands a hand may lean, by the path the master's handle names. */
 export const BANDS = ['lowShelf', 'lowMid', 'mid', 'presence', 'air'] as const;
@@ -123,6 +130,11 @@ export interface DeskState {
   device: Record<string, Record<string, number>>;
   /** a stage block's path → the number the desk moved it to, only where one is moved (D2) */
   stage: Record<string, number>;
+  /**
+   * the kept lines this page's room refused when the desk was put back (another link's room builds them): not heard
+   * here, kept for a page that has them until RESET (the 11-18 review)
+   */
+  aside: { device: Record<string, Record<string, number>>; stage: Record<string, number> };
 }
 
 // --- the saved desk (D3) -----------------------------------------------------
@@ -321,14 +333,18 @@ export interface Desk {
    * when it is let go (`said`), so a drag is one line and not forty.
    */
   setBand(band: Band, offset: number, say?: boolean): void;
-  /** mute, solo or dry a group of instruments: one source's, or a bus's */
-  toggle(kind: Kind, voices: string[], what: string): void;
+  /**
+   * mute, solo or dry a group of instruments: one source's, or a bus's. `strip` names the strip pressed (`part:<key>`,
+   * `bus:<name>`), and the press then follows it: the instrument the strip plays in the next theme, or the one the
+   * plan swaps onto it, is muted (soloed, sent dry) with it (`follow`)
+   */
+  toggle(kind: Kind, voices: string[], what: string, strip?: string): void;
   /** a level on one instrument, 0–2 */
   setLevel(voice: string, level: number, what: string, say?: boolean): void;
   /** the line a slider let go of writes: where the level or the band now stands */
   said(what: string, voice: string | null, band: Band | null): void;
-  /** one source's strip, or a bus's, back to clean */
-  resetGroup(voices: string[], what: string): void;
+  /** one source's strip, or a bus's, back to clean (and the presses it follows, where `strip` names it) */
+  resetGroup(voices: string[], what: string, strip?: string): void;
   /**
    * move one number of an instrument's device (D1), clamped to its field, for
    * its next note — and, where the topology declares the line live (D1b), on
@@ -360,15 +376,30 @@ export interface Desk {
   /**
    * recall a scene: the desk cleaned, then every layer written through the
    * desk's own setters, a line this tree lacks left out and said; the scene is
-   * armed until RESET or the view closes
+   * armed until RESET
    */
   apply(scene: Scene): Recall;
   /** the armed scene, whether the desk has moved since it was recalled, and whether its bands wait for a master */
   armed(): Armed | null;
-  /** follow the set: let the bands go before a cast, forget a master that went */
-  follow(): void;
-  /** the view is closing: let everything go */
+  /**
+   * follow the set: let the bands go before a cast, forget a master that went; and, given what each pressed strip
+   * plays now in every theme sounding (`playing`, by the strip's key), keep its Mute, Solo and sends-off on the
+   * instruments it plays (`StripPress`)
+   */
+  follow(playing?: (strip: string) => string[] | null): void;
+  /** the strips a Mute, Solo or sends-off was pressed on and follows, by kind (for a check to read) */
+  presses(): Record<Kind, Record<string, string[]>>;
+  /** everything let go, as RESET does but without its line (a check's clean start) */
   release(): void;
+  /** the desk as it is kept in this browser (`desk-store.ts`) */
+  kept(): KeptDesk;
+  /**
+   * put a kept desk back (a reload, a crash): the desk cleaned, then every layer written through the desk's own
+   * setters, the presses with it, the armed scene armed again where it is still on the shelf; one line says what came
+   * back, and one what this page's room refused (kept aside for a page that has it). The strips a listening link set
+   * are left standing. `tab`: a clean desk another tab's RESET left (`desk-store.ts`), taken and not written back
+   */
+  restore(kept: KeptDesk, tab?: boolean): void;
 }
 
 /** The armed scene as the block draws it: one value until it changes. */
@@ -389,8 +420,32 @@ function makeDesk(control: Control): Desk {
   let bands: Partial<Record<Band, number>> = {};
   let master: unknown = null;
   // one value until something changes, so a component may subscribe to it
-  let snap: DeskState = { bands: {}, waits: {}, device: {}, stage: {} };
-  const moved = () => { snap = { bands: { ...bands }, waits: owed ? { ...owed.bands } : {}, device: deviceMoves(), stage: stageMoves() }; };
+  let snap: DeskState = { bands: {}, waits: {}, device: {}, stage: {}, aside: { device: {}, stage: {} } };
+  // **What this page's room refused of the kept desk** (the 11-18 review): a moved line another link's room builds and
+  // this one does not. Dropped, it was gone from the store at the next write, without RESET; it is kept beside the
+  // desk instead, and tried again by the next page that puts the desk back. RESET, a recall and the line's own reset
+  // let it go.
+  let aside: DeskState['aside'] = { device: {}, stage: {} };
+  const asideNone = () => !Object.keys(aside.device).length && !Object.keys(aside.stage).length;
+  const unaside = (voice: string | null, path?: string) => {
+    if (voice === null) { if (path === undefined) aside = { device: {}, stage: {} }; else if (path in aside.stage) { const st = { ...aside.stage }; delete st[path]; aside = { ...aside, stage: st }; } return; }
+    const had = aside.device[voice];
+    if (!had || (path !== undefined && !(path in had))) return;
+    const device = { ...aside.device };
+    if (path === undefined) delete device[voice];
+    else { const ls = { ...had }; delete ls[path]; if (Object.keys(ls).length) device[voice] = ls; else delete device[voice]; }
+    aside = { ...aside, device };
+  };
+  // **Kept on each change** (round machine-midi): a move, a press, a lean or a reset asks for one write, made before
+  // the turn ends, so a crash a moment after the hand loses nothing, and a drag is one write a move at most.
+  let keeping = false;
+  let restoring = false;
+  const changed = () => {
+    if (keeping || restoring) return;
+    keeping = true;
+    queueMicrotask(() => { keeping = false; writeDesk(desk.kept()); });
+  };
+  const moved = () => { snap = { bands: { ...bands }, waits: owed ? { ...owed.bands } : {}, device: deviceMoves(), stage: stageMoves(), aside }; changed(); };
 
   const mix = () => control.state.mix;
   const paramOf = (band: Band) => {
@@ -426,7 +481,24 @@ function makeDesk(control: Control): Desk {
   const emit = () => control.emit();
 
   const mixState = (): SourceMix => control.sourceMix;
-  const put = (next: SourceMix) => control.setSourceMix(next);
+  const put = (next: SourceMix) => { control.setSourceMix(next); changed(); };
+
+  // **A press follows its strip** (round machine-mute-names, his word 11-11: *"hard time to use Mute or Solo tools,
+  // it's not always working"*). The mixer mutes instruments by name, and a strip is a part: the hats muted on one
+  // theme were the closed hat and the open one, and the next theme's hats were a loose hat, unmuted, the strip's M
+  // dark again; a soloed keys strip whose next theme played a saw lead left the set silent. So a press on a strip
+  // is kept by the strip's key with the instruments it put on the list, and `follow` puts on it the instruments the
+  // strip plays in every theme sounding, and takes off the ones it no longer plays anywhere (unless another press
+  // holds them). A bus's press follows its bus the same way.
+  const presses: Record<Kind, Map<string, Set<string>>> = { mute: new Map(), solo: new Map(), dry: new Map() };
+  // the presses holding any of these voices let go; what they had put on the list besides (the instrument of the
+  // theme arriving or playing out) is handed back, to come off with them
+  const unpress = (kind: Kind, voices: string[]): string[] => {
+    const freed: string[] = [];
+    for (const [key, held] of presses[kind]) if ([...held].some((v) => voices.includes(v))) { presses[kind].delete(key); freed.push(...held); }
+    return freed.filter((v) => ![...presses[kind].values()].some((h) => h.has(v)));
+  };
+  const forgetPresses = () => { for (const k of ['mute', 'solo', 'dry'] as const) presses[k].clear(); };
 
   // The room the record plays in, for the device's row values and the check of
   // a move against the contract's relations; none while nothing is playing.
@@ -531,11 +603,17 @@ function makeDesk(control: Control): Desk {
     });
   };
   // Everything back, silently: the strips to unity, the bands to the room, the
-  // device to its rows and the stage to the room. Whether anything was moved.
-  const clean = (): boolean => {
+  // device to its rows and the stage to the room, and what waited or was kept
+  // aside let go. Whether anything was set. `strips` false leaves the mixer
+  // standing (a restore whose strips are on already, or a listening link's).
+  const clean = (strips = true): boolean => {
     const devices = Object.keys(snap.device);
-    const had = !!(control.sourceMixOn || Object.keys(bands).length || devices.length || Object.keys(snap.stage).length);
-    control.resetSources();
+    const had = !!(control.sourceMixOn || Object.keys(bands).length || devices.length || Object.keys(snap.stage).length
+      || (owed && Object.keys(owed.bands).length) || !asideNone());
+    // (and a listening link's strips, once a hand cleans them, are the listener's desk again: RESET clears the store)
+    if (strips) { control.resetSources(); control.releaseAddressMix(); }
+    aside = { device: {}, stage: {} };
+    forgetPresses();
     for (const band of Object.keys(bands) as Band[]) { const room = planned(band); if (room != null) write(band, 0); }
     bands = {};
     const was = deviceMoves();
@@ -582,11 +660,13 @@ function makeDesk(control: Control): Desk {
       });
       emit();
     },
-    toggle(kind, voices, what) {
+    toggle(kind, voices, what, strip) {
       if (!voices.length) return;
       const cur = mixState();
       const off = voices.every((v) => cur[kind].includes(v));
-      const list = off ? cur[kind].filter((v) => !voices.includes(v)) : [...new Set([...cur[kind], ...voices])];
+      const freed = off ? unpress(kind, voices) : [];
+      const list = off ? cur[kind].filter((v) => !voices.includes(v) && !freed.includes(v)) : [...new Set([...cur[kind], ...voices])];
+      if (!off && strip) presses[kind].set(strip, new Set(voices));
       put({ ...cur, [kind]: list });
       note('desk', `${what} was ${WORD[kind][off ? 1 : 0]}`, {
         voices: voices.join('+'), muted: control.sourceMix.mute.join('+') || '—', soloed: control.sourceMix.solo.join('+') || '—',
@@ -615,6 +695,7 @@ function makeDesk(control: Control): Desk {
     },
     setParam(voice, path, value, say = true) {
       const got = setDeviceParam(voice, path, value, settings());
+      if (!got.refused && !restoring) unaside(voice, path);
       if (!got.changed) return got;
       sounding(voice, path, got.value);
       moved();
@@ -628,7 +709,9 @@ function makeDesk(control: Control): Desk {
     },
     resetDevice(voice) {
       const was = { [voice]: deviceMoves()[voice] ?? {} };
-      if (!clearDevice(voice)) return;
+      const kept = !!aside.device[voice];
+      unaside(voice);
+      if (!clearDevice(voice) && !kept) return;
       unsound(was);
       moved();
       note('desk', `${voice}'s device went back to the row`, { voice });
@@ -637,6 +720,7 @@ function makeDesk(control: Control): Desk {
     },
     setStage(path, value, say = true) {
       const got = setStageParam(path, value, settings());
+      if (!got.refused && !restoring) unaside(null, path);
       if (!got.changed) return { ...got, how: stageHow(path) };
       moved();
       const m = mix();
@@ -649,7 +733,9 @@ function makeDesk(control: Control): Desk {
       stageNote(path, stageHow(path));
     },
     resetStage(box) {
-      const paths = unstage(box);
+      const kept = Object.keys(aside.stage).filter((p) => box === undefined || stageLine(p)?.box.id === box);
+      for (const p of kept) unaside(null, p);
+      const paths = [...unstage(box), ...kept];
       if (!paths.length) return;
       moved();
       const found = stageLine(paths[0]);
@@ -657,19 +743,28 @@ function makeDesk(control: Control): Desk {
       emit();
     },
     stageHow,
-    resetGroup(voices, what) {
+    resetGroup(voices, what, strip) {
+      const freed = new Set<string>();
+      for (const k of ['mute', 'solo', 'dry'] as const) {
+        const own = strip ? presses[k].get(strip) : undefined;
+        if (own) { presses[k].delete(strip!); for (const v of own) freed.add(v); }
+        for (const v of unpress(k, voices)) freed.add(v);
+      }
+      voices = [...new Set([...voices, ...freed])];
       const cur = mixState();
       const gain = { ...cur.gain };
       for (const v of voices) delete gain[v];
       const drop = (xs: string[]) => xs.filter((v) => !voices.includes(v));
       const next = { mute: drop(cur.mute), solo: drop(cur.solo), dry: drop(cur.dry), gain };
-      if (JSON.stringify(next) === JSON.stringify({ ...cur, gain: { ...cur.gain } })) return;
+      if (JSON.stringify(next) === JSON.stringify({ ...cur, gain: { ...cur.gain } })) { changed(); return; }
       put(next);
       note('desk', `${what} went back to clean`, { voices: voices.join('+') });
     },
     resetAll() {
       const had = clean();
       disarm();
+      // the leans that waited went with the disarm: the state the view draws (and RESET's own key) says so
+      moved();
       if (had) note('desk', 'the desk went back to clean: every source at unity, every device at its row, every stage block and the master at the room');
       emit();
     },
@@ -755,24 +850,52 @@ function makeDesk(control: Control): Desk {
       if (!armedView || armedView.name !== armedScene.head.name || armedView.dirty !== dirty || armedView.waiting !== waiting) armedView = { name: armedScene.head.name, dirty, waiting };
       return armedView;
     },
-    follow() {
+    presses: () => Object.fromEntries((['mute', 'solo', 'dry'] as const).map((k) => [k, Object.fromEntries([...presses[k]].map(([key, vs]) => [key, [...vs].sort()]))])) as Record<Kind, Record<string, string[]>>,
+    follow(playing) {
+      if (playing && (presses.mute.size || presses.solo.size || presses.dry.size)) {
+        const cur = mixState();
+        const next: SourceMix = { ...cur, mute: [...cur.mute], solo: [...cur.solo], dry: [...cur.dry] };
+        const said: string[] = [];
+        for (const kind of ['mute', 'solo', 'dry'] as const) {
+          for (const [key, held] of presses[kind]) {
+            // a strip that plays nothing in any theme sounding keeps its press for the theme that plays it again
+            const now = playing(key);
+            if (!now || !now.length) continue;
+            for (const v of now) if (!held.has(v)) { held.add(v); if (!next[kind].includes(v)) { next[kind].push(v); said.push(`${v} ${WORD[kind][0]} with ${key.replace(/^\w+:/, '')}`); } }
+            for (const v of [...held]) if (!now.includes(v)) {
+              held.delete(v);
+              const other = [...presses[kind].values()].some((h) => h !== held && h.has(v));
+              if (!other) next[kind] = next[kind].filter((x) => x !== v);
+            }
+          }
+        }
+        const same = (a: string[], b: string[]) => a.length === b.length && a.every((v) => b.includes(v));
+        if (!same(next.mute, cur.mute) || !same(next.solo, cur.solo) || !same(next.dry, cur.dry)) {
+          put(next);
+          if (said.length) note('desk', `the strips followed the theme: ${said.join('; ')}`, { muted: control.sourceMix.mute.join('+') || '—', soloed: control.sourceMix.solo.join('+') || '—' });
+        }
+      }
       const m = mix();
       if (Object.keys(bands).length) {
         if (!m || m.master !== master) {
-          // a stop and a start built a new master at the room: nothing to let go
+          // a stop and a start built a new master at the room: nothing to let go, and the leans wait to be leant again
+          // on the new one (round machine-midi: the setup stays until RESET, through a Pause and a Play)
+          const was = { ...bands };
           bands = {};
+          owed = { why: 'master', bands: was, from: null };
           moved();
-          note('desk', 'the master was built again, at the room: the bands\' leans went with the old one');
-          if (armedScene && Object.keys(armedScene.bands).length) owed = { why: 'master', bands: { ...armedScene.bands }, from: null };
+          note('desk', 'the master was built again, at the room: the bands\' leans wait for it');
           emit();
         } else if (control.state.castTo) {
           for (const band of Object.keys(bands) as Band[]) { const room = planned(band); if (room != null) write(band, 0); }
+          const was = { ...bands };
           bands = {};
           moved();
           note('desk', 'a cast is arriving: the master\'s bands went back to the room before it retunes them', { to: control.state.castTo });
-          // the armed scene's leans wait for the cast to land, and are leant again over its room
-          // (beside whatever a hand has leant under the cast already, which wins)
-          if (armedScene && Object.keys(armedScene.bands).length) owed = { why: 'cast', bands: { ...armedScene.bands, ...(owed && owed.why === 'cast' ? owed.bands : {}) }, from: readSeed() };
+          // the leans wait for the cast to land, and are leant again over its room (round machine-midi: a hand's too,
+          // not only an armed scene's; beside whatever a hand has leant under the cast already, which wins)
+          owed = { why: 'cast', bands: { ...was, ...(owed && owed.why === 'cast' ? owed.bands : {}) }, from: readSeed() };
+          moved();
           emit();
         }
       }
@@ -793,7 +916,9 @@ function makeDesk(control: Control): Desk {
         moved();
         const seed = readSeed();
         const what = !armedScene
-          ? (seed !== was.from ? 'the master\'s bands were leant once the cast landed, as the hand asked under it' : 'the cast did not come: the master\'s bands were leant as the hand asked')
+          ? (was.why === 'master' ? 'the master\'s bands were leant again on the master built again'
+            : was.why === 'stopped' ? 'the master\'s bands were leant on the master'
+            : seed !== was.from ? 'the master\'s bands were leant again once the cast landed' : 'the cast did not come: the master\'s bands were leant again')
           : was.why === 'cast'
           ? (seed !== was.from ? 'the armed scene\'s bands were leant again after the cast' : 'the cast did not come: the armed scene\'s bands were leant again')
           : was.why === 'master' ? 'the armed scene\'s bands were leant again on the master built again' : 'the armed scene\'s bands were leant on the master';
@@ -803,12 +928,14 @@ function makeDesk(control: Control): Desk {
     },
     release() {
       disarm();
+      forgetPresses();
+      aside = { device: {}, stage: {} };
       for (const band of Object.keys(bands) as Band[]) { const room = planned(band); if (room != null && mix() && mix()!.master === master) write(band, 0); }
       bands = {};
       // and the master it leant is not held past the view (10-08): a graph
       // the next open would only compare against, kept alive meanwhile
       master = null;
-      // the device's moves go with the view (D0's rule; D3 keeps only what is
+      // the device's moves go too (this was the view's close until round machine-midi; D3 keeps only what is
       // saved, and a saved scene is in the browser, not on the desk): the next
       // note of each is the row's again, and its bodies are rendered back
       const devices = Object.keys(snap.device);
@@ -819,6 +946,94 @@ function makeDesk(control: Control): Desk {
       unstage();
       moved();
       refresh(devices);
+    },
+    kept() {
+      const m = control.sourceMix;
+      const body = held();
+      const boxes: Record<string, string> = {};
+      for (const p of [...Object.keys(body.stage), ...Object.keys(aside.stage)]) { const found = stageLine(p); if (found) boxes[p] = found.box.id; }
+      // **A listening link's strips are the link's** (`solo=`, `mute=`, the private tier's): they are not the
+      // listener's desk, so the strips kept before stay kept as they were, and the link's go with the page
+      const link = control.mixFromAddress ? keptDesk() : null;
+      return {
+        schema: 1,
+        mix: control.mixFromAddress ? (link ? link.mix : { mute: [], solo: [], dry: [], gain: {} })
+          : control.sourceMixOn ? { mute: [...m.mute], solo: [...m.solo], dry: [...m.dry], gain: { ...(m.gain ?? {}) } } : { mute: [], solo: [], dry: [], gain: {} },
+        presses: control.mixFromAddress ? (link ? link.presses : { mute: {}, solo: {}, dry: {} }) : desk.presses(),
+        bands: { ...body.bands } as Record<string, number>,
+        device: body.device, stage: body.stage, boxes,
+        aside: { device: aside.device, stage: aside.stage },
+        armed: armedScene ? { name: armedScene.head.name, applied: appliedText } : null,
+      };
+    },
+    restore(k, tab = false) {
+      restoring = true;
+      const skipped: string[] = [];
+      const kept: string[] = [];
+      try {
+        // the strips this tree has, at a level inside the strip's (as `control.ts` read them for the first set)
+        const known = (v: string) => { if (BY_NAME[v]) return true; if (!skipped.includes(`the ${v} strip`)) skipped.push(`the ${v} strip`); return false; };
+        const gain = Object.fromEntries(Object.entries(k.mix.gain).filter(([v]) => known(v))
+          .map(([v, x]) => [v, +Math.max(0, Math.min(2, x)).toFixed(2)] as const).filter(([, x]) => x !== 1));
+        const mix = { mute: k.mix.mute.filter(known), solo: k.mix.solo.filter(known), dry: k.mix.dry.filter(known), gain };
+        // the strips the page put on its first set from the store (`control.ts`) are left standing where they are the
+        // kept ones: a clean and a second write would ramp them to unity and back under a set already playing
+        const same = (a: string[], b: string[]) => a.length === b.length && a.every((v) => b.includes(v));
+        const cur = control.sourceMix;
+        const mixHeld = control.sourceMixOn && same(cur.mute, mix.mute) && same(cur.solo, mix.solo) && same(cur.dry, mix.dry)
+          && JSON.stringify(Object.entries(cur.gain ?? {}).sort()) === JSON.stringify(Object.entries(gain).sort());
+        // **and a listening link's strips are the link's** (`solo=`, `mute=`): the kept ones wait under them, unheard
+        const link = control.mixFromAddress;
+        clean(!(mixHeld || link));
+        disarm();
+        if (!link) {
+          // the presses first, so the mixer's lists and the strips that follow them come back as one
+          for (const kind of ['mute', 'solo', 'dry'] as const) for (const [key, vs] of Object.entries(k.presses[kind] ?? {})) presses[kind].set(key, new Set(vs.filter((v) => BY_NAME[v])));
+          if (!mixHeld) control.setSourceMix(mix);
+        }
+        const leans: Partial<Record<Band, number>> = {};
+        for (const band of BANDS) { const x = k.bands[band]; if (finite(x) && x !== 0) leans[band] = +Math.max(-BAND_RANGE, Math.min(BAND_RANGE, x)).toFixed(2); }
+        if (Object.keys(leans).length) {
+          if (BANDS.some((b) => planned(b) != null) && !control.state.castTo) for (const band of Object.keys(leans) as Band[]) desk.setBand(band, leans[band]!, false);
+          else owed = { why: control.state.castTo ? 'cast' : 'stopped', bands: leans, from: readSeed() };
+        }
+        // the moved lines, and the ones a page before kept aside: a line this room refuses is kept aside again
+        const device: Record<string, Record<string, number>> = {};
+        for (const from of [k.aside?.device ?? {}, k.device]) for (const [v, ls] of Object.entries(from)) device[v] = { ...(device[v] ?? {}), ...ls };
+        const voices: string[] = [];
+        const away: DeskState['aside'] = { device: {}, stage: {} };
+        for (const [voice, lines] of Object.entries(device)) for (const [path, x] of Object.entries(lines)) {
+          const got = desk.setParam(voice, path, x, false);
+          if (!got.refused) { if (!voices.includes(voice)) voices.push(voice); continue; }
+          away.device[voice] = { ...(away.device[voice] ?? {}), [path]: x };
+          kept.push(`${voice}'s ${path}`);
+        }
+        for (const [path, x] of Object.entries({ ...(k.aside?.stage ?? {}), ...k.stage })) {
+          const got = desk.setStage(path, x, false);
+          if (!got.refused) continue;
+          away.stage[path] = x;
+          const found = stageLine(path);
+          kept.push(found ? `${found.box.title}'s ${found.line.name}` : path);
+        }
+        aside = away;
+        refresh(voices);
+        // the armed scene, armed again only where it is still kept by that name
+        if (k.armed) {
+          const s = shelf().scenes.find((x) => x.head.name === k.armed!.name);
+          if (s) { armedScene = { ...s }; appliedText = k.armed.applied; armedView = null; }
+        }
+        // another tab's RESET has cleared the key already: nothing to write back
+        if (tab) moved();
+      } finally {
+        restoring = false;
+      }
+      if (!tab) moved();
+      const now = held();
+      if (tab) note('desk', 'RESET in another tab of this browser: the desk went back to clean');
+      else note('desk', `the desk was kept from before: ${sayCounts(now)}`, { scene: armedScene ? armedScene.head.name : '—' });
+      if (skipped.length) note('desk', `the desk kept from before left out what this page does not have: ${skipped.join(', ')}`, { skipped: skipped.length });
+      if (kept.length) note('desk', `this room does not build what the desk kept of ${kept.join(', ')}: kept aside until RESET, for a page that does`, { aside: kept.length });
+      emit();
     },
   };
   return desk;

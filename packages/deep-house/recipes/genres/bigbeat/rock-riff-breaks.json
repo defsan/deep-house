@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/rock-riff-breaks",
+  "revision": 1,
+  "name": "The rock riff over the break",
+  "scope": "track",
+  "applies": null,
+  "origin": "listener",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 2,
+          "steps": [
+            0,
+            8,
+            11,
+            16,
+            24,
+            27,
+            30
+          ],
+          "accents": [
+            1,
+            1,
+            0.7,
+            1,
+            1,
+            0.7,
+            0.6
+          ],
+          "families": [
+            "drum"
+          ]
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            4,
+            12
+          ],
+          "accents": [
+            1,
+            1
+          ],
+          "families": [
+            "drum"
+          ],
+          "properties": {
+            "struck": true,
+            "brightnessMin": 1500,
+            "brightnessMax": 2600
+          },
+          "prefer": {
+            "brightnessMax": 2000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.01
+            },
+            "timing": {
+              "beats": 0.004
+            },
+            "dynamics": 0.04
+          }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "accents": [
+            0.7,
+            0.55,
+            0.7,
+            0.55,
+            0.7,
+            0.55,
+            0.7,
+            0.55
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMin": 0.012,
+            "brightnessMin": 5000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.01
+            },
+            "timing": {
+              "beats": 0.004
+            },
+            "dynamics": 0.05
+          }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "pedal",
+          "intervals": {
+            "steps": [
+              0,
+              1
+            ],
+            "leaps": [
+              0,
+              1
+            ]
+          },
+          "cell": {
+            "beats": [
+              8,
+              8
+            ]
+          },
+          "onGrid": [
+            0.3,
+            1
+          ],
+          "range": {
+            "semitones": [
+              2,
+              6
+            ]
+          },
+          "density": [
+            3,
+            3
+          ],
+          "returns": {
+            "bars": [
+              2,
+              2
+            ]
+          },
+          "paths": [
+            {
+              "degrees": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ],
+              "beats": [
+                2,
+                0.75,
+                1.25,
+                2,
+                0.75,
+                1.25
+              ],
+              "holds": [
+                1.9,
+                0.6,
+                1.2,
+                1.9,
+                0.6,
+                1.2
+              ],
+              "accents": [
+                1,
+                0.85,
+                0.9,
+                1,
+                0.85,
+                0.9
+              ]
+            }
+          ]
+        }
+      },
+      "figure": [
+        {
+          "follows": "harmony",
+          "articulation": "struck",
+          "register": "mid",
+          "families": [
+            "keyboard"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMin": 0.08,
+            "holdMax": 0.3,
+            "brightnessMin": 3100,
+            "brightnessMax": 3420
+          },
+          "prefer": {
+            "brightnessMin": 3300
+          },
+          "motif": {
+            "contour": "pedal",
+            "intervals": {
+              "steps": [
+                0,
+                1
+              ],
+              "leaps": [
+                0,
+                1
+              ]
+            },
+            "cell": {
+              "beats": [
+                8,
+                8
+              ]
+            },
+            "onGrid": [
+              0.3,
+              1
+            ],
+            "range": {
+              "semitones": [
+                2,
+                6
+              ]
+            },
+            "density": [
+              3,
+              3
+            ],
+            "returns": {
+              "bars": [
+                2,
+                2
+              ]
+            },
+            "paths": [
+              {
+                "degrees": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2
+                ],
+                "beats": [
+                  2,
+                  0.75,
+                  1.25,
+                  2,
+                  0.75,
+                  1.25
+                ],
+                "holds": [
+                  1.5,
+                  0.5,
+                  1,
+                  1.5,
+                  0.5,
+                  1
+                ],
+                "accents": [
+                  1,
+                  0.8,
+                  0.9,
+                  1,
+                  0.8,
+                  0.9
+                ]
+              }
+            ]
+          },
+          "strength": [
+            0.6,
+            0.75
+          ],
+          "entry": {
+            "beats": [
+              0,
+              0
+            ]
+          },
+          "spacing": {
+            "bars": [
+              2,
+              2
+            ]
+          },
+          "behavior": "ostinato",
+          "voicings": [
+            [
+              0,
+              4,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    "harmony": {
+      "movement": "pedal"
+    },
+    "presence": {
+      "backbeat": "supporting"
+    }
+  },
+  "forbids": [],
+  "weight": 0.5,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "placement": {
+    "roles": [
+      "kick",
+      "backbeat",
+      "offbeat",
+      "bassline",
+      "figure"
+    ],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": [
+      "breaks"
+    ]
+  },
+  "tempo": {
+    "bpm": [
+      104,
+      124
+    ]
+  },
+  "sections": [
+    "main",
+    "drop"
+  ],
+  "provenance": {
+    "pattern": "the rock riff over the break: a heavy, straight break at a rock tempo (the kick on one and three with a push on the a of three, the snare hard on two and four, eighths on a ride-like top, no swing) under a power-chord riff and a bass that doubles it: the root held two beats, stabbed on the and of two, held again, the second degree on the last beat of the second bar",
+    "knowledge": "public knowledge of the genre: the pattern as drummers, producers and tutorials commonly write it; no recording was sampled, transcribed from audio or mined",
+    "note": "The riff and the bass are one figure in two registers (the riff in root-fifth-octave chords, struck, on a driven keyboard voice as the stand-in for a guitar); the kit is a rock drummer's with the break's syncopation only on the a of three. The last note of the second bar leans to the second degree so the riff breathes without a chord change. Big beat's own tempo band is the fast end; this corner is its slow, heavy rock end (104-124).",
+    "corner": "the heavy, straight, slower corner: 104-124, Root high (0.8), Spark high (0.8), no swing, Zephyr mid-dark (0.5)",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for breaks); it leans (0.5) until an audit says it reaches"
+    }
+  }
+}

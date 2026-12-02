@@ -50,6 +50,35 @@
     "mono": false,
     "treat": true,
     "cost": "dear",
+    "knobs": {
+      "brightnessHz": {
+        "unit": "hz",
+        "min": 1080,
+        "default": 2400,
+        "max": 3000,
+        "bird": "zephyr",
+        "sense": 1,
+        "slopeDb": 0.000411
+      },
+      "width": {
+        "unit": "ratio",
+        "min": 0.85,
+        "default": 1,
+        "max": 1.6,
+        "bird": "gleam",
+        "sense": 1,
+        "slopeDb": -0.148
+      },
+      "wear": {
+        "unit": "ratio",
+        "min": 0.25,
+        "default": 1,
+        "max": 2,
+        "bird": "veil",
+        "sense": 1,
+        "slopeDb": -0.0392
+      }
+    },
     "timbres": {
       "wavePad": {
         "family": "sustained",
@@ -58,7 +87,12 @@
         "brightnessHz": 2200,
         "loudnessDb": -11,
         "source": "synth",
-        "band": { "hz": 2800, "db": -6, "q": 0.9, "levelDb": -1.5 }
+        "band": {
+          "hz": 2800,
+          "db": -6,
+          "q": 0.9,
+          "levelDb": -1.5
+        }
       }
     },
     "dispatches": [],

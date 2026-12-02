@@ -191,7 +191,9 @@ function fmKey(row: SoundRow, ctx: BaseAudioContext, out: VoiceOut, time: number
     pan.connect(c.hp);
   }
 
-  if (S.tine) {
+  // (a tine whose modulator would stand at or past half the context's rate is not built: an oscillator asked past that is
+  // held on it, and the pair would ring a clang of another pitch; no row a part admits today plays a key that high)
+  if (S.tine && hz * S.tine.ratio < ctx.sampleRate / 2) {
     // The tine: one operator pair, high and inharmonic, three hundredths of a
     // second long and in the middle. It is mono on purpose, because a hammer
     // is one place and a string is two.

@@ -31,7 +31,7 @@ import { makeStore } from './store.ts';
 import type { MachineStore } from './store.ts';
 import { SHEET } from './look.ts';
 import { note } from '../ledger.ts';
-import { deskFor } from './desk.ts';
+import { keepDesk } from './keep.ts';
 import { armLive } from '@deep-house/engine/device';
 import type { Control } from '../control.ts';
 
@@ -79,6 +79,8 @@ export function openMachineView(control: Control, exit?: () => void): MachineVie
   const homeBefore = stage ? stage.nextSibling : null;
 
   const store = makeStore(control);
+  // the desk kept and followed from now on, with the view up or not (`keep.ts`)
+  keepDesk(control);
   // The desk is up (PLAN-DESK D1b): a voice builds at nought a layer its row
   // leaves out (the strings' breath), so a hand bringing it in is heard on the
   // chord that is sounding. Away from the view nothing is built for it.
@@ -95,11 +97,10 @@ export function openMachineView(control: Control, exit?: () => void): MachineVie
     // The taps come out first, before a single box goes: a tap outliving the
     // thing that made it is the one fault round K6 found in its own gates.
     store.close();
-    // What was set in the view goes with it: the set plays on clean, and the
-    // master at the room.
-    deskFor(control).release();
+    // What was set in the view stays (round machine-midi, his word 11-14): the
+    // desk is the listener's until RESET, and `keep.ts` follows the set with
+    // the view closed. Only the live layers the desk builds for a hand go.
     armLive(false);
-    control.resetSources();
     // The ring goes home before React unmounts the panel it is standing in,
     // or React would take the sigil away with the panel.
     if (stage && homeParent && stage.parentNode !== homeParent) {

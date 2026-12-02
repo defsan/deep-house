@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "callSlide",
+  "revision": 1,
+  "topology": "fm-growl",
+  "parameters": {
+    "trim": 0.49,
+    "attack": 0.04,
+    "decay": 0.25,
+    "sustain": 0.7,
+    "release": 0.22,
+    "ratio": 1,
+    "index": [
+      0.8,
+      0.6
+    ],
+    "indexPeak": 1.6,
+    "indexTime": 0.2,
+    "wobbleHz": 5.2,
+    "wobbleDepth": 0.05,
+    "pitchDropCents": 0.01,
+    "pitchTime": 0.06,
+    "bendCents": 0,
+    "bendTime": 0,
+    "drive": 8,
+    "vowelFrom": [
+      430,
+      1500
+    ],
+    "vowelTo": [
+      430,
+      1500
+    ],
+    "vowelTime": 0.32,
+    "formantQ": 5,
+    "formantMix": 0.7,
+    "combMs": 7.5,
+    "combFeedback": 0.3,
+    "combMix": 0.12,
+    "noise": 0.3,
+    "noiseHz": 1600,
+    "noiseTime": 0.08,
+    "lpHz": 4200,
+    "hpHz": 250,
+    "edgeOpen": 1.6,
+    "detuneCents": 6,
+    "spread": 0.25,
+    "reverb": 0.42,
+    "delay": 0.22
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "keys",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {},
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "fm-growl.ts",
+    "note": "A high sliding call for the broken places, forked from the low formant call and fitted against a big beat hook: a near-pure note that scoops into its pitch and falls off its end, a soft mouth over it.",
+    "notes": {
+      "timbres": "none declared: a sketch row, held at nought (AWAITING) until his pick admits it"
+    }
+  }
+}

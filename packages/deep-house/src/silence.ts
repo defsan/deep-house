@@ -9,27 +9,58 @@
 // harmony is being given the room (`src/hats.ts`). Nothing was left.
 //
 // The rule is a last word on the plan's events, after every pass that takes
-// notes away: a run of two bars or more in which nothing sounds — no onset and
+// notes away: a run of two bars or more (one at a breakdown's first bar) in which nothing but the glue sounds — no onset and
 // nothing held over — anywhere past the intro's first phrase and before the
 // outro's last eight bars, takes the theme's own bed: the pad chords the theme
 // plays at the same point of its progression, copied from the nearest bar that
 // has them (before, else after) and moved in time, or, with no pad anywhere in
 // the theme, its keys, else its bass. Nothing is drawn, so no die moves.
+//
+// **A breakdown never opens on nothing** (round trance-break-gap, his ear 11-12 on the Trance tile's seed 1 at t=78:
+// *"there is couple of second gap of no sound at all"*). Two holes let that breakdown open on 3.4 s of the falling
+// sweep alone: the glue's noises (the sweep, a riser, a vinyl bed: the `fx` layer) counted as a bar sounding, so the
+// sweep's two bars hid the gap and the bed came in after it; and a run had to be two bars long. So the glue alone is
+// no sound here (a seam's noise is a gesture over the music, never the music), and at a breakdown's first bar one
+// silent bar is a gap (the seam's fall lands on the bed, never into silence); everywhere else one bar alone is still
+// a breath. Every place, every front: the rule reads the events and the sections, no place and no seed.
+//
+// **A noise a technique scores is the music, never the glue** (round sea-held-note, the nightly of 11-13). The sea is
+// noise in the fx layer: its swell, its spray, its backwash and its undertow are the theme's foreground, and the
+// trough between two waves is the sea's own breath (`src/surf.ts`). Read as the glue, a breakdown's first bar under a
+// rising swell looked bare, and the bed a whole loop away carried the sea's bass into it from the bar's downbeat: on a
+// beat line and on no undertow, where the sea never puts one (WAVES seed 6, theme 3). So an fx event that carries the
+// part and the role its technique gave it (the sea's waves, a conversation's weather) sounds to the gap rule as any
+// note does; the glue (the sweeps, the risers, the crashes, a bed the fx palette drew) carries neither and stays no
+// sound, so a seam's gesture still never hides a gap.
 
 import { BY_NAME } from '@deep-house/engine/voices';
 
 /** The shortest silent run that is a gap and not a rest. */
 export const SILENT_RUN_BARS = 2;
+/** ...and at a breakdown's first bar, where the seam falls: one bar of nothing is a gap. */
+export const BREAKDOWN_OPEN_BARS = 1;
+/**
+ * What a breakdown's first bar must hold to carry the seam: a note started in its first half (`OPEN_ONSET_SHARE` of
+ * the bar), or one held (its release counted) past its first beat (`OPEN_HELD_SHARE`): the groove's last tail fading
+ * in the downbeat's first tenth of a second is not the front's tail, and leaves the bar to the sweep.
+ */
+export const OPEN_ONSET_SHARE = 0.5;
+export const OPEN_HELD_SHARE = 0.25;
+/** The glue's layer (the sweeps, the risers, a vinyl bed): a noise alone is no sound to the gap rule. */
+export const GLUE_LAYER = 'fx';
+/** The glue: an fx event no technique scored (a technique's own noise carries its part and its role, and is the music). */
+export const isGlue = (e: { layer: string; part?: unknown; role?: unknown }): boolean => e.layer === GLUE_LAYER && !(e.part && e.role);
 /** The layers that can carry a gap, in the order they are asked. */
 export const BED_LAYERS: readonly string[] = ['pad', 'keys', 'bass'];
 
 interface Ev { layer: string; bar?: number | null; t: number; p: { dur?: number; release?: number; [k: string]: any }; [k: string]: any }
 interface Section { kind: string; startBar: number; bars: number; phrases: Array<{ startBar: number }> }
 
-/** Which bars of a theme sound at all: an onset in the bar, or a note held into it. */
-export function soundingBars(events: readonly Ev[], bars: number, barSeconds: number): boolean[] {
+/** Which bars of a theme sound at all: an onset in the bar, or a note held into it (`glue` false: the glue's noises aside, `isGlue`). */
+export function soundingBars(events: readonly Ev[], bars: number, barSeconds: number, glue = true): boolean[] {
   const on = new Array<boolean>(bars).fill(false);
   for (const e of events) {
+    if (!glue && isGlue(e)) continue;
     const end = e.t + Math.max(e.p.dur ?? 0, 0) + Math.max(e.p.release ?? 0, 0);
     const a = Math.max(0, Math.floor(e.t / barSeconds + 1e-9));
     const b = Math.min(bars - 1, Math.ceil(end / barSeconds - 1e-9) - 1);
@@ -47,16 +78,28 @@ export function gapWindow(sections: readonly Section[], bars: number): [number, 
   return [from, to];
 }
 
+/** A breakdown's first bar the glue alone carries: no note starts in its first half, none rings past its first beat. */
+export function bareOpening(events: readonly Ev[], bar: number, barSeconds: number): boolean {
+  const a = bar * barSeconds;
+  for (const e of events) {
+    if (isGlue(e)) continue;
+    if (e.t >= a - 1e-6 ? e.t < a + OPEN_ONSET_SHARE * barSeconds : e.t + Math.max(e.p.dur ?? 0, 0) + Math.max(e.p.release ?? 0, 0) > a + OPEN_HELD_SHARE * barSeconds) return false;
+  }
+  return true;
+}
+
 /** The silent runs of a theme inside its window, as [first bar, bars]. */
 export function silentRuns(events: readonly Ev[], sections: readonly Section[], bars: number, barSeconds: number): Array<[number, number]> {
-  const on = soundingBars(events, bars, barSeconds);
+  const on = soundingBars(events, bars, barSeconds, false);
   const [from, to] = gapWindow(sections, bars);
+  const opens = new Set(sections.filter((s) => s.kind === 'breakdown').map((s) => s.startBar));
+  for (const b of opens) if (b < bars && on[b] && bareOpening(events, b, barSeconds)) on[b] = false;
   const runs: Array<[number, number]> = [];
   for (let b = from; b < to; b++) {
     if (on[b]) continue;
     let e = b;
     while (e + 1 < to && !on[e + 1]) e++;
-    if (e - b + 1 >= SILENT_RUN_BARS) runs.push([b, e - b + 1]);
+    if (e - b + 1 >= (opens.has(b) ? BREAKDOWN_OPEN_BARS : SILENT_RUN_BARS)) runs.push([b, e - b + 1]);
     b = e;
   }
   return runs;

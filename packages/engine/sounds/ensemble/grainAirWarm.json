@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "grainAirWarm",
+  "revision": 1,
+  "topology": "grain-cloud",
+  "parameters": {
+    "sourceSeconds": 1,
+    "sourceHz": 110,
+    "sourcePartials": 64,
+    "sourceStretch": 0.0022,
+    "sourceTilt": 0.8,
+    "every": 0.02,
+    "grainSeconds": 0.12,
+    "grainLevel": 0.3,
+    "timeSpread": 0.8,
+    "rateSpread": 0.012,
+    "tiltHz": 6000,
+    "spread": 0.85,
+    "scanRate": 0.35,
+    "chord": [
+      0
+    ],
+    "attack": 0.4,
+    "release": 0.9,
+    "horizon": 24,
+    "trim": 3.02
+  },
+  "descriptor": {
+    "family": "ensemble",
+    "roles": [
+      "sustained"
+    ],
+    "bus": "melodic",
+    "level": "pad",
+    "layer": "pad",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "grainAirWarm": {
+        "family": "sustained",
+        "struck": false,
+        "hold": 0.9,
+        "brightnessHz": 3000,
+        "topHz": 7350,
+        "loudnessDb": -8.4,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "texture.ts",
+    "note": "The airy grain pad, warmer: its partials falling sooner, a lower lid.",
+    "notes": {
+      "timbres": "declared by round bigbeat-grit-voices (11-11) for the broken driving place's own voices (BY_PLACE; no list names it); loudnessDb set from the row alone on a phrase against a house voice of its lane on the same phrase (the saw pad for a held one, the struck organ for a struck one), to be measured by the fit at the merge"
+    }
+  }
+}

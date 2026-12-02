@@ -352,6 +352,10 @@
       #star  { transform: translateZ(17px); }
       #inner { transform: translateZ(17px); }
       #glow  { transform: translateZ(20px); }
+      /* the needle (his word 11-11: *"the scroll bar should be under the bird, as it looks awkward"*): on a sheet of its
+         own at the star's depth, before it, so every bird and its words draw over it; scaled by the two depths'
+         perspective, (1500 - 17) / (1500 - 20), so it stands as long and where it stood on the glow's sheet */
+      #needle { transform: translateZ(17px) scale(1.002027); pointer-events: none; }
       /* the glow (round glow): each bloomed sheet's halo on a sheet of its own under it, blurred by the compositor; its
          depth is its sheet's, and what moves the sheet moves it (ring.ts, "The glow on the compositor") */
       #outerHalo { transform: translateZ(-13px); }
@@ -1218,6 +1222,13 @@
       /* a track's label before its genre: the genre gives way first */
       #library .plPlay .plName { flex: 1 1 auto; min-width: 2.5em; }
       #library .plPlay .plSub { flex: 0 100 auto; min-width: 0; }
+      /* one line, the name first (11-16, the tempo joined the genre): the genre and tempo give their width before the name gives any */
+      :root:not([data-panel-mode="land"]) #library[data-density="compact"]:not([data-narrow]) .plPlay .plName { flex: 0 1 auto; }
+      :root:not([data-panel-mode="land"]) #library[data-density="compact"]:not([data-narrow]) .plPlay .plSub { flex: 1 100000 auto; justify-content: flex-end; }
+      #library .plPlay .plSub { display: flex; align-items: baseline; }
+      #library .plSub .plGenre { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      /* the tempo under the genre, a step quieter: a fact beside the genre, not a second title (11-16) */
+      #library .plSub .plBpm { flex: none; white-space: pre; font-size: 0.82em; opacity: 0.8; }
       /* the tabs fit, with room for a third */
       #library[data-density="compact"] .libTabs { gap: calc(14px * var(--pk, 1)); }
       #library[data-density="compact"] [role="tab"] { letter-spacing: 0.14em; }
@@ -1581,6 +1592,12 @@
                the bloomed group, not a child: the blur is rasterised once and
                kept, and a write here never makes the browser run it again. -->
           <g id="outerLive"></g>
+        </svg>
+
+        <!-- The needle: where the theme is, the line from the band in to its point. Under the star's sheet, so a bird
+             pulled out over the band is drawn over it, never through it. -->
+        <svg class="layer" id="needle" viewBox="0 0 1000 1000" aria-hidden="true">
+          <g id="needleLive"></g>
         </svg>
 
         <!-- The star's own sheet, so the mandala can turn as a composited

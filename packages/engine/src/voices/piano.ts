@@ -61,9 +61,9 @@ import type { VoiceOut } from '../dsp.ts';
 import type { ProgramEvent } from '../program.ts';
 import type { Settings } from '../settings.ts';
 import { pair, rampFrequency } from './treat.ts';
-import { withControls } from './descriptor.ts';
+import { withControls, knobScale } from './descriptor.ts';
 import { offline, MAX_JOBS } from './render-cache.ts';
-import type { Controls, NoteParams, PrepareOptions, VoiceRenderer } from './descriptor.ts';
+import type { Controls, Knobs, NoteParams, PrepareOptions, VoiceRenderer } from './descriptor.ts';
 import { stringNote, feltHammer, damperOf, touchAt, type PianoString } from './piano-string.ts';
 import { patchOf } from './sound.ts';
 import type { SoundRow, Topology } from './sound.ts';
@@ -373,12 +373,22 @@ function stringBuffer(
 
 // What a note's strings are keyed by: the pitch, the velocity to a tenth
 // and the ring to a quarter second.
-function shape(p: NoteParams, P: PianoSettings, controls: Controls) {
+//
+// **The strike's colour** (round bird-glides: the brightness knob, Zephyr's): the string, the felt and the lid of a
+// softer or a harder strike at the note's own level, so the bird moves the piano the way a hand does and never as a
+// filter over it. The colour is the velocity times the knob's factor (exactly the velocity where no knob is set), and
+// it is what the strings are keyed by: to a tenth as ever at the default, to a twentieth where a bird moved it, so a
+// small pull is a step of the string and not only of the lid. A colour may stand past the hardest strike (to
+// `COLOUR_MOST`): the string's reach and the lid follow the same curves on, so the bird's bright side has somewhere to go.
+const COLOUR_MOST = 1.6;
+function shape(p: NoteParams, P: PianoSettings, controls: Controls, knobs?: Knobs) {
   const dur = Math.max(0.15, p.dur ?? 0.6);
   const vel = Math.max(0.05, Math.min(1, p.vel ?? 0.7));
   const ring = withControls(p, controls).ring;
   const life = Math.min(P.decaySlow, dur + (ring ?? P.ring));
-  return { vel, life, velQ: Math.round(vel * 10) / 10, lifeQ: Math.round(life * 4) / 4 };
+  const k = knobScale(p, knobs, 'brightnessHz');
+  const colour = Math.max(0.05, Math.min(COLOUR_MOST, vel * k));
+  return { vel, colour, life, velQ: k === 1 ? Math.round(colour * 10) / 10 : Math.round(colour * 20) / 20, lifeQ: Math.round(life * 4) / 4 };
 }
 
 // What a live prewarm is allowed to ask for, as a share of the budget. A whole
@@ -439,7 +449,7 @@ export function preparePiano(
   for (const ev of inOrder) {
     if (ev.t < from) continue;
     const P = noteOf(settings, ev);
-    const { velQ, lifeQ } = shape(ev.p, P, controlsOf(ev));
+    const { velQ, lifeQ } = shape(ev.p, P, controlsOf(ev), rowOfEvent(ev).descriptor.knobs);
     const k = pianoStringKey(ev.p.midi, velQ, lifeQ, P);
     if (seen.has(k)) continue;
     // What this string will cost, from the same arithmetic renderStrings uses.
@@ -622,7 +632,7 @@ function holdWindow(ctx: BaseAudioContext, id: object, inOrder: ProgramEvent[], 
   for (const ev of inOrder) {
     if (ev.t < from) continue;
     const P = noteOf(settings, ev);
-    const { velQ, lifeQ } = shape(ev.p, P, controlsOf(ev));
+    const { velQ, lifeQ } = shape(ev.p, P, controlsOf(ev), rowOfEvent(ev).descriptor.knobs);
     const key = pianoStringKey(ev.p.midi, velQ, lifeQ, P);
     if (!inWindow.has(key)) continue;
     h.notes.set(ev.p, key);
@@ -675,11 +685,11 @@ function letGo(ctx: BaseAudioContext, h: Holder, p: NoteParams): boolean {
   return false;
 }
 
-function piano(room: PianoSettings, controls: Controls, ctx: BaseAudioContext, out: VoiceOut, time: number, p: NoteParams = {}): number {
+function piano(room: PianoSettings, controls: Controls, knobs: Knobs | undefined, ctx: BaseAudioContext, out: VoiceOut, time: number, p: NoteParams = {}): number {
   time = startTime(ctx, time); // never in the past: a step if it is
   const P = pianoNoteSettings(p, room, controls);
   const hz = midiToHz(p.midi);
-  const { vel, life, velQ, lifeQ } = shape(p, P, controls);
+  const { vel, colour, life, velQ, lifeQ } = shape(p, P, controls, knobs);
   const peak = vel * vel * (p.gain ?? 1); // velocity to level, not just to tone
 
   // How long the string is left to ring. A piano note outlives its own bar,
@@ -730,7 +740,8 @@ function piano(room: PianoSettings, controls: Controls, ctx: BaseAudioContext, o
   lp.channelCountMode = 'explicit';
   lp.type = 'lowpass';
   lp.Q.value = 0.7;
-  const bright = Math.min(15000, P.brightMin + (P.brightMax - P.brightMin) * Math.pow(vel, 1.4));
+  // (round bird-glides) ...the strike's colour, which is the velocity unless a bird moved it (`shape`)
+  const bright = Math.min(15000, P.brightMin + (P.brightMax - P.brightMin) * Math.pow(colour, 1.4));
   const lpMul = pair(p.lpMul);
   rampFrequency(lp.frequency, bright * lpMul[0], bright * lpMul[1], time, end);
 
@@ -746,7 +757,9 @@ function piano(room: PianoSettings, controls: Controls, ctx: BaseAudioContext, o
   // the part sums in the middle.
   // (round voice-homes) the note's seat where the stage wrote one (`p.seat`, the keyboard's: its pitch about its part's
   // middle over a phrase, wider where the part is sparse), else about middle C's G as before the stage
-  const seat = typeof p.seat === 'number' ? Math.max(-1, Math.min(1, p.seat)) : Math.max(-1, Math.min(1, ((p.midi - 67) / 14) * P.spread));
+  // (round bird-glides) ...times the width knob (Gleam's): the keyboard stood closer or wider, about its own middle
+  const kWidth = knobScale(p, knobs, 'width');
+  const seat = typeof p.seat === 'number' ? Math.max(-1, Math.min(1, p.seat * kWidth)) : Math.max(-1, Math.min(1, ((p.midi - 67) / 14) * P.spread * kWidth));
   const pan = panner(ctx, seat);
 
   lp.connect(hp);
@@ -762,7 +775,8 @@ function piano(room: PianoSettings, controls: Controls, ctx: BaseAudioContext, o
   } else pan.connect(g);
 
   // The hammer: the string's felt.
-  feltHammer(ctx, lp, time, hz, vel, P.hammerLevel, P.string.felt, touchAt(P.string, vel));
+  // (round bird-glides) ...of the colour's felt
+  feltHammer(ctx, lp, time, hz, vel, P.hammerLevel, P.string.felt, touchAt(P.string, colour), colour);
 
   // The strings: two per note a few cents apart, six stretched partials each,
   // every partial on its own decay — rendered once per pitch, velocity tenth
@@ -776,7 +790,7 @@ function piano(room: PianoSettings, controls: Controls, ctx: BaseAudioContext, o
     src.start(time);
     src.stop(time + a + lifeQ + damper + MIN_RELEASE + 0.02);
   } else {
-    stringNote(ctx, lp, time, hz, vel, life, P.attack, P, P.string);
+    stringNote(ctx, lp, time, hz, colour, life, P.attack, P, P.string);
   }
 
   // The hall is the instrument here as much as the strings are: the dry note
@@ -806,6 +820,6 @@ export const PIANO: Topology = {
   prepare: preparePiano,
   render: (row): VoiceRenderer => {
     const controls = row.descriptor.controls ?? {};
-    return (ctx, out, time, p = {}, settings) => piano(withString(patchOf(settings, row, PARAMETERS), row), controls, ctx, out, time, p);
+    return (ctx, out, time, p = {}, settings) => piano(withString(patchOf(settings, row, PARAMETERS), row), controls, row.descriptor.knobs, ctx, out, time, p);
   },
 };

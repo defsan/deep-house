@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/dusty-slow-breaks",
+  "revision": 1,
+  "name": "The dusty slow break",
+  "scope": "track",
+  "applies": null,
+  "origin": "listener",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 2,
+          "steps": [
+            0,
+            7,
+            10,
+            16,
+            23,
+            25
+          ],
+          "accents": [
+            1,
+            0.7,
+            0.85,
+            1,
+            0.7,
+            0.6
+          ],
+          "families": [
+            "drum"
+          ]
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 2,
+          "steps": [
+            4,
+            12,
+            15,
+            20,
+            28,
+            30
+          ],
+          "accents": [
+            1,
+            1,
+            0.3,
+            1,
+            1,
+            0.35
+          ],
+          "families": [
+            "drum"
+          ],
+          "properties": {
+            "struck": true,
+            "brightnessMin": 1500,
+            "brightnessMax": 2600
+          },
+          "prefer": {
+            "brightnessMax": 2000
+          },
+          "feel": {
+            "swing": 0.5,
+            "delay": {
+              "beats": 0.035
+            },
+            "timing": {
+              "beats": 0.01
+            },
+            "dynamics": 0.1
+          }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [
+            2,
+            6,
+            10,
+            14
+          ],
+          "accents": [
+            0.45,
+            0.5,
+            0.45,
+            0.55
+          ],
+          "families": [
+            "noise"
+          ],
+          "properties": {
+            "struck": true,
+            "holdMax": 0.03,
+            "brightnessMin": 5000
+          },
+          "feel": {
+            "swing": 0.6,
+            "delay": {
+              "beats": 0.04
+            },
+            "timing": {
+              "beats": 0.012
+            },
+            "dynamics": 0.15
+          }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "pedal",
+          "intervals": {
+            "steps": [
+              0,
+              1
+            ],
+            "leaps": [
+              0,
+              1
+            ]
+          },
+          "cell": {
+            "beats": [
+              8,
+              8
+            ]
+          },
+          "onGrid": [
+            0.3,
+            1
+          ],
+          "range": {
+            "semitones": [
+              2,
+              6
+            ]
+          },
+          "density": [
+            1.5,
+            1.5
+          ],
+          "returns": {
+            "bars": [
+              2,
+              2
+            ]
+          },
+          "paths": [
+            {
+              "degrees": [
+                0,
+                0,
+                2
+              ],
+              "beats": [
+                2.75,
+                2.75,
+                2.5
+              ],
+              "holds": [
+                2,
+                2,
+                1.5
+              ],
+              "accents": [
+                1,
+                0.85,
+                0.8
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "harmony": {
+      "movement": "pedal"
+    },
+    "presence": {
+      "backbeat": "supporting"
+    }
+  },
+  "forbids": [],
+  "weight": 0.5,
+  "score": {
+    "chef": 0,
+    "likes": 0
+  },
+  "placement": {
+    "roles": [
+      "kick",
+      "backbeat",
+      "offbeat",
+      "bassline"
+    ],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": [
+      "breaks"
+    ]
+  },
+  "tempo": {
+    "bpm": [
+      96,
+      112
+    ]
+  },
+  "sections": [
+    "main",
+    "drop"
+  ],
+  "provenance": {
+    "pattern": "the dusty slow break where the place meets trip hop: a lazy two-bar break (the kick on the one, the a of two and the and of three, the second bar's third kick early on the e of three; the snare on two and four far behind the beat with a ghost into each bar line; the hats on the ands only, swung and late) under a sparse pedal bass of three long notes in two bars, the second degree at the end of the second bar",
+    "knowledge": "public knowledge of the genre: the pattern as drummers, producers and tutorials commonly write it; no recording was sampled, transcribed from audio or mined",
+    "note": "Fewer hits than any other row of the place: the kit's own gaps are the texture (the lid and the room do the dust; Tide and Gleam the birds'). The backbeat is the latest of the place (35 ms at 100 BPM), the hats later still. Where the trip-hop rows (80-100, Ember 0.27) end, this begins (96-112), with a break that still drives.",
+    "corner": "the slow, lazy, dusty corner where the place meets trip hop: 96-112 (Ember 0.40-0.48), Tide wet (0.6), Zephyr dark (0.4), Gleam low, swung hard",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for breaks); it leans (0.5) until an audit says it reaches"
+    }
+  }
+}

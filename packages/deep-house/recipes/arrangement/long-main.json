@@ -8,6 +8,11 @@
   "leastBars": 32,
   "leastSeconds": 45,
   "window": 8,
+  "settle": {
+    "says": "the groove settles first and the breaks spread (round breaks-review, passes 5-6; his ear 11-05 on Drive - Eli's Ignition: 'the first break is pretty close to the beginning of the track and steals the initial groove settling', then on the ring: 'two breaks disproportionately gravitate to the beginning of the track'): a half-break inside a main comes only after `bars` of its full groove and in the main's second half, and leaves `bars` of the groove after it where the section after is no groove (a breakdown, a build, the outro), so two breaks never stand a phrase apart; a main too short for that keeps its run, its change the section after it. Every place.",
+    "bars": 16,
+    "secondHalf": true
+  },
   "chance": 1,
   "leans": {
     "says": "the one lean (src/lean.ts) on the chance a static run develops, about the house's centre: a static run develops unless Loom (the loop, the hypnotic hold) asks to hold it: about one in two still at full Loom",

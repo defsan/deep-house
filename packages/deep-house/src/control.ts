@@ -20,7 +20,7 @@ import { accompanimentFor } from './recipe-request.ts';
 import { developmentFor } from './development.ts';
 import { prepareLimiter, limiterFailure } from '@deep-house/engine/master';
 import { chordAtBar, noteName } from './theory.ts';
-import { REGISTRY, ARRANGEMENT_LAYERS, layersWhere } from '@deep-house/engine/voices';
+import { REGISTRY, ARRANGEMENT_LAYERS, BY_NAME, layersWhere } from '@deep-house/engine/voices';
 import type { MixOptions, PendingLanding, SetTrack, Track } from './mix.ts';
 import type { Descriptor } from '@deep-house/engine/voices/descriptor';
 import type { MixSeam, MixState, MixWait, TransportPoint } from '@deep-house/engine/session';
@@ -34,6 +34,8 @@ import { note, report, addressFlood, aBug } from './ledger.ts';
 import { hatsOfProgram, programFactsOf, keysOfProgram, heldOfProgram, airPlayOf, type AirPlay } from './bird-labels.ts';
 import type { HatsReading, ProgramFacts } from './bird-labels.ts';
 import { cleanSourceMix } from '@deep-house/engine/source-mix';
+import { keptDesk } from './desk-store.ts';
+import { TV_VIEW } from './tv-mode.ts';
 import { ON_WAVE, surfRowOf } from './surf.ts';
 import { exchangesOf } from './moments.ts';
 /** The conversation's parts that ink their lanes (`lanesOf`): its calls, its answers and its hand's marks; the ground's bowl rings under them all. */
@@ -43,6 +45,7 @@ import { sayHello } from './console-hello.ts';
 import { pageBase } from './page-base.ts';
 import { watchSlowdowns, settleSlowdowns, slowSummary, slowdowns } from './slowdown.ts';
 import { readStress, stressRender } from './render-stress.ts';
+import { hearShellRate, shellRate, sayStreamRate, contextRate } from './output-rate.ts';
 import { w, lang } from './words.ts';
 
 /** A set playing, as `createMix` hands one back. */
@@ -115,6 +118,8 @@ export interface Lanes {
 
 /** A plan with its lanes hung off it, which is where they are kept. */
 type LanedTrack = Track & { _lanes?: Lanes };
+/** Whose a stop was (`stop`'s `by`): a hand on the page, the system's player (`remote`), or the system (`system`). */
+export type StoppedBy = 'hand' | 'remote' | 'system';
 
 export function lanesOf(track: LanedTrack | null): Lanes | null {
   if (!track) return null;
@@ -886,8 +891,26 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
    * opens — so a link can say "the drums alone" or "everything but the bed".
    * The private tier only, as `reach=` is; a release build reads neither.
    */
+  /** Whether the strips are the listening link's (`solo=`, `mute=`): the kept desk then neither overwrites nor keeps them. */
+  let mixFromAddress = false;
   let sourceMix: SourceMix | null = (() => {
-    if (typeof __PRIVATE_TOOLS__ === 'undefined' || !__PRIVATE_TOOLS__ || typeof location === 'undefined') return null;
+    // **The listener's own desk, kept** (round machine-midi): the strips the machine view set before a reload or a
+    // crash are on the first set this page builds, from its first note; the rest of the desk is put back by
+    // `machine/keep.ts`. A listening link's desk (below) is the private tier's and wins where it says one.
+    // Only the instruments this tree has, and a level inside the strip's 0-2: a name a later release renamed, or a
+    // spoiled value, is left out here rather than soloing nothing on every link until RESET. The TV's page keeps none
+    // of the phone's (it sounds nothing, and its ring marks nothing: `ring.ts`).
+    const kept = (): SourceMix | null => {
+      const d = TV_VIEW ? null : keptDesk();
+      if (!d) return null;
+      const known = (v: string) => !!BY_NAME[v];
+      const m = { mute: d.mix.mute.filter(known), solo: d.mix.solo.filter(known), dry: d.mix.dry.filter(known) };
+      const gain = Object.fromEntries(Object.entries(d.mix.gain).filter(([v]) => known(v))
+        .map(([v, x]) => [v, +Math.max(0, Math.min(2, x)).toFixed(2)] as const).filter(([, x]) => x !== 1));
+      return m.mute.length || m.solo.length || m.dry.length || Object.keys(gain).length
+        ? { ...m, ...(Object.keys(gain).length ? { gain } : {}) } : null;
+    };
+    if (typeof __PRIVATE_TOOLS__ === 'undefined' || !__PRIVATE_TOOLS__ || typeof location === 'undefined') return kept();
     const names = (raw: string | null): string[] => {
       if (!raw) return [];
       const out = new Set<string>();
@@ -898,7 +921,9 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
       return [...out].sort();
     };
     const solo = names(linkRaw('solo', location.search)), mute = names(linkRaw('mute', location.search));
-    return solo.length || mute.length ? { mute, solo, dry: [] } : null;
+    if (!solo.length && !mute.length) return kept();
+    mixFromAddress = true;
+    return { mute, solo, dry: [] };
   })();
   const defaultSourceMix = cleanSourceMix();
   /**
@@ -953,6 +978,8 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
   };
 
   const listeners = new Set<(r: Readout) => void>();
+  /** Told on each of the mix's own reads while the page is hidden (`watchHidden`), where no frame emits. */
+  const hiddenListeners = new Set<() => void>();
   /**
    * **The TV's transport** (round tv-scene, `tv-view.ts`): set once this transport follows a set the phone plays, so
    * it plans the theme the phone is on and nothing ahead of it, primes no start, and reads every readout through
@@ -1387,11 +1414,25 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
     return 'restored';
   }
 
+  // the rate the page's stream output was born at: the context's when the element first played its stream (WebKit's
+  // stream output keeps the rate it was born at for the life of the page's process; `output-rate.ts`)
+  let streamRate = 0;
+  hearShellRate();
   let slowTick: (() => void) | null = null;
   function ctx(): AudioContext {
     if (!state.ctx) {
       const Ctor = window.AudioContext || window.webkitAudioContext;
-      state.ctx = new Ctor({ latencyHint: LATENCY });
+      // **One rate on the element path** (round one-rate, `output-rate.ts`): the context at the rate of the stream
+      // output it will play through, so WebKit converts nothing between them. A browser that will not take the rate
+      // builds at its own, as before.
+      const rate = OUT === 'element' ? contextRate(streamRate, shellRate()) : undefined;
+      let made: AudioContext | null = null;
+      if (rate) { try { made = new Ctor({ latencyHint: LATENCY, sampleRate: rate }); } catch (e) { made = null; } }
+      state.ctx = made ?? new Ctor({ latencyHint: LATENCY });
+      if (OUT === 'element') {
+        note('transport', 'an audio context was made', { rate: state.ctx.sampleRate, asked: rate ?? 0,
+          stream: streamRate, app: shellRate() });
+      }
       const base = state.ctx.baseLatency || 0;
       state.lookahead = lookaheadFor(base);
       if (state.lookahead > VISIBLE_LOOKAHEAD) {
@@ -1478,6 +1519,7 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
       }
       if (d && keep.srcObject !== d.stream) keep.srcObject = d.stream;
       keep.play().catch(() => {});
+      if (d && !streamRate) { streamRate = d.context.sampleRate; sayStreamRate(streamRate); }
     } else if (keep) {
       keep.pause();
     }
@@ -2289,8 +2331,12 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
     handlersOn = true;
     const set = (name: MediaSessionAction, fn: MediaSessionActionHandler | null) => { try { ms.setActionHandler(name, fn); } catch (e) { /* unsupported */ } };
     set('play', () => start());
-    set('pause', () => stop());
-    set('stop', () => stop());
+    // **A pause from the system's player says so** (his iPhone 11-11, AirPods: a pod out paused the set, the pod back
+    // in played nothing until the app was opened): the lock screen, Control Center, a headset's press and AirPods'
+    // ear detection all arrive here, and the Apple app keeps itself able to play again for a while after one
+    // (AudioSession.swift), where a pause on the ring's own key is let go at once
+    set('pause', () => stop('remote'));
+    set('stop', () => stop('remote'));
     // **No guard** (step 1c, Eugene 09-19: *"no cut guard on next/previous/dice
     // or the lock screen"*). These were refused while a cut was in flight,
     // because a press then landed a theme further off than the hand meant; the
@@ -2449,6 +2495,10 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
       const r = readout();
       if (r) media(r);
       if (now - savedAt > 5000) remember();
+      // and what follows the set with no frame to follow it from: the kept desk (`machine/keep.ts`), never the ring
+      for (const fn of hiddenListeners) {
+        try { fn(); } catch (err) { console.error(err); report('page', 'a listener to the hidden set threw', err); }
+      }
     });
   }
 
@@ -2535,16 +2585,18 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
 
   /**
    * **Whose stop it was** (the review of 10-21, F5): `system` where the element was paused under the set (WebKit, for
-   * a call or a lost output) or the app asked (its shell's `act`), a hand's otherwise. The Apple app reads it: an
-   * interruption never resumes a hand's pause.
+   * a call or a lost output) or the app asked (its shell's `act`), `remote` where the system's player asked (the
+   * media session's pause: the lock screen, a headset, AirPods' ear detection), a hand's on the page otherwise. The
+   * Apple app reads it: an interruption never resumes a hand's or a remote pause, and after a remote one the app
+   * stays able to take the system's play for a while (AudioSession.swift).
    */
-  let stoppedBy: 'hand' | 'system' = 'hand';
+  let stoppedBy: StoppedBy = 'hand';
   /** Nexts pressed while stopped past the journal's end (`skip`): the seed and the theme they stepped from. */
   let stoppedSteps: { seed: string; from: number } | null = null;
   /** The pause left the record playing alone past its own seam (`stop`): a play picks it up alone. */
   let pausedPastSeam = false;
   function stop(by?: unknown) {
-    stoppedBy = by === 'system' ? 'system' : 'hand';
+    stoppedBy = by === 'system' || by === 'remote' ? by : 'hand';
     cancelStartup();
     // a sound check or a revival under way is over (`checkSound`)
     hearGen += 1;
@@ -2990,6 +3042,10 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
     get sourceMix(): SourceMix { return sourceMix ?? defaultSourceMix; },
     /** Is a mixer in the set at all? Only once a control has moved off clean. */
     get sourceMixOn(): boolean { return sourceMix !== null; },
+    /** The strips came from the address (a listening link's `solo=`/`mute=`, the private tier's), and the link wins over the kept desk. */
+    get mixFromAddress(): boolean { return mixFromAddress; },
+    /** The strips are the listener's from here on (RESET, a scene recalled): the desk keeps them again. */
+    releaseAddressMix(): void { mixFromAddress = false; },
     /**
      * The machine view's mute, solo, dry and volume. **Clean is nothing at
      * all**: until a control moves away from unity no mixer is installed on any
@@ -3053,6 +3109,15 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
       if (r) fn(r);
       return () => listeners.delete(fn);
     },
+    /**
+     * **Be told while the page is hidden** (the 11-18 review): four times a second, off the mix's own tick, after the
+     * set has been read (`watchHidden`). `subscribe` is fed by the frames, and a locked phone or a background tab
+     * draws none; this is for the light work that must still follow the set then (the kept desk), never a drawing.
+     */
+    whileHidden(fn: () => void): () => void {
+      hiddenListeners.add(fn);
+      return () => hiddenListeners.delete(fn);
+    },
 
     emit,
     readout,
@@ -3069,8 +3134,8 @@ export function createControl({ seed = 1, preset = 'auto', minutes = null }: Con
     // A set still starting is one the face already draws as playing (K42), so
     // a second press on the key that says pause is a pause, not a restart.
     toggle() { return state.mix || state.starting ? stop() : start(); },
-    /** Whose the last stop was: `system` (the element paused under the set, or the app's shell) or `hand`. */
-    get stoppedBy(): 'hand' | 'system' { return stoppedBy; },
+    /** Whose the last stop was: `system` (the element paused under the set, or the app's shell), `remote` (the system's player) or `hand`. */
+    get stoppedBy(): StoppedBy { return stoppedBy; },
 
     // A seed asked for by name. Where its set begins is part of the ask and
     // defaults to the beginning of it — theme one, bar one — so a seed written

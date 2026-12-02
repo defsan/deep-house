@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "kind": "recipe",
+  "id": "bigbeat/funk-break-chopped",
+  "revision": 1,
+  "name": "The chopped funk break",
+  "scope": "track",
+  "applies": null,
+  "origin": "listener",
+  "interpreter": "v2.25",
+  "birds": {},
+  "wants": {
+    "rhythm": {
+      "kick": [
+        {
+          "bars": 2,
+          "steps": [0, 3, 10, 16, 19, 22, 26, 29],
+          "accents": [1, 0.55, 0.9, 1, 0.55, 0.8, 0.9, 0.6],
+          "families": ["drum"]
+        }
+      ],
+      "backbeat": [
+        {
+          "bars": 2,
+          "steps": [4, 7, 9, 12, 15, 20, 23, 25, 27, 28, 30],
+          "accents": [1, 0.3, 0.3, 1, 0.35, 1, 0.3, 0.35, 0.3, 1, 0.5],
+          "families": ["drum"],
+          "properties": { "struck": true, "brightnessMin": 1500, "brightnessMax": 2600 },
+          "prefer": { "brightnessMax": 2000 },
+          "feel": { "swing": 0.5, "delay": { "beats": 0.015 }, "timing": { "beats": 0.006 }, "dynamics": 0.1 }
+        }
+      ],
+      "offbeat": [
+        {
+          "bars": 1,
+          "steps": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+          "accents": [0.55, 0.25, 0.4, 0.25, 0.55, 0.25, 0.4, 0.25, 0.55, 0.25, 0.4, 0.25, 0.55, 0.25, 0.4, 0.3],
+          "families": ["noise"],
+          "properties": { "struck": true, "holdMax": 0.02, "brightnessMin": 6000 },
+          "prefer": { "brightnessMin": 7500 },
+          "feel": { "swing": 0.58, "delay": { "beats": 0.02 }, "timing": { "beats": 0.008 }, "dynamics": 0.15 }
+        },
+        {
+          "bars": 2,
+          "steps": [14, 30],
+          "accents": [0.6, 0.7],
+          "families": ["noise"],
+          "properties": { "struck": true, "holdMin": 0.015, "brightnessMin": 5000 }
+        }
+      ]
+    },
+    "figures": {
+      "bassline": {
+        "follows": "harmony",
+        "articulation": "legato",
+        "motif": {
+          "contour": "pedal",
+          "intervals": { "steps": [0, 0.4], "leaps": [0.2, 0.8] },
+          "cell": { "beats": [4, 4] },
+          "onGrid": [0.4, 1],
+          "range": { "semitones": [5, 10] },
+          "density": [5, 5],
+          "returns": { "bars": [1, 1] },
+          "paths": [
+            { "degrees": [0, 0, 4, 0, -1], "beats": [0.75, 1.75, 0.5, 0.5, 0.5], "holds": [0.5, 0.75, 0.25, 0.25, 0.4], "accents": [1, 0.8, 0.85, 0.9, 0.7] }
+          ]
+        }
+      }
+    },
+    "harmony": { "movement": "pedal" },
+    "presence": { "backbeat": "supporting" }
+  },
+  "forbids": [],
+  "weight": 0.5,
+  "score": { "chef": 0, "likes": 0 },
+  "placement": {
+    "roles": ["kick", "backbeat", "offbeat", "bassline"],
+    "grammar": "house-phrases-1",
+    "beatsPerBar": 4,
+    "drums": true,
+    "kits": ["breaks"]
+  },
+  "tempo": { "bpm": [108, 130] },
+  "sections": ["main", "drop"],
+  "provenance": {
+    "pattern": "the chopped funk break: the drummer's two-bar figure every breaks producer chops, the kick on the one with a push on the a of one and the and of three, the snare on two and four with the ghost sixteenths of a funk drummer under it, the second bar re-cut so its snare lands on the a of three before the four, swung sixteenth hats with an open hat closing each bar; the bass a one-bar funk figure, the root held then the fifth popped and a slide back",
+    "knowledge": "public knowledge of the genre: the pattern as drummers, producers and tutorials commonly write it; no recording was sampled, transcribed from audio or mined",
+    "note": "Two bars on the theme clock. The kick: the one, the a of one (light), the and of three; the second bar the one, the a of one, the and of two, the and of three and a light a of three (the chop). The snare: two and four with ghosts on the a of one, the e of three and the a of four; the second bar's chop moves a full hit to the e of four (step 28) with a half-weight snare on the and of four. Sixteenth hats swung 0.58 with the eighths over the sixteenths, an open hat on the and of four of each bar, the second louder. The bass is a funk figure in one bar: the root short on the one, the root held through two, the fifth popped on the and of three, the root, the seventh below as a slide back into the bar line. Lower-level than the house's ghosts so the chop reads as rhythm, not noise.",
+    "corner": "the funk-break root of the place, from the slow end (108) to the key (130): laid back (Tide 0.5), mid-bright (Zephyr 0.55); the row the acid, filtered-loop and rock-riff rows are chopped from",
+    "standing": {
+      "reaches": false,
+      "eventRateZ": null,
+      "syncopationZ": null,
+      "rule": "not audited against a genre rule target (none written for breaks); it leans (0.5) until an audit says it reaches"
+    }
+  }
+}

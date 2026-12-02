@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "sawEnsemble",
+  "revision": 1,
+  "topology": "strings",
+  "parameters": {
+    "voices": 12,
+    "detuneCents": 35,
+    "octaveLevel": 0.3,
+    "voiceLevel": 0.22,
+    "attack": 0.35,
+    "swellAttack": 0.55,
+    "decay": 1.5,
+    "sustain": 0.85,
+    "swellSustain": 0.32,
+    "release": 0.8,
+    "cutoffHz": 4000,
+    "q": 0.7,
+    "hpHz": 70,
+    "chorus": [
+      [
+        5,
+        2.2,
+        -1
+      ],
+      [
+        7,
+        1.3,
+        1
+      ],
+      [
+        3,
+        3.1,
+        0
+      ],
+      [
+        9,
+        0.7,
+        0.5
+      ]
+    ],
+    "ensembleDry": 0.4,
+    "ensembleWet": 0.8,
+    "vibratoHz": 2.2,
+    "vibratoCents": 10,
+    "vibratoHold": 0.1,
+    "vibratoRise": 0.6,
+    "spread": 1.0,
+    "breath": {
+      "level": 0.06,
+      "loHz": 5000,
+      "hiHz": 12000
+    },
+    "shape": {
+      "attack": "attack",
+      "sustain": "sustain",
+      "opens": false
+    }
+  },
+  "descriptor": {
+    "family": "ensemble",
+    "roles": [
+      "sustained"
+    ],
+    "bus": "melodic",
+    "level": "pad",
+    "layer": "pad",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "sawEnsemble": {
+        "family": "sustained",
+        "struck": false,
+        "hold": 0.9,
+        "brightnessHz": 2500,
+        "topHz": 6850,
+        "loudnessDb": -4.2,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "strings.ts",
+    "note": "A bright, wide saw ensemble for the broken places' held layer, forked from the strings and fitted against a big beat breakdown pad's time-varying spectrum: seven saws a note, open to 6 kHz, an ensemble whose lines wander at about two hertz (the record's partials swing some twenty cents at 2.2 Hz) and a breath of air over it.",
+    "notes": {
+      "timbres": "declared by round bigbeat-grit-voices (11-11) for the broken driving place's own voices (BY_PLACE; no list names it); loudnessDb set from the row alone on a phrase against a house voice of its lane on the same phrase (the saw pad for a held one, the struck organ for a struck one), to be measured by the fit at the merge"
+    }
+  }
+}

@@ -135,6 +135,8 @@ export interface ProducerInput {
   row: ProducerRow;
   seed: string;
   spell: Readonly<Record<string, number>>;
+  /** the spell as it plays where Root climbs past the dice's hold (round root-hold-form): the gestures' tone reads it, their choice `spell` */
+  played?: Readonly<Record<string, number>>;
   sections: ReadonlyArray<{ kind: string; startBar: number; bars: number }>;
   bars: number;
   /** the first drop's bar: the row's positions are counted from it */
@@ -816,6 +818,8 @@ export function arrange(I: ProducerInput): { row: PassageRow; phrases: PhrasePla
     const leanG = (g: GestureRow) => GB.birds.reduce((x, bird) => x * leanBy(g.birds?.[bird] ?? 0, I.spell[bird], 1, GB.centre[bird] ?? 0.5), 1);
     // the gestures' sound by the birds, about the fast place's own (none at the tile)
     const SH = gestureSound(I.spell as unknown as Record<string, number>, GB.centre);
+    // (the tone, the spell as it plays: round root-hold-form)
+    const SHp = I.played ? gestureSound(I.played, GB.centre) : SH;
     const C = GESTURES.choice;
     // a roll's last played beat (the four sixteenths before the stop) climbing evenly from its first hit's level to the
     // peak's (`X` a whole hit), the beats before it as the row writes them
@@ -883,12 +887,12 @@ export function arrange(I: ProducerInput): { row: PassageRow; phrases: PhrasePla
       const leadLane = leadOf(g), liftLane = g.lift?.lanes.find((l) => l !== leadLane && kit.has(l)) ?? null;
       const lanes = { ...Object.fromEntries(Object.entries(g.lanes ?? {}).map(([k, v]) => [k, peaked(g.id, patternFor(v, beats, stopStep - startStep), 0)])),
         ...(g.lift && liftLane && !g.lanes?.[liftLane] ? { [liftLane]: peaked(g.id, densified(patternFor(g.lift.pattern, 4, stopStep), dense), 0) } : {}) };
-      const stroke = land === 'stroke' ? glueSoundOf(SH, g.id, 'stroke') : undefined;
+      const stroke = land === 'stroke' ? glueSoundOf(SHp, g.id, 'stroke') : undefined;
       builds.push({ line: rel(q), kind: g.id, name: g.name, beats, stop, land, into: A.into,
         ...(g.lead ? { lead: { lanes: [...g.lead.lanes], pattern: peaked(g.id, densified(patternFor(g.lead.pattern, beats, beats * 4), dense), stop) } } : {}),
         ...(Object.keys(lanes).length ? { lanes } : {}),
         rest: (g.rest ?? []).filter((l) => g.silence || !GB.keep.includes(l)), bass: g.bass === 'stop' ? 'stop' : 'window', ...(g.silence ? { silence: true } : {}),
-        ...(g.fx?.hpHz ? { hpHz: Math.round(g.fx.hpHz * 2 ** soundFor(SH, 'whoosh.hp', g.id)) } : {}), ...(stroke ? { stroke } : {}), label,
+        ...(g.fx?.hpHz ? { hpHz: Math.round(g.fx.hpHz * 2 ** soundFor(SHp, 'whoosh.hp', g.id)) } : {}), ...(stroke ? { stroke } : {}), label,
         // the field cut through the stop (a full stop's whole window), back on the line, or on its second beat where the
         // kick or the kick and the bass land alone: the drums lead, the field never builds over their silence
         ...(cutFrom !== 'line' || landBeat ? { cut: { db: g.field?.cutDb ?? GB.stopDb, from: cutFrom, to: landBeat ? 'beat' as const : 'line' as const, edgeS: GB.edgeS } } : {}) });
@@ -898,7 +902,7 @@ export function arrange(I: ProducerInput): { row: PassageRow; phrases: PhrasePla
       if (!g.silence && (g.fx?.riserGain || A.into === 'return') && fx.some((f) => f.kind === 'riser') && !fx.some((f) => f.kind === 'riser' && sixteenthsOf(f.at) + 4 * (f.beats ?? 0) === rel(q) * 16)
         && (g.fx?.riserGain || riserAt(q))) {
         const a16 = twoBar ? (q - 2) * 16 : (q - 1) * 16 + startStep;
-        const sound = glueSoundOf(SH, g.id, 'riser');
+        const sound = glueSoundOf(SHp, g.id, 'riser');
         fx.push({ at: posAt(a16), kind: 'riser', beats: (q * 16 - a16) / 4, send: 'riser', label: `the riser under the build into ${q}`, ...(sound ? { sound } : {}) });
       }
       A.plan.drums += `; the build into ${q}: ${label}`;

@@ -13,11 +13,25 @@ import { recipeById } from '../src/recipes.ts';
 import type { EnsembleBlock, Relation, RoleSelector } from '../src/ensemble.ts';
 import type { Recipe } from '../src/recipe.ts';
 import { voiceDistance } from '../src/parts/figure.ts';
+import PLACE_VOICES from '../recipes/arrangement/place-voices.json' with { type: 'json' };
 
 type Ev = { t: number; bar: number; step: number; voice: string; layer: string; role?: string; ensemble?: string; p: Record<string, any> };
 export interface Salt { relation: Relation; value: number; ok: boolean }
 
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : NaN; };
+
+/**
+ * **A place's voice with a floor lifts the notes under it an octave** (`src/place-voices.ts`, `floor`), and that octave is
+ * the voice's sound, not the line leaving its register: his ear, 11-16, on the struck core's bass at the Breaks place
+ * lifted (seeds 30, 40, 18) against it set back down, "before sounds better" three times. Each letter of a family with a
+ * floor, by its voice: a role played by one is held to its study's register as that floor folds it.
+ */
+const FLOORS = new Map<string, number>();
+for (const row of Object.values((PLACE_VOICES as { rows: Record<string, { lanes?: Record<string, Array<{ floor?: number; letters?: Array<{ v: string }> }>> }> }).rows))
+  for (const fams of Object.values(row.lanes ?? {})) for (const f of fams) if (f.floor != null) for (const l of f.letters ?? []) FLOORS.set(l.v, f.floor);
+/** A register's range as a floor folds its notes: those under it go up by octaves until they reach it. */
+const folded = ([lo, hi]: [number, number], floor: number | undefined): [number, number] =>
+  floor == null || lo >= floor ? [lo, hi] : [Math.max(lo, floor), Math.max(hi, floor + 11)];
 
 /** Every relation of an ensemble, measured on one planned theme. */
 export function saltOf(track: { events: Ev[]; barSeconds: number; bars: number; arrangement: { sections: Array<{ kind: string; startBar: number; bars: number }> };
@@ -71,8 +85,12 @@ export function saltOf(track: { events: Ev[]; barSeconds: number; bars: number; 
   const tol = tolerancesAt(block, reach), r3 = (x: number) => +x.toFixed(3);
   const tolerances: Relation[] = Object.entries(block.roles).flatMap(([role, s]) => [
     ...(s.source && tol[role].voice !== undefined ? [{ says: `${role}: its voice near the study's (${s.source})`, measure: 'voiceDistance', a: role, voice: s.source, range: [0, r3(tol[role].voice!)] } as Relation] : []),
-    ...(s.register !== undefined && tol[role].register !== undefined ? [{ says: `${role}: its register near the study's (median ${s.register})`, measure: 'median', a: role,
-      range: [r3(s.register - tol[role].register!), r3(s.register + tol[role].register!)] } as Relation] : []),
+    ...(s.register !== undefined && tol[role].register !== undefined ? (() => {
+      const floor = Math.max(...of(role).map((e) => FLOORS.get(e.voice) ?? -Infinity));
+      const range = folded([s.register - tol[role].register!, s.register + tol[role].register!], Number.isFinite(floor) ? floor : undefined);
+      return [{ says: `${role}: its register near the study's (median ${s.register})${Number.isFinite(floor) ? `, as its voice's floor ${floor} folds it` : ''}`, measure: 'median', a: role,
+        range: [r3(range[0]), r3(range[1])] } as Relation];
+    })() : []),
   ]);
   return [...block.relations, ...tolerances].map((relation) => {
     const value = +measure(relation).toFixed(3);

@@ -25,3 +25,6 @@ packages/deep-house/tools/promo-reel.ts
 # and its films (11-03): each cut list in promo/<name>/reel.json, kept in git so
 # it is never lost with tmp/
 promo/
+# The scripts and standing rules the work runs on (11-18): the nightly pass and the round agents' rules. Kept in
+# git so they are never lost with tmp/ (the owner: "don't use tmp for scripts that we use"); never public.
+ops/

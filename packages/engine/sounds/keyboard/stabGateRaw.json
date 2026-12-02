@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "stabGateRaw",
+  "revision": 1,
+  "topology": "supersaw-grit",
+  "parameters": {
+    "trim": 0.72,
+    "attack": 0.002,
+    "decay": 2,
+    "sustain": 1,
+    "release": 0.008,
+    "detune": 0.12,
+    "lightDetune": 1.3,
+    "centre": 1.2,
+    "spread": 0,
+    "cutoffHz": 1150,
+    "envMult": 1,
+    "envTime": 0.05,
+    "resonanceDb": 9,
+    "hpHz": 740,
+    "topHz": 6000,
+    "drive": 6,
+    "crushBits": 5,
+    "crushMix": 0.3,
+    "noise": 0.2,
+    "lightOpen": 1.6,
+    "lightTop": 1.5,
+    "lightLevel": 1.2,
+    "lightDrive": 0.6,
+    "edgeDrive": 0.8,
+    "octaveMix": 0
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "melodic",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {},
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "supersaw-grit.ts",
+    "note": "The gated band stab's dark side, rawer: driven, crushed at five bits, a breath in it.",
+    "notes": {
+      "timbres": "none declared: a sketch row, held at nought (AWAITING) until his pick admits it"
+    }
+  }
+}

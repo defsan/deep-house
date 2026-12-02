@@ -232,10 +232,19 @@ export const KEY_GAP = SPACE.s;
 export const LEVEL_W = 46;
 export const KEY_INSET = (SOURCE_H - KEY_H) / 2;
 export const SOURCE_KEYS_W = KEY_INSET + KEY_W * 2 + LEVEL_W + KEY_GAP * 2;
+/**
+ * **A string's width in the face's cells**: the face is monospaced and a character is one cell, but a wide one
+ * (Japanese, set in the system's own face beside it: the plain words of `plain.ts`) takes about one em, a cell and
+ * two thirds. Latin text is its length, as it always was.
+ */
+const WIDE = /[\u1100-\u115f\u2e80-\u303e\u3040-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/;
+export const WIDE_CELLS = 1 / 0.6;
+export const cellOf = (c: string): number => (WIDE.test(c) ? WIDE_CELLS : 1);
+export const cellsOf = (s: string): number => { let n = 0; for (const c of s) n += cellOf(c); return n; };
 /** the room a source's words have on one line, and what they take: the face is monospaced */
 const SOURCE_WORDS = SOURCE_W - 16 - SOURCE_KEYS_W;
 export const oneLine = (label: string, made: string): boolean =>
-  label.length * (8.5 * 0.6 + 0.6) + 7 + made.length * 7.5 * 0.6 <= SOURCE_WORDS;
+  cellsOf(label) * (8.5 * 0.6 + 0.6) + 7 + cellsOf(made) * 7.5 * 0.6 <= SOURCE_WORDS;
 /** a stage box, and the output */
 export const BOX_W = 140;
 export const BOX_H = 48;

@@ -45,6 +45,7 @@ import kickRow from '../../sounds/drum/kick.json' with { type: 'json' };
 import kickLongRow from '../../sounds/drum/kickLong.json' with { type: 'json' };
 import kickPunchRow from '../../sounds/drum/kickPunch.json' with { type: 'json' };
 import subRow from '../../sounds/bass/sub.json' with { type: 'json' };
+import subBreakRow from '../../sounds/bass/subBreak.json' with { type: 'json' };
 import reeseBassRow from '../../sounds/bass/reeseBass.json' with { type: 'json' };
 import reeseDrivenRow from '../../sounds/bass/reeseDriven.json' with { type: 'json' };
 import reeseDeepRow from '../../sounds/bass/reeseDeep.json' with { type: 'json' };
@@ -59,9 +60,19 @@ import kickKnockRow from '../../sounds/drum/kickKnock.json' with { type: 'json' 
 import reeseWobbleRow from '../../sounds/bass/reeseWobble.json' with { type: 'json' };
 import reeseSubRow from '../../sounds/bass/reeseSub.json' with { type: 'json' };
 import line303Row from '../../sounds/bass/line303.json' with { type: 'json' };
+import bassSawStruckRow from '../../sounds/bass/bassSawStruck.json' with { type: 'json' };
 import congaRow from '../../sounds/drum/conga.json' with { type: 'json' };
 import bongoRow from '../../sounds/drum/bongo.json' with { type: 'json' };
 import snareRow from '../../sounds/drum/snare.json' with { type: 'json' };
+import snareBreakRow from '../../sounds/drum/snareBreak.json' with { type: 'json' };
+import snareBreakARow from '../../sounds/drum/snareBreakA.json' with { type: 'json' };
+import snareBreakSquashRow from '../../sounds/drum/snareBreakSquash.json' with { type: 'json' };
+import snareBreakLowRow from '../../sounds/drum/snareBreakLow.json' with { type: 'json' };
+import kickBreakRow from '../../sounds/drum/kickBreak.json' with { type: 'json' };
+import kickBreakRootRow from '../../sounds/drum/kickBreakRoot.json' with { type: 'json' };
+import hatBreakRow from '../../sounds/noise/hatBreak.json' with { type: 'json' };
+import hatBreakClosedRow from '../../sounds/noise/hatBreakClosed.json' with { type: 'json' };
+import hatBreakOpenRow from '../../sounds/noise/hatBreakOpen.json' with { type: 'json' };
 import rimshotRow from '../../sounds/drum/rimshot.json' with { type: 'json' };
 import hatTightRow from '../../sounds/noise/hatTight.json' with { type: 'json' };
 import hatLooseRow from '../../sounds/noise/hatLoose.json' with { type: 'json' };
@@ -83,6 +94,7 @@ import clavKeyRow from '../../sounds/keyboard/clavKey.json' with { type: 'json' 
 import supersawPadRow from '../../sounds/ensemble/supersawPad.json' with { type: 'json' };
 import sawPadRow from '../../sounds/ensemble/sawPad.json' with { type: 'json' };
 import brightPianoRow from '../../sounds/keyboard/brightPiano.json' with { type: 'json' };
+import brightPianoBreakRow from '../../sounds/keyboard/brightPianoBreak.json' with { type: 'json' };
 import reedOrganRow from '../../sounds/keyboard/reedOrgan.json' with { type: 'json' };
 import wavePadRow from '../../sounds/ensemble/wavePad.json' with { type: 'json' };
 import shimmerPadRow from '../../sounds/ensemble/shimmerPad.json' with { type: 'json' };
@@ -175,6 +187,78 @@ import crushPluckRow from '../../sounds/keyboard/crushPluck.json' with { type: '
 import bellDarkRow from '../../sounds/keyboard/bellDark.json' with { type: 'json' };
 import marimbaGritRow from '../../sounds/keyboard/marimbaGrit.json' with { type: 'json' };
 import sawStabDarkRow from '../../sounds/keyboard/sawStabDark.json' with { type: 'json' };
+// bigbeat-voices (11-06): the broken places' own voices, fitted to the big beat records' parts; sketch rows held at nought
+// by name (`AWAITING`) until his pick
+import riffBuzzRow from '../../sounds/keyboard/riffBuzz.json' with { type: 'json' };
+import riffGrowlRow from '../../sounds/keyboard/riffGrowl.json' with { type: 'json' };
+import riffClavRow from '../../sounds/keyboard/riffClav.json' with { type: 'json' };
+import sawEnsembleRow from '../../sounds/ensemble/sawEnsemble.json' with { type: 'json' };
+import grainEnsembleRow from '../../sounds/ensemble/grainEnsemble.json' with { type: 'json' };
+import riffBuzzDarkRow from '../../sounds/keyboard/riffBuzzDark.json' with { type: 'json' };
+import riffBuzzRawRow from '../../sounds/keyboard/riffBuzzRaw.json' with { type: 'json' };
+import grainEnsembleDarkRow from '../../sounds/ensemble/grainEnsembleDark.json' with { type: 'json' };
+import grainEnsembleWideRow from '../../sounds/ensemble/grainEnsembleWide.json' with { type: 'json' };
+import grainEnsembleSwingRow from '../../sounds/ensemble/grainEnsembleSwing.json' with { type: 'json' };
+import sawBrassRow from '../../sounds/keyboard/sawBrass.json' with { type: 'json' };
+import pluckSineRow from '../../sounds/keyboard/pluckSine.json' with { type: 'json' };
+import bassWarmRow from '../../sounds/bass/bassWarm.json' with { type: 'json' };
+import pluckStringRow from '../../sounds/keyboard/pluckString.json' with { type: 'json' };
+import pluckSineBrightRow from '../../sounds/keyboard/pluckSineBright.json' with { type: 'json' };
+import pluckSineRoundRow from '../../sounds/keyboard/pluckSineRound.json' with { type: 'json' };
+import bassWarmDarkRow from '../../sounds/bass/bassWarmDark.json' with { type: 'json' };
+import bassWarmRawRow from '../../sounds/bass/bassWarmRaw.json' with { type: 'json' };
+import bassWarmMovingRow from '../../sounds/bass/bassWarmMoving.json' with { type: 'json' };
+import callSlideRow from '../../sounds/keyboard/callSlide.json' with { type: 'json' };
+import grainAirRow from '../../sounds/ensemble/grainAir.json' with { type: 'json' };
+import callSlidePureRow from '../../sounds/keyboard/callSlidePure.json' with { type: 'json' };
+import callSlideRawRow from '../../sounds/keyboard/callSlideRaw.json' with { type: 'json' };
+import callSlideTrembleRow from '../../sounds/keyboard/callSlideTremble.json' with { type: 'json' };
+import grainAirWarmRow from '../../sounds/ensemble/grainAirWarm.json' with { type: 'json' };
+import bassPulseZapRow from '../../sounds/bass/bassPulseZap.json' with { type: 'json' };
+import bassPulseZapDarkRow from '../../sounds/bass/bassPulseZapDark.json' with { type: 'json' };
+import bassPulseZapHardRow from '../../sounds/bass/bassPulseZapHard.json' with { type: 'json' };
+import bassPulseZapWideRow from '../../sounds/bass/bassPulseZapWide.json' with { type: 'json' };
+import organSineRow from '../../sounds/keyboard/organSine.json' with { type: 'json' };
+import organRotaryRow from '../../sounds/keyboard/organRotary.json' with { type: 'json' };
+import organSineBrightRow from '../../sounds/keyboard/organSineBright.json' with { type: 'json' };
+import organSineSwellRow from '../../sounds/keyboard/organSineSwell.json' with { type: 'json' };
+import riffAmpRow from '../../sounds/keyboard/riffAmp.json' with { type: 'json' };
+import riffAmpDarkRow from '../../sounds/keyboard/riffAmpDark.json' with { type: 'json' };
+import riffAmpRawRow from '../../sounds/keyboard/riffAmpRaw.json' with { type: 'json' };
+import riffAmpOpenRow from '../../sounds/keyboard/riffAmpOpen.json' with { type: 'json' };
+import riffAmpCrushRow from '../../sounds/keyboard/riffAmpCrush.json' with { type: 'json' };
+import bassGrowlRow from '../../sounds/bass/bassGrowl.json' with { type: 'json' };
+import bassGrowlDarkRow from '../../sounds/bass/bassGrowlDark.json' with { type: 'json' };
+import bassGrowlRawRow from '../../sounds/bass/bassGrowlRaw.json' with { type: 'json' };
+import bassGrowlMovingRow from '../../sounds/bass/bassGrowlMoving.json' with { type: 'json' };
+import stabDirtRow from '../../sounds/keyboard/stabDirt.json' with { type: 'json' };
+import stabDirtBrassRow from '../../sounds/keyboard/stabDirtBrass.json' with { type: 'json' };
+import stabDirtCrushRow from '../../sounds/keyboard/stabDirtCrush.json' with { type: 'json' };
+import pluckGroundRow from '../../sounds/keyboard/pluckGround.json' with { type: 'json' };
+import pluckGroundDarkRow from '../../sounds/keyboard/pluckGroundDark.json' with { type: 'json' };
+import pluckGroundWoodRow from '../../sounds/keyboard/pluckGroundWood.json' with { type: 'json' };
+import pluckGroundRawRow from '../../sounds/keyboard/pluckGroundRaw.json' with { type: 'json' };
+import swellGroundRow from '../../sounds/keyboard/swellGround.json' with { type: 'json' };
+import swellGroundDarkRow from '../../sounds/keyboard/swellGroundDark.json' with { type: 'json' };
+import padTapeCleanRow from '../../sounds/ensemble/padTapeClean.json' with { type: 'json' };
+import organAmpRow from '../../sounds/keyboard/organAmp.json' with { type: 'json' };
+import organAmpDarkRow from '../../sounds/keyboard/organAmpDark.json' with { type: 'json' };
+import organAmpRawRow from '../../sounds/keyboard/organAmpRaw.json' with { type: 'json' };
+import wallAmpRow from '../../sounds/ensemble/wallAmp.json' with { type: 'json' };
+import wallAmpDarkRow from '../../sounds/ensemble/wallAmpDark.json' with { type: 'json' };
+import padTapeRow from '../../sounds/ensemble/padTape.json' with { type: 'json' };
+import padTapeDarkRow from '../../sounds/ensemble/padTapeDark.json' with { type: 'json' };
+import padTapeWornRow from '../../sounds/ensemble/padTapeWorn.json' with { type: 'json' };
+import scratchHandRow from '../../sounds/effect/scratchHand.json' with { type: 'json' };
+import washJetRow from '../../sounds/effect/washJet.json' with { type: 'json' };
+import stabGateRow from '../../sounds/keyboard/stabGate.json' with { type: 'json' };
+import stabGateBrightRow from '../../sounds/keyboard/stabGateBright.json' with { type: 'json' };
+import stabGateRawRow from '../../sounds/keyboard/stabGateRaw.json' with { type: 'json' };
+import stabGateRawBrightRow from '../../sounds/keyboard/stabGateRawBright.json' with { type: 'json' };
+import stabGateSweepRow from '../../sounds/keyboard/stabGateSweep.json' with { type: 'json' };
+import brassBendRow from '../../sounds/keyboard/brassBend.json' with { type: 'json' };
+import brassBendRawRow from '../../sounds/keyboard/brassBendRaw.json' with { type: 'json' };
+import brassBendSoftRow from '../../sounds/keyboard/brassBendSoft.json' with { type: 'json' };
 // top-voices (11-02): quiet voices for the top, sketch rows named by no lane and no part (`plays: null`): a chk, a snap, a
 // splash and its long and thrown kin, a puff, a far crash and a soft wash, a clave, a light jingle, a tuned tick, a glint,
 // a lone tick and a far ring. The round that wires them names them in a candidate list.
@@ -320,6 +404,7 @@ export const REGISTRY: Descriptor[] = [
   sound(shakerRow),
   sound(clapRow),
   sound(subRow),
+  sound(subBreakRow),
   sound(keysRow),
   sound(padRow),
   sound(pianoRow),
@@ -403,6 +488,8 @@ export const REGISTRY: Descriptor[] = [
   sound(marimbaRow),
   sound(vibesRow),
   sound(brightPianoRow),
+  // breaks-merge-check (11-09): the bright piano as a pluck, played where the kit is in front (`kitInFront`), so the house keeps revision 2
+  sound(brightPianoBreakRow),
   sound(reedOrganRow),
   sound(vinylBedRow),
   sound(grainPadRow),
@@ -426,6 +513,7 @@ export const REGISTRY: Descriptor[] = [
   sound(reeseBassRow),
   sound(reeseDrivenRow),
   sound(line303Row),
+  sound(bassSawStruckRow),
   sound(shimmerPadRow),
   sound(supersawLeadRow),
   sound(sirenRow),
@@ -446,6 +534,21 @@ export const REGISTRY: Descriptor[] = [
   sound(kickPunchHighRow),
   sound(snareCrackRow),
   sound(snareGhostRow),
+  // round snare-real (11-05): the snare with a head (modes, wires that follow it, the stick), swapped in by rule, held at nought by name;
+  // refit to the big beat benchmark in round bigbeat-sound, its first revision and two candidates beside it on the private switch
+  sound(snareBreakRow),
+  sound(snareBreakARow),
+  sound(snareBreakSquashRow),
+  sound(snareBreakLowRow),
+  // round bigbeat-sound (11-05): the broken kit's kick and hats fitted to the big beat benchmark, on the private switch only
+  sound(kickBreakRow),
+  sound(hatBreakRow),
+  // round breaks-kit (11-06): the broken kit's closed hat, the benchmark's own ring; the kit's sounds by default where the kit is in front
+  sound(hatBreakClosedRow),
+  // round root-grit (11-10): the boom under the break kick where Root climbs past the house, a sketch on the private switch only
+  sound(kickBreakRootRow),
+  // round breaks-drive (11-09): the break hat with the loose hat's ring, the drive sketch's open hat (`drive=`); nothing draws it
+  sound(hatBreakOpenRow),
   // ...and round DUB-1's: the roles turned round at the deep half-time place —
   // a kick that is the rhythm and not the sub, and a reese whose sine carries
   // the low end with the wobble on its own filter — swapped in only by that
@@ -536,6 +639,79 @@ export const REGISTRY: Descriptor[] = [
   sound(bellDarkRow),
   sound(marimbaGritRow),
   sound(sawStabDarkRow),
+  sound(riffBuzzRow),
+  sound(riffGrowlRow),
+  sound(riffClavRow),
+  sound(sawEnsembleRow),
+  sound(grainEnsembleRow),
+  sound(riffBuzzDarkRow),
+  sound(riffBuzzRawRow),
+  sound(grainEnsembleDarkRow),
+  sound(grainEnsembleWideRow),
+  sound(grainEnsembleSwingRow),
+  sound(sawBrassRow),
+  sound(pluckSineRow),
+  sound(bassWarmRow),
+  sound(pluckStringRow),
+  sound(pluckSineBrightRow),
+  sound(pluckSineRoundRow),
+  sound(bassWarmDarkRow),
+  sound(bassWarmRawRow),
+  sound(bassWarmMovingRow),
+  sound(callSlideRow),
+  sound(grainAirRow),
+  sound(callSlidePureRow),
+  sound(callSlideRawRow),
+  sound(callSlideTrembleRow),
+  sound(grainAirWarmRow),
+  sound(bassPulseZapRow),
+  sound(bassPulseZapDarkRow),
+  sound(bassPulseZapHardRow),
+  sound(bassPulseZapWideRow),
+  sound(organSineRow),
+  sound(organRotaryRow),
+  sound(organSineBrightRow),
+  sound(organSineSwellRow),
+  sound(stabGateRow),
+  sound(stabGateBrightRow),
+  sound(stabGateRawRow),
+  sound(stabGateRawBrightRow),
+  sound(stabGateSweepRow),
+  sound(brassBendRow),
+  sound(brassBendRawRow),
+  sound(brassBendSoftRow),
+  // round bigbeat-grit-voices (11-11): the broken places' gritty voices, each a computed body (`grit-body.ts`): a source and the
+  // stages its row asks for (the amplifier and cabinet, the pushed filter, the converter, the tape, the noise in the tone); a place's
+  // own (`BY_PLACE`), named by no list
+  sound(riffAmpRow),
+  sound(riffAmpDarkRow),
+  sound(riffAmpRawRow),
+  sound(riffAmpOpenRow),
+  sound(riffAmpCrushRow),
+  sound(bassGrowlRow),
+  sound(bassGrowlDarkRow),
+  sound(bassGrowlRawRow),
+  sound(bassGrowlMovingRow),
+  sound(stabDirtRow),
+  sound(stabDirtBrassRow),
+  sound(stabDirtCrushRow),
+  sound(pluckGroundRow),
+  sound(pluckGroundDarkRow),
+  sound(pluckGroundWoodRow),
+  sound(pluckGroundRawRow),
+  sound(swellGroundRow),
+  sound(swellGroundDarkRow),
+  sound(padTapeCleanRow),
+  sound(organAmpRow),
+  sound(organAmpDarkRow),
+  sound(organAmpRawRow),
+  sound(wallAmpRow),
+  sound(wallAmpDarkRow),
+  sound(padTapeRow),
+  sound(padTapeDarkRow),
+  sound(padTapeWornRow),
+  sound(scratchHandRow),
+  sound(washJetRow),
 ];
 
 /**

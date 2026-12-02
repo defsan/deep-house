@@ -27,15 +27,28 @@ export interface ZoneShape {
   radius?: number;
   fade?: number;
   rise?: Readonly<Partial<Record<Bird, number>>>;
+  /**
+   * (round root-ladder) the birds whose character past the centre the zone's music takes as its own, so they stand
+   * outside its distance on that side: `over` counts only a spell under the centre, `under` only one over it. The
+   * mined ensembles that carry a bass accept Root `over`: a heavier Root is the same ensemble heavier (Root's
+   * scale), never a reason to leave it (the struck core at Root 1 was gone by 0.93, so it never met the overdrive).
+   */
+  accepts?: Readonly<Partial<Record<Bird, 'over' | 'under'>>>;
 }
 /** A zone's centre: its birds (the house's where one is not named) and, where it has one, its tempo band. */
 export interface ZoneCentre { birds: Readonly<Partial<Spell>>; tempo?: readonly [number, number] }
 
 /** How far a spell stands from a zone's centre: every bird but the rising ones, and the tempo band where there is one. */
 export function zoneDistance(z: ZoneShape, at: ZoneCentre, spell: Spell, bpm: number): number {
-  if (!z.rise) return placeDistanceOf(at.birds, at.tempo ?? [-Infinity, Infinity], spell, bpm);
+  if (!z.rise && !z.accepts) return placeDistanceOf(at.birds, at.tempo ?? [-Infinity, Infinity], spell, bpm);
   let d2 = 0;
-  for (const b of BIRDS) if (!(b in z.rise)) d2 += (spell[b] - (at.birds[b] ?? HOUSE[b])) ** 2;
+  for (const b of BIRDS) {
+    if (z.rise && b in z.rise) continue;
+    const d = spell[b] - (at.birds[b] ?? HOUSE[b]), a = z.accepts?.[b];
+    // an accepted side of a bird is no distance at all
+    if ((a === 'over' && d > 0) || (a === 'under' && d < 0)) continue;
+    d2 += d ** 2;
+  }
   if (at.tempo) { const out = bpm < at.tempo[0] ? at.tempo[0] - bpm : bpm > at.tempo[1] ? bpm - at.tempo[1] : 0; d2 += (PLACE_TEMPO_WEIGHT * out) ** 2; }
   return Math.sqrt(d2);
 }

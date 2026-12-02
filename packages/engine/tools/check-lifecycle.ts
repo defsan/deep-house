@@ -160,7 +160,8 @@ test('the limiter holds for at least as long as it looks ahead (R90)', async () 
   let Proc: new (o: unknown) => { look: number; hold: number } = null as never;
   const g = globalThis as Record<string, unknown>;
   g.AudioWorkletProcessor = class { port = {}; };
-  g.registerProcessor = (_n: string, c: typeof Proc) => { Proc = c; };
+  // the module registers more than one processor (the sampler's hold beside the limiter): the limiter by its name
+  g.registerProcessor = (n: string, c: typeof Proc) => { if (n === 'lookahead-limiter') Proc = c; };
   g.sampleRate = 48000;
   await import(new URL('../src/limiter-worklet.js', import.meta.url).href);
   const short = new Proc({ processorOptions: { lookaheadMs: 5, holdMs: 1 } });

@@ -70,6 +70,16 @@ export const WORDS = {
   'about.reports': { en: 'Anonymous error reports', ja: '匿名のエラーレポート' },
   'about.on': { en: 'on', ja: 'オン' },
   'about.off': { en: 'off', ja: 'オフ' },
+  // --- MIDI clock out, the machine view's MIDI section (round machine-midi) ---
+  'midi.send': { en: 'send clock', ja: 'クロック送信' },
+  'midi.none': { en: 'no MIDI in this browser', ja: 'このブラウザは MIDI 非対応' },
+  'midi.asking': { en: 'asking the browser', ja: 'ブラウザに確認中' },
+  'midi.refused': { en: 'MIDI refused by the browser', ja: 'ブラウザが MIDI を許可していません' },
+  'midi.noPorts': { en: 'no destinations', ja: '送信先なし' },
+  'midi.virtual': { en: 'apps on this device', ja: 'このデバイスのアプリ' },
+  'midi.offset': { en: 'offset', ja: 'オフセット' },
+  'midi.earlier': { en: 'Earlier by 1 ms', ja: '1 ms 早く' },
+  'midi.later': { en: 'Later by 1 ms', ja: '1 ms 遅く' },
   'about.reportsWhat': {
     en: 'When on, a crash sends what broke and the browser version; a caught fault also sends the track\'s link and where in it. Nothing about you.',
     ja: 'オンのとき、クラッシュ時のエラー情報とブラウザのバージョンを送る。検出した不具合では、曲のリンクと再生位置も送る。あなたに関する情報は送らない。',

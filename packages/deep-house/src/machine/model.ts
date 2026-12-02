@@ -43,6 +43,7 @@ import { unitOfLine } from '@deep-house/engine/device';
 import { STAGE, stageVersion, withStage } from '@deep-house/engine/stage';
 import type { FieldUnit } from '@deep-house/engine/voices/schema';
 import type { DeskState } from './desk.ts';
+import { frontVoice, partVoices, plainGroups, plainRows, stripWords } from './plain.ts';
 
 export type { MachineEdge, MachineNode, MachinePart };
 
@@ -111,7 +112,17 @@ export interface LaneRow {
   family: string | null;
   /** the framed group that family puts it in, by the table below */
   group: string;
+  /**
+   * **The strip in plain words** (`plain.ts`), on the rows the view draws (`sourceRows`) and not on a theme's lanes:
+   * its title and the line after it, the key its presses follow, the words its keys are called by, whether it is the
+   * voice in front, whether it is a frame's line of the parts not playing (no keys), every bus its instruments land
+   * on, and the style's lanes it stands for
+   */
+  shown?: { label: string; made: string; strip: string; words: string; front: boolean; rest: boolean; buses: string[]; lanes: string[] };
 }
+
+/** A row of the sources as the view draws it: a lane row with its plain words (`sourceRows`). */
+export type SourceRow = LaneRow & { shown: NonNullable<LaneRow['shown']> };
 
 /** Everything the view draws, taken in one breath. */
 export interface MachineSnapshot {
@@ -163,7 +174,7 @@ export interface MachineSnapshot {
    * the swap, which is the rule the seed already follows.
    */
   strategyTo: string | null;
-  lanes: LaneRow[];
+  lanes: SourceRow[];
   /** where the sound stage has put the record this bar: the accent, and the tune */
   stage: { front: string | null; lead: string | null; leadHz: number | null };
   part: MachinePart;
@@ -182,6 +193,8 @@ export interface MachineSnapshot {
   busVoices: Record<string, string[]>;
   /** what the view's desk has leant on the master, over the room */
   desk: DeskState;
+  /** the frames of the sources, in words (`plain.ts`) */
+  groups: Array<{ id: string; label: string }>;
 }
 
 // --- the lanes --------------------------------------------------------------
@@ -550,24 +563,18 @@ function stageOf(readout: Readout): MachineSnapshot['stage'] {
  * box, because the desk was left alone there and an empty insert would be a
  * mark that is not a value.
  */
-export function lanePart(rows: LaneRow[], built = true): MachinePart {
+export function lanePart(rows: SourceRow[], built = true): MachinePart {
   const nodes: MachineNode[] = [];
   const edges: MachineEdge[] = [];
-  // A part outside the lane palette is its own box, called by its family —
-  // unless another such box shares the family, when it is called by its voice,
-  // so two keyboard parts never both read KEYBOARD.
-  const extra = (l: LaneRow) => l.playing.length === 1 && l.id === l.playing[0];
-  const families = rows.filter(extra).map((l) => l.family);
   for (const lane of rows) {
-    const byFamily = extra(lane) && lane.family && families.filter((f) => f === lane.family).length === 1;
+    const shown = lane.shown;
     nodes.push({
       id: `lane:${lane.id}`,
-      label: (byFamily ? lane.family! : lane.id).toUpperCase(),
+      label: shown.label.toUpperCase(),
       kind: 'lane',
       stage: 'sources',
       group: lane.group,
-      // the row a dispatcher plays this theme is the instrument the strip names: `pad strings`, not `pad`
-      made: lane.playing.map((v) => (lane.timbres[v]?.length ? `${v} ${lane.timbres[v].join('/')}` : v)).join(' · ') || '—',
+      made: shown.made,
       readings: [
         { name: 'events', value: lane.firing, unit: '' },
         { name: 'of', value: lane.candidates, unit: '' },
@@ -599,7 +606,7 @@ export function lanePart(rows: LaneRow[], built = true): MachinePart {
       edges.push({ from, to: `treat:${lane.id}`, kind: 'signal' });
       from = `treat:${lane.id}`;
     }
-    if (lane.bus) edges.push({ from, to: `bus:${lane.bus}`, kind: 'signal' });
+    for (const bus of shown.buses) edges.push({ from, to: `bus:${bus}`, kind: 'signal' });
   }
   return { nodes, edges };
 }
@@ -624,7 +631,9 @@ export function describeMachine(
   const readout = heardReadout(control, readout0);
   const lanes = lanesOfTheme(readout);
   const built = !!mix;
-  const parts: MachinePart[] = [lanePart(lanes, built)];
+  // the sources in plain words: the parts as they play (`plain.ts`)
+  const shownLanes = sourceRows(lanes, readout.track);
+  const parts: MachinePart[] = [lanePart(shownLanes, built)];
 
   // **The node set is the machine as built, and a pause changes state and
   // never structure.** A pause on this page *is* a stop — it lets the mix go
@@ -694,7 +703,7 @@ export function describeMachine(
     // a source's own gain where a hand has moved it, raw (M8, Eugene: *"the
     // machine view should operate more on internals than user-facing values"*):
     // the key says 98, the manual's "now" says the gain the mix multiplies by
-    const lane = n.stage === 'sources' ? lanes.find((l) => `lane:${l.id}` === n.id) : null;
+    const lane = n.stage === 'sources' ? shownLanes.find((l) => `lane:${l.id}` === n.id) : null;
     const gains = lane ? lane.playing.map((v) => (sm.gain && sm.gain[v] != null ? sm.gain[v] : 1)) : [];
     if (gains.some((g) => g !== 1)) n.readings.push({ name: 'gain', value: +gains[0].toFixed(3), unit: '' });
     const band = BAND_OF[n.id];
@@ -740,7 +749,7 @@ export function describeMachine(
     reads: readout.spell && calibrationStatus(strategy.calibration, strategy.generation) === 'current'
       ? forwardSpell(strategy.calibration, asSpell(readout.spell as never))
       : null,
-    lanes,
+    lanes: shownLanes,
     stage: stageOf(readout),
     part,
     meters,
@@ -763,10 +772,57 @@ export function describeMachine(
     ledger: lines(),
     busVoices,
     desk,
+    groups: plainGroups(),
   };
 }
 
+/**
+ * **The sources as the view draws them** (`plain.ts`): a theme's lanes as its parts, in plain words, each with the key
+ * its presses follow and the lanes it stands for. Read off the whole theme's plan, so they stand still through it.
+ */
+export function sourceRows(lanes: LaneRow[], track: Readout['track']): SourceRow[] {
+  return plainRows(lanes, frontVoice(programOf(track).events)).map((r): SourceRow => {
+    const { part: _part, parts, lanes: ids, buses, partWords, madeWords, front, rest, ...row } = r;
+    void _part;
+    return {
+      ...row,
+      shown: { label: partWords, made: madeWords || '—', strip: `part:${parts.join('+')}`, words: stripWords(r), front, rest: !!rest, buses, lanes: ids },
+    };
+  });
+}
+
 type LiveMix = NonNullable<Control['state']['mix']>;
+
+/**
+ * **What a pressed strip plays now, in every theme sounding** (round machine-mute-names): the record, the theme
+ * arriving at a seam and the one playing out under it, each read off its own plan as the strips are
+ * (`lanesOfTheme`), so the desk keeps a strip's Mute, Solo and sends-off on the instruments the strip plays
+ * (`Desk.follow`). A key is `part:<key>` (several keys joined by `+` for a strip that stands for several parts) or
+ * `bus:<name>`; nothing playing answers `null`.
+ */
+const lanesByTrack = new WeakMap<object, LaneRow[]>();
+export function stripPlays(control: Control): (key: string) => string[] | null {
+  const mix = control.state.mix;
+  const decks = mix ? [mix.record, mix.arriving, mix.playingOut].filter((d, i, all): d is NonNullable<typeof d> => !!d && all.indexOf(d) === i) : [];
+  if (!decks.length) return () => null;
+  const themes = decks.map((d) => {
+    const track = d.track as Readout['track'];
+    let lanes = lanesByTrack.get(track as unknown as object);
+    if (!lanes) { lanes = lanesOfTheme({ track, bar: 0 } as Readout); lanesByTrack.set(track as unknown as object, lanes); }
+    return lanes;
+  });
+  const parts = decks.map((d, i) => partVoices(themes[i], d.program.events));
+  return (key) => {
+    const [kind, rest] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
+    if (kind === 'part') return [...new Set(parts.flatMap((p) => rest.split('+').flatMap((k) => p.get(k) ?? [])))];
+    const out: string[] = [];
+    for (const lanes of themes) for (const l of lanes) {
+      if (kind !== 'bus' || l.bus !== rest) continue;
+      for (const v of l.playing) if (!out.includes(v)) out.push(v);
+    }
+    return out;
+  };
+}
 
 /**
  * **The readout over the plan the record plays** (the deep review of 10-08):

@@ -39,7 +39,7 @@ export const TEST_FILES = [
   'check-composer-sections', 'check-composer-places', 'check-link', 'check-transport', 'check-keys', 'check-ambient',
   'check-ambient-voices', 'check-passage', 'check-plan-worker', 'check-hat-figure', 'check-conversation',
   'check-drone-voices', 'check-zones', 'check-journey', 'check-air', 'check-surf', 'check-slowdown', 'check-bowls',
-  'check-ensembles', 'check-length', 'check-layout', 'check-break-pulse', 'check-heart',
+  'check-ensembles', 'check-length', 'check-layout', 'check-break-pulse', 'check-heart', 'check-plans',
 ].map((f) => `tools/${f}.ts`);
 
 type Job = { name: string; args: string[]; log: string; reds: (out: string, code: number) => string[] };

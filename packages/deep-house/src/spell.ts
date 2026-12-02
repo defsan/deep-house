@@ -42,8 +42,10 @@
 // only named musical controls. They are listening hypotheses, not signatures
 // or a substitute for the measured die-to-reading calibration.
 
+import ROOT_SCALE from '../recipes/arrangement/root-scale.json' with { type: 'json' };
 import { linkRaw, linkValue } from './link-table.ts';
-import { airAbout, airBlend, airDraw, airOctaves, voiceAir, type AirCentre, type AirRole } from './air-lean.ts';
+import { airAbout, airBlend, airDraw, airOctaves, drawCoupled, voiceAir, type AirCentre, type AirRole } from './air-lean.ts';
+import DRIVE from './voice-drive.json' with { type: 'json' };
 import type Rng from './rng.ts';
 import type { BirdResponse } from './composition-policy.ts';
 import type { Style } from '@deep-house/engine/style';
@@ -801,9 +803,17 @@ export interface Bias {
   /** by the style's own list id, parallel to that list, one weight per entry */
   weights: Record<string, number[]>;
   ranges: Ranges;
-  /** the spell it was made from, and what that spell derived to */
+  /**
+   * the spell the dice read, and what that spell derived to: the spell it was made from, with Root held where it climbs
+   * past the top of the clean sub (`drawSpellOf`); the spell as it plays is `played` there (`playedSpell`)
+   */
   spell: Spell;
   derived: Derived;
+  /**
+   * **the spell as it plays** (round root-hold-form), present only where Root climbs past the hold: Root as the link
+   * has it, for the sound alone (the knobs, the levels and the tone Root leans, the scale); absent, it is `spell`
+   */
+  played?: Spell;
   /** true when this is the identity: every weight 1, every range 1 */
   house: boolean;
   /**
@@ -1122,6 +1132,17 @@ export function measuredWeights(spell: Spell, style: Style, air?: AirAt): Record
   const sig: Signatures | undefined = (style as any).signatures;
   const layers: LayerTable | undefined = (style as any).layers;
   if (!sig && !layers) return weights;
+  // (the hold is only where Root climbs, `rootClimbs`; elsewhere Root reads whole.
+  // Off the place's Zephyr it is read at the place's own Zephyr, as the centre's weights are, so the lists here and the
+  // centre's hold one Root and differ by the air's tilt alone: read here, the hold slid with Zephyr through the places'
+  // blend and stepped a pad darker as Zephyr rose, the Drum & Bass tile's seed 82 strings to the formant pad at 0.65)
+  const hold = layers && rootClimbs(spell) ? rootHoldOf(air ? { ...spell, zephyr: air.centre } : spell, style) : Infinity;
+  // **Past the top of the clean sub every list holds Root** (round root-scale): the drive
+  // and the overdrive are the same track driven, so the pattern, the key and the voice lists read Root as it stands at
+  // the ring's 100 % (never under the place's own); up to it Root moves the dice as any bird does, and every link there
+  // draws what it drew. MEASURED before the hold on a featured track at Root 0.85 pulled to one: half the kicks, half again as many bass
+  // notes an octave lower, the hat another voice
+  const holdAll = rootClimbs(spell) ? Math.max(Number.isFinite(hold) ? hold : HOUSE.root, ROOT_SCALE.lists.holdFrom) : Infinity;
   for (const row of style.candidates) {
     if (layers && LEANS_ON_LAYERS.has(row.of)) {
       const built = layerSignature(layers, row);
@@ -1130,13 +1151,24 @@ export function measuredWeights(spell: Spell, style: Style, air?: AirAt): Record
         // **Zephyr is air** (zephyr-air): a timbre list's Zephyr is read at the place's own Zephyr, where it draws what
         // it drew, and from there the air leans it (`airTiltOf`); every other bird as it was
         const tilt = air && row.of === 'timbre' ? airTiltOf(style, layers, built, row.id, entries, air) : null;
-        weights[row.id] = tilt ? listWeights({ ...spell, zephyr: air!.centre }, built, entries, layers.spread, tilt) : listWeights(spell, built, entries, layers.spread);
+        // **Root past the place's own is held there** for a timbre or voice list (round root-ladder; his question 11-09:
+        // "what's the rule behind picking lead voices on root value increase?": none, the kernel read Root like any bird,
+        // so the die landed elsewhere as Root rose): past the Root of the place a theme stands at (the house's 0.717, the
+        // Dubstep tile's 0.85, blended between places as Zephyr's centre is: `rootHoldOf`) a heavier Root is the same
+        // voices heavier (the scale's rungs: the bass's copy, the edge, the letters; the lean toward the voices that take drive:
+        // `driveLeaned`), never another draw; up to it Root reads as it always did, so every tile and every link at its
+        // place's own Root draws what it drew. MEASURED (the Root sweep at seven tiles, tools/root-ladder-measure.ts): the
+        // lead and the pad flipped at 20 of 56 steps past the house before the hold
+        // (the timbre lists: the leads, the pads, the stabs; a voice list, the drums' and the textures', reads Root as it did)
+        // (round root-scale: the voice lists hold Root from the top of the clean sub, `holdAll`)
+        const held = row.of === 'timbre' ? (spell.root > hold ? { ...spell, root: hold } : spell) : spell.root > holdAll ? { ...spell, root: holdAll } : spell;
+        weights[row.id] = tilt ? listWeights({ ...held, zephyr: air!.centre }, built, entries, layers.spread, tilt) : listWeights(held, built, entries, layers.spread);
         continue;
       }
     }
     const list = sig && sig.lists[row.id];
     if (!list) continue;
-    weights[row.id] = listWeights(spell, list, row.list().map(String), sig!.spread);
+    weights[row.id] = listWeights(spell.root > holdAll ? { ...spell, root: holdAll } : spell, list, row.list().map(String), sig!.spread);
   }
   return weights;
 }
@@ -1161,6 +1193,52 @@ export function airAtOf(spell: Spell, style: Style): AirAt | null {
     return { d: placeDistanceOf(p.birds, p.tempo, { ...spell, zephyr }, bpm), zephyr, radius: p.radius };
   }).filter((x) => x.radius === undefined || x.d <= x.radius));
   return centre === spell.zephyr ? null : { centre, off: spell.zephyr - centre };
+}
+
+/**
+ * **Where a timbre list stops reading Root** (round root-ladder): the Root the bass's own place table tunes the bass at
+ * where the spell stands (`bassSound`'s places: the deep still and the deep half at 0.85, the fast broken deep at 0.80,
+ * the house's 0.717 over most of the ring), never under the house's, blended between places as Zephyr's centre is
+ * (`airBlend`, the distances leaving Root out so along Root's own travel the hold never moves). Past it a timbre list
+ * reads Root as the hold (`measuredWeights`): the tiles and every link at its place's own Root draw what they drew.
+ */
+/**
+ * **Where Root climbs** (round root-ladder; the premise read again in round breaks-rc-fix-root): Root past the house's
+ * on a theme with drums (`derive().drumsOn`, the fact the scale itself reads in the generator). There a heavier
+ * Root is the same track heavier, so the timbre lists and the sound tables hold Root (`rootHoldOf`, `places.ts`
+ * `readPlace`); a drumless theme past the house climbs nothing (the bass there is the room, seed 6's golden at Root 0.85,
+ * Om at 1), so nothing comes heavier in a held draw's place and Root reads whole: a hold
+ * there only redrew a voice (seed 6's golden's stab, fmBell to marimba, and its trim with it).
+ */
+export function rootClimbs(spell: Spell): boolean {
+  return spell.root > HOUSE.root && derive(spell).drumsOn;
+}
+
+/**
+ * **The spell the draws read** (round root-scale): past the top of the clean sub (the
+ * ring's 100 %, never under the place's own Root) Root reads as it stands there, where a theme climbs (`rootClimbs`): the
+ * drive and the overdrive are the same track driven. The draw lists read it (`measuredWeights`) and the library's turn
+ * (the generator's `drawLibrary`: a featured track at Root 0.85 pulled to one drew another recipe, half-time under a
+ * four-floor theme). At or under that Root, the spell itself.
+ */
+export function drawSpellOf<S extends Partial<Spell> | null | undefined>(spell: S, style: Style): S | Spell {
+  if (!spell) return spell;
+  const full = { ...HOUSE, ...spell } as Spell;
+  if (!rootClimbs(full)) return spell;
+  const at = Math.max(rootHoldOf(full, style), ROOT_SCALE.lists.holdFrom);
+  return full.root > at ? { ...full, root: at } : spell;
+}
+
+export function rootHoldOf(spell: Spell, style: Style): number {
+  // the places the bass's own table is tuned at (`bassSound`: the Root each place sets its bass at), the house among them
+  const centres = (style as { places?: { bassSound?: ReadonlyArray<{ place: AirCentre['place'] }> } }).places?.bassSound;
+  if (!centres?.length) return HOUSE.root;
+  const bpm = emberTempo(spell.ember, spell.spark, true);
+  const centre = airBlend([HOUSE_AIR, ...centres.map((c) => c.place)].map((p) => {
+    const root = p.birds.root ?? HOUSE.root;
+    return { d: placeDistanceOf(p.birds, p.tempo, { ...spell, root }, bpm), zephyr: root, radius: p.radius };
+  }).filter((x) => x.radius === undefined || x.d <= x.radius));
+  return Math.max(HOUSE.root, centre);
 }
 
 /** The role a timbre list's voice is heard in, for its air: the pads held, the stabs struck, a lead as its kind. */
@@ -1198,6 +1276,33 @@ function airTiltOf(style: Style, layers: LayerTable, built: ListSignature, id: s
 }
 
 /**
+ * **Root leans a struck list toward the voices that take drive** (round root-ladder; his idea 11-09: *"voice change
+ * following root, to ones that have harder grit or more tunable to harder grit, to the underlying request of an
+ * overdriven tone"*): past the house's Root, on a theme with drums, each struck voice's weight times exp(`per` x how far
+ * from the house's Root to one x its measured fact about the list's middle), the fact `voice-drive.json`'s `takes` (the harmonics the
+ * harmonic bus's edge adds against the legibility it keeps, measured from the sound by tools/voice-drive.ts). A lean
+ * and never a switch: the list's menu stays the place's; at or under the house every weight is as it was, to the bit;
+ * the held lists (the pads, the sustained leads) read none, as the held layers pass the scale's clean door; an
+ * unmeasured voice stands at the middle.
+ */
+function driveLeaned<T extends { v: string; w: number }>(list: T[], style: Style, bias: Bias, id: string, about: ReadonlyArray<{ v: string; w: number }> = list): T[] {
+  if (id === 'padPartners' || id === 'sustainedLeads') return list;
+  const amount = Math.max(0, Math.min(1, (bias.spell.root - ROOT_SCALE.house) / (1 - ROOT_SCALE.house)));
+  if (!(amount > 0) || !bias.derived.drumsOn || !DRIVE_PER) return list;
+  // (a lead list's held voices stand at the middle too: the held layers pass the clean door, so the drive is not theirs)
+  const role = timbreRoleOf(style, id);
+  const takes = (v: string): number | null => { const e = DRIVE_TABLE[v]; return e && e.layer !== 'bass' && typeof e.takes === 'number' && role(v) !== 'held' ? e.takes : null; };
+  // (the middle the facts are read about is `about`'s: the list itself, or the place's centre where the draw is coupled to
+  // it, so the centre and the list here take the same factor entry for entry and the air's tilt between them stands)
+  const a = airAbout(about.map((e) => ({ v: e.v, w: e.w })), takes);
+  if (a.every((x) => x === 0)) return list;
+  // (the same list handed back where the lean moves nothing, so the draw knows there is no step to walk)
+  return list.map((e, i) => (a[i] === 0 ? e : { ...e, w: e.w * Math.exp(DRIVE_PER * amount * a[i]) }));
+}
+const DRIVE_TABLE = (DRIVE as { voices: Record<string, { layer: string; takes: number | null }> }).voices;
+const DRIVE_PER: number = ROOT_SCALE.lean.per;
+
+/**
  * **A timbre list's draw** (zephyr-air): the list as the bias weighs it, through `chain` (the hold lean, the scene's
  * admission, the far-apart rule), on one die. Where the spell stands off its place's Zephyr the draw is coupled to the
  * place's own (`airDraw`): the same die, the same voice at the centre, and off it a voice only ever airier as Zephyr
@@ -1206,16 +1311,30 @@ function airTiltOf(style: Style, layers: LayerTable, built: ListSignature, id: s
 export function drawTimbre(rng: Rng, style: Style, list: ReadonlyArray<{ v: string; w: number }>, bias: Bias, id: string,
   chain: <T extends { v: string; w: number }>(list: T[]) => T[] = (l) => l): string {
   const here = chain(scaleWeighted(list as Array<{ v: string; w: number }>, bias, id));
-  const C = bias.airCentre?.weights[id];
-  if (!C || C.length !== list.length) return rng.weighted(here);
-  const centre = chain(list.map((e, i) => (C[i] === 1 ? e : { ...e, w: e.w * C[i] })));
+  // Root's lean toward the voices that take drive (round root-ladder; `root-scale.json` `lean`), a step of its own, coupled the same way
+  // (`drawCoupled`): the die's point carried onto the drive's ladder, so at a place's own Zephyr, as Root rises, a theme's
+  // voice only ever steps toward a voice that takes it, never back; a list the lean leaves as it was walks the step
+  // without moving
+  const driven = driveLeaned(here, style, bias, id);
   const role = timbreRoleOf(style, id);
+  const groupOf = id === 'leadTimbres' ? role : undefined;
+  const takesOf = (v: string): number => { const e = DRIVE_TABLE[v]; return e && e.layer !== 'bass' && typeof e.takes === 'number' && role(v) !== 'held' ? e.takes : 0.5; };
+  const C = bias.airCentre?.weights[id];
+  if (!C || C.length !== list.length) return driven === here ? rng.weighted(here) : drawCoupled(rng, here, [{ to: driven, order: takesOf, groupOf }]);
+  const centre = chain(list.map((e, i) => (C[i] === 1 ? e : { ...e, w: e.w * C[i] })));
   // the air's order, about the same middle the lean is taken about (the whole list's, `airTiltOf`)
   const a = airAbout(list.map((e) => ({ v: e.v, w: 1 })), voiceAir(role));
   const at = new Map(list.map((e, i) => [e.v, a[i]]));
   // a lead list's held and struck voices each keep their share: Zephyr moves the air of the voice in front, not whether
   // the lead holds the chord or strikes the figure (the front is the keys that play, and a held lead hands it to the stab)
-  return airDraw(rng, centre, here, (v) => at.get(v) ?? 0, id === 'leadTimbres' ? role : undefined);
+  if (driven === here) return airDraw(rng, centre, here, (v) => at.get(v) ?? 0, groupOf);
+  // **off the place's Zephyr the drive's step comes first and the air's last** (round breaks-rc-fix-root): the centre leaned
+  // toward drive on its own ladder, then that point carried onto the air's ladder of the list here leaned by the same
+  // factors, entry for entry; so the air's step is the tilt `airDraw` walks and Zephyr only ever steps a voice airier (the
+  // air check's rule). The drive's step after the air's re-sorted the air's point by drive and stepped darker (the Drum &
+  // Bass tile's lead, seed 1: triLead to fmGlass at Zephyr 0.20). At the centre the two orders are one draw.
+  return drawCoupled(rng, centre, [{ to: driveLeaned(centre, style, bias, id), order: takesOf, groupOf },
+    { to: driveLeaned(here, style, bias, id, centre), order: (v) => at.get(v) ?? 0, groupOf }]);
 }
 
 /**
@@ -1333,7 +1452,17 @@ export function biasFor(spell: Partial<Spell> | null | undefined, style: Style):
     return cached;
   }
 
-  const s = asSpell(spell);
+  const played = asSpell(spell);
+  // **Root past the ring's 100 % turns the bass, never the arrangement** (round root-hold-form; the measure round's
+  // finding, 11-11: at Root about 0.96 the parts drew again on most tiles, the Trance tile's shaker gone and its pad
+  // redrawn, the Drum & Bass tile's riff and form, the fills, the progression; at 130 % another arrangement, the mix up
+  // to 2-3 LU off, where the scale promises the same track with a heavier bass). The hold was the draw lists' and the
+  // library's turn (`measuredWeights`, `drawSpellOf`); every die reads this bias, so here it is every die's: past the
+  // top of the clean sub (never under the place's own Root) the dice read Root held there, the parts' chances, the
+  // place tables' rows, the phrasing's leans, the voices' lean toward drive, the air's centre; the sound reads the
+  // spell as it plays (`played`, `playedSpell`: the knobs, the low end's levels and tone Root leans, the bass drive, the
+  // scale). At or under the hold, and on a theme that does not climb (no drums), this is the spell itself, to the bit
+  const s = drawSpellOf(played, style) as Spell;
   const controls = musicalControls(s, style);
   const air = airAtOf(s, style);
   return {
@@ -1344,9 +1473,13 @@ export function biasFor(spell: Partial<Spell> | null | undefined, style: Style):
     spell: s,
     derived: derive(s),
     house: false,
+    ...(s.root !== played.root ? { played } : {}),
     ...(controls ? { controls } : {}),
   };
 }
+
+/** **The spell as it plays** (round root-hold-form): Root as the link has it, for the sound; the dice read `bias.spell`. */
+export const playedSpell = (bias: Pick<Bias, 'spell' | 'played'>): Spell => bias.played ?? bias.spell;
 
 /**
  * The weights for one list, by the id the style gives it. A list the bias has

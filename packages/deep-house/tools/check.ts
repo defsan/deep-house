@@ -16,6 +16,7 @@
 
 import crypto from 'node:crypto';
 import { WAIT_ALPHA } from '../src/wait.ts';
+import { kickDrop } from '../src/kick-drop.ts';
 import { INK as VIEW_INK } from '../src/machine/look.ts';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -132,10 +133,11 @@ import { CLIP_DB, HOT_DB, windowFor } from '@deep-house/engine/taps';
 import { FRAME_MS, COARSE_FRAME_MS } from '../src/machine/store.ts';
 import { FAMILY_GAP, FRAME_LABEL, FRAME_PAD, INSET, KEY_GAP, KEY_H, KEY_INSET, KEY_W, LEGEND_H, LEVEL_W, PAD, RADIUS, SOURCE_GAP, SOURCE_H, SOURCE_H2, SOURCE_KEYS_W, bellsAt, layoutCanvas, mainPath, oneLine, rackOf, shapeOf } from '../src/machine/layout.ts';
 import { SPACE } from '../src/machine/look.ts';
-import { GROUPS, lanePart, lanesOfTheme } from '../src/machine/model.ts';
+import { GROUPS, lanePart, lanesOfTheme, sourceRows } from '../src/machine/model.ts';
 import { ENGINES as STILL_ENGINES, FITS as STILL_FITS, FLOOR_HUNG, moved as stillMoved, setLayouts, sourcesFoot, stackOf } from './measure-lanes.ts';
 import { KIT_IDS, kitOf, kitProblems } from '../src/kit.ts';
 import { DRUMS as PLACED_DRUMS } from '../src/styles/deep-house-places.ts';
+import { marksOf } from '../src/ring-subsections.ts';
 import { ENTRIES as MANUAL, KEY_PAGES, manualKey, said } from '../src/machine/manual.ts';
 import { METER_FLOOR, SCALE, meterAt } from '../src/machine/look.ts';
 import { note, forget, lines, keepPlace, sentence } from '../src/ledger.ts';
@@ -2594,6 +2596,7 @@ const REPORT_SITES = [
   ['control.ts', 'if (ask === trackAsk) { try { state.track = planned(i); emit(); } catch (err) {', 'plan', 1],
   ['control.ts', 'try { l = await landing.later; } catch (err) {', 'plan', 1],
   ['control.ts', 'try { fn(r); } catch (err) {', 'page', 1],
+  ['control.ts', 'try { fn(); } catch (err) {', 'page', 1],
   ['control.ts', '{ strategy: state.strategy }); } catch (e) {', 'link', 1],
   ['control.ts', 'recipe: here.recipe, accompaniment: here.accompaniment, development: here.development })}` }).spell;', 'link', 1],
   ['control.ts', 'try { cast = recipesFor({ masterSeed: L.seed, strategy: L.strategy, search }); } catch (e) {', 'link', 1],
@@ -2606,6 +2609,9 @@ const REPORT_SITES = [
   ['ring.ts', 'later.then((t) => take(plannedReadout(t, r, spell)), (e) => {', 'plan', 1],
   ['ring.ts', '// a plan that cannot be drawn is a report, as it is below', 'plan', 1],
   ['ring.ts', "console.error('deep-house: the machine view would not open', err);", 'view', 1],
+  // round machine-midi (11-14): the MIDI clock's start and the kept desk's return, each loaded as the page opens
+  ['ring.ts', "void import('./midi/run.ts').then((m) => m.startMidi(control)).catch((err) =>", 'view', 1],
+  ['ring.ts', "void import('./machine/keep.ts').then((m) => m.keepDesk(control)).catch((err) =>", 'view', 1],
   ['ring.ts', '} catch (e) { /* a page with no history to write on */', 'address', 1],
   ['motion.ts', 'try { fn(on); } catch (err) {', 'page', 1],
 ];
@@ -3166,7 +3172,11 @@ check('the ring\'s marks for a held bird are the value and nothing beside it', (
   must(ringNum('OFF_AXIS_EDGE') > 0 && ringNum('OFF_AXIS_EDGE') < 0.5, 'the play off the axis does not close at both ends of the spoke');
   // A still press on a bird is the die's own hold, `HOLD_MS`, by name: the
   // bird's copy of the number went in round (f) of the reconciled review (D40).
+  // Since 11-12 it shows after a quick still moment and runs three times the
+  // die's: a hand resting before it pulls let every bird go.
   must(ringNum('HOLD_MS') === 700 && !/\bBIRD_HOLD_MS\b/.test(RING), `the hold is ${ringNum('HOLD_MS')} ms, or a bird keeps a hold of its own`);
+  must(ringNum('BIRD_HOLD_WAIT_MS') >= 300 && ringNum('BIRD_HOLD_WAIT_MS') <= 400 && ringNum('BIRD_HOLD_TIMES') === 3,
+    `a bird's hold shows after ${ringNum('BIRD_HOLD_WAIT_MS')} ms and runs ${ringNum('BIRD_HOLD_TIMES')} times the die's, not 300-400 and three`);
   must(ringNum('SIZE_CORE') < 1 && ringNum('SIZE_RIM') > 1, 'a bird is not smaller at the core and bigger at the rim');
   // round K4: never more than 5 % bigger than a control, on any square
   must(ringNum('SIZE_RIM') <= 1.05, `a bird at the rim is ${ringNum('SIZE_RIM')} of a control, over the 5 % Eugene allows`);
@@ -3178,7 +3188,7 @@ check('the ring\'s marks for a held bird are the value and nothing beside it', (
   return `the radius is the value, the percent on the title line says it, and a bird's two indicators are the die's: the sector filling `
     + `inside the node is the wait to the phrase line, off the seam's own clock, the same two numbers the die fills from, and the sweep `
     + `round the outline is the long press; no filled centre and no ring outside the node; a still press on any bird `
-    + `lets every bird go after ${ringNum('HOLD_MS')} ms, the die's own hold; a lifted bird grows ${ringNum('LIFT')} and plays `
+    + `shows its ring after ${ringNum('BIRD_HOLD_WAIT_MS')} ms and lets every bird go ${ringNum('BIRD_HOLD_TIMES')} times the die's ${ringNum('HOLD_MS')} ms later; a lifted bird grows ${ringNum('LIFT')} and plays `
     + `${ringNum('OFF_AXIS_PX')} px off its axis through the middle of the spoke; the phone and an arrow step ${TAP_STEP} % at a press, a page ${PULL_PAGE} %; one added word, "release", `
     + `said in the four actions' own band after ${ringNum('RELEASE_MS')} ms, taken by a second press and by no key; `
     + `a focused cell answers ${keys.length} keys and every one of them stops there`;
@@ -3479,7 +3489,10 @@ check(`a house main more than 2 LU under its target is one its headroom cannot g
     if (loudnessFamily(f) !== 'house') continue;
     n++;
     const first = (plan as { unsplit?: typeof plan }).unsplit ?? plan;
-    const target = trimTargetLufs(first), pred = predictedLufs(first);
+    // (a theme the break kit plays is aimed under the model on purpose, its room under the limiter: his pick 11-09,
+    // `break-kit.json` `dynamics`; its line moves with its aim)
+    const dyn = Number((plan as { breakKit?: { dynamicsDb?: number } }).breakKit?.dynamicsDb ?? 0);
+    const target = trimTargetLufs(first) + dyn, pred = predictedLufs(first);
     const by = target - (pred + plan.trimDb * trimSlope(f, plan.style, plan.trimDb));
     const x = named.get(link);
     if (by > names.shortLu) {
@@ -3539,11 +3552,17 @@ check('the sum clip is planned on every house main, its top at its place\'s top,
   for (const { place, seed, link, plan, f: read } of theGridMains()) {
     // (round long-main: a theme with a half-break keeps the trim and the clip it was planned with before the split, so
     // they are read off that plan, `unsplit`)
-    const unsplit = (plan as { unsplit?: typeof plan }).unsplit;
+    // (and since round siren (11-30) the two-tone line is played again as a curve after the trim and the clip are set,
+    // `set-plan.ts` `twoToneLast`, so a plan it moved is read with the events the trim read, `untoned`)
+    const asTrimRead = (p: typeof plan) => (p as { unsplit?: typeof plan }).unsplit ?? ((p as { untoned?: typeof plan.events }).untoned ? { ...p, events: (p as { untoned?: typeof plan.events }).untoned! } : null);
+    const unsplit = asTrimRead(plan);
     const drawn = unsplit ? loudnessFeatures(unsplit, plan.style) : read;
     const stabCut = ((plan as { punchRead?: { cutDb: number } }).punchRead?.cutDb ?? 0) < 0;
-    const bare = plan.topLanes?.hatCutDb || stabCut ? unceiled(link) : plan, f = bare === plan ? drawn : loudnessFeatures((bare as { unsplit?: typeof plan }).unsplit ?? bare, plan.style);
-    must(bare.trimDb === plan.trimDb && JSON.stringify(bare.paramOverrides?.master?.sumClip) === JSON.stringify(plan.paramOverrides?.master?.sumClip),
+    const bare = plan.topLanes?.hatCutDb || stabCut ? unceiled(link) : plan, f = bare === plan ? drawn : loudnessFeatures(asTrimRead(bare) ?? bare, plan.style);
+    // (since root-level (11-12): Root's give-back is read off the theme as it plays, after the ceilings, by design, so
+    // the trim the ceilings must not move is the one before it, `root-lean.ts` `rootLeanTrim`)
+    const beforeGive = (p: typeof plan) => (p.trimDb ?? 0) - ((p as { rootLean?: { giveBackDb?: number } }).rootLean?.giveBackDb ?? 0);
+    must(Math.abs(beforeGive(bare) - beforeGive(plan)) < 2e-3 && JSON.stringify(bare.paramOverrides?.master?.sumClip) === JSON.stringify(plan.paramOverrides?.master?.sumClip),
       `${place} seed ${seed}: the hats' or the stab's ceiling moved the trim or the clip`);
     const clip = plan.paramOverrides?.master?.sumClip;
     const want = loudnessFamily(f) === 'house';
@@ -4440,14 +4459,14 @@ check('house-v2 is house-v1\'s composing data with the composing switches on, an
   // `keysByBody` (the piano's lane by how much of its band the bed covers); and break-pulse-rule's `breakPulse` (a beat-led
   // theme's breaks keep a carrier of their own sounds); and stereo-motion's `stereoPlan` (the width stage's side and
   // breathing written by the form); and since tops-bus-2 (11-02, his go on wave 2: "T22 okay / T24 ok / T32 ok") its three
-  // `topsWidth`, `topsWidthForm`, `topsCharacter` (the top's width and colour, `src/tops-width.ts`): 41 switches to 44; and dark-fronts' `darkFronts` (the front where the bass leads, `src/dark-fronts.ts`): 45; and long-main's `halfBreaks` (a half-break in a main that stands still, `src/long-main.ts`): 46; and stab-punch's `stabPunch` (the stab lane's fixed punch gives way by the scene, `src/stab-punch.ts`): 47.
+  // `topsWidth`, `topsWidthForm`, `topsCharacter` (the top's width and colour, `src/tops-width.ts`): 41 switches to 44; and dark-fronts' `darkFronts` (the front where the bass leads, `src/dark-fronts.ts`): 45; and long-main's `halfBreaks` (a half-break in a main that stands still, `src/long-main.ts`): 46; and stab-punch's `stabPunch` (the stab lane's fixed punch gives way by the scene, `src/stab-punch.ts`): 47; the trance corner drawn and the roll as a build device: 49; and kick-and-air's `kickDrop` (the kick's drop a grade the theme draws, `src/kick-drop.ts`) and `roomAir` (the air between the drum hits): 51.
   const sw = v2.switches;
   // Every switch is on: `bassSolo`, round S3's experiment, was written off
   // until Eugene had heard it, and is on since S17 ("commit it").
   // ...except one off by his ear: round tops-bus's step-out before a drop (11-02: "hardly noticable"), kept a switch away.
   const OFF_BY_EAR = ['topsStepOut'];
   for (const [k, v] of Object.entries(sw)) must(v === !OFF_BY_EAR.includes(k), OFF_BY_EAR.includes(k) ? `the switch ${k} is on, where his ear turned it off` : `the switch ${k} is off, and every one of them is on`);
-  must(Object.keys(sw).length === 49, `${Object.keys(sw).length} switches, and there are three reachability facts (the organ's fourth gone since round sound-properties), one derived state, one set of knobs, one theme, one lead entry, one section's edges, one section's phrases, one set of section lines on the phrase, one set of lead-ins, one entrance swell, one bus sweep, one set of glue fades, one sparse texture, one bass solo, one hat ring, one hat by section, one opening sound, one glue gate, one silence rule, one library draw, one set of place tables, one rule for two mains alike, one master tone by theme, one set of small things inside a section, one arrangement hygiene, one set of the arrangement's phrases, one pad arc, one rule for the keys by the hats, one for the keys by the body, one set of the keys' moments, one break that keeps its rhythm, one breakdown bed lifted from where the groove left it, one held block, one chord stab's shape in front, one front where the bass leads, one half-break in a main that stands still, one stab lane's way out of its fixed punch, one trance corner drawn, one roll that is a build device, one stereo plan by the form and the top's bus moved by the form, four ways (the lid, the step-out, the air, the second drop), and the top's width and colour, three ways (the hat in the middle, the width with the form, the air as the track's character) (the lane floors are level machinery and every style's since V1-1)`);
+  must(Object.keys(sw).length === 51, `${Object.keys(sw).length} switches, and there are three reachability facts (the organ's fourth gone since round sound-properties), one derived state, one set of knobs, one theme, one lead entry, one section's edges, one section's phrases, one set of section lines on the phrase, one set of lead-ins, one entrance swell, one bus sweep, one set of glue fades, one sparse texture, one bass solo, one hat ring, one hat by section, one opening sound, one glue gate, one silence rule, one library draw, one set of place tables, one rule for two mains alike, one master tone by theme, one set of small things inside a section, one arrangement hygiene, one set of the arrangement's phrases, one pad arc, one rule for the keys by the hats, one for the keys by the body, one set of the keys' moments, one break that keeps its rhythm, one breakdown bed lifted from where the groove left it, one held block, one chord stab's shape in front, one front where the bass leads, one half-break in a main that stands still, one stab lane's way out of its fixed punch, one trance corner drawn, one roll that is a build device, one stereo plan by the form and the top's bus moved by the form, four ways (the lid, the step-out, the air, the second drop), and the top's width and colour, three ways (the hat in the middle, the width with the form, the air as the track's character), one kick's drop graded by the theme and one air between the drum hits (the lane floors are level machinery and every style's since V1-1)`);
   must(sw.derived === true, 'house-v2 does not read the derived state');
   must(sw.knobs === true, 'house-v2 does not season the voices it draws');
   must(sw.motif === true, 'house-v2 draws no theme');
@@ -5273,7 +5292,9 @@ check('house-v2 leans a timbre list that house-v1 could not', () => {
   let moved = 0;
   const lines = [];
   for (const b of BIRDS) {
-    const spell = { ...HOUSE, [b]: 0.85 };
+    // (Root is pulled down: past the house a timbre list reads Root at the house, so a heavier Root is the same voices
+    // heavier (round root-ladder); under it Root reads as every bird does, and the pull down moves the list the other way)
+    const spell = { ...HOUSE, [b]: b === 'root' ? 0.55 : 0.85 };
     // house-v1 does not move, on any bird: nothing in its table separates its
     // seven, so every weight of its list is 1 and the draw is `pick`.
     must(key(shares('house-v1', spell)) === key(houseV1), `house-v1's lead shares moved on a pull of ${b}`);
@@ -5281,7 +5302,7 @@ check('house-v2 leans a timbre list that house-v1 could not', () => {
     // the timbre whose own reading sits highest on the pulled bird gains on the
     // one that sits lowest. Not "the weights are different" — which way.
     const after = at(spell);
-    const sorted = live.filter((t) => layers.rows[t]).sort((x, y) => layers.rows[y].mean[b] - layers.rows[x].mean[b]);
+    const sorted = live.filter((t) => layers.rows[t]).sort((x, y) => (layers.rows[y].mean[b] - layers.rows[x].mean[b]) * (b === 'root' ? -1 : 1));
     const top = sorted[0];
     const bottom = sorted[sorted.length - 1];
     must(after[top] > after[bottom],
@@ -5955,6 +5976,26 @@ const deskMeasure = (async () => {
   }
 })();
 const desk1 = await deskMeasure.catch((e) => ({ error: e }));
+check('the kick\'s drop reads the tempo the drums are felt at: a half-time groove at 140 is graded as a slow one, a four at 140 as a driving one', () => {
+  // his word 11-12: "faster bpm doesn't mean faster music, as in dnb or dub" (`src/kick-drop.ts`, `feltPulseOf`)
+  const bpm = 140, bar = 240 / bpm, bars = 8;
+  const groove = (kicks: number[], snares: number[]) => {
+    const events: Array<Record<string, unknown>> = [];
+    for (let b = 0; b < bars; b++) {
+      for (const s of kicks) events.push({ layer: 'kick', voice: 'kick', bus: 'kick', bar: b, step: s, t: (b + s / 16) * bar });
+      for (const s of snares) events.push({ layer: 'clap', voice: 'snare', bus: 'drums', bar: b, step: s, t: (b + s / 16) * bar });
+      events.push({ layer: 'keys', voice: 'pad', bar: b, t: b * bar });
+    }
+    return { bpm, barSeconds: bar, arrangement: { sections: [{ kind: 'main', startBar: 0, bars }] }, events } as never;
+  };
+  const room = { startHz: 54, pitchTime: 0.03 };
+  const half = kickDrop(groove([0, 10], [8]), room)!;
+  const four = kickDrop(groove([0, 4, 8, 12], [4, 12]), room)!;
+  must(half.felt === 70 && half.grade === 0, `a half-time groove at 140 is felt at ${half.felt} and graded ${half.grade}, not 70 and nought`);
+  must(four.felt === 140 && four.grade === 1, `a four at 140 is felt at ${four.felt} and graded ${four.grade}, not 140 and one`);
+  return `a half-time groove at 140 is felt at ${half.felt} and keeps the room's flat kick; a four at 140 takes the full drop`;
+});
+
 check('a moved number reaches the next note: the kit kick at 45 Hz strikes at 45 from its next hit, and from a body rendered at 45 once the window is prepared again', () => {
   if (desk1.error) throw desk1.error;
   const { row, first, next, back } = desk1;
@@ -6055,15 +6096,17 @@ check('the stage\'s blocks are setters: no move is the same settings, every box 
   const held = rowsOf.map((r) => { const now = lineOf(r); const was = blessedLine(r.link); return now.hash === was.hash ? null : r.link; }).filter(Boolean);
   const movedPlan = played(DUB).plan;
   const movedHash = themeHash(movedPlan);
-  const sameSettings = settingsOf(movedPlan).bass.parallel.blend === 0.45 && programOf(movedPlan).settings.sidechain.lowDepthDb === -5;
+  // (the half-time link's copy blend is the plan's own: the place's 0.45 with the room above it filled by Root's scale at the tile's Root 0.85)
+  const restBlend = restProgram.settings.bass.parallel.blend;
+  const sameSettings = settingsOf(movedPlan).bass.parallel.blend === restBlend && programOf(movedPlan).settings.sidechain.lowDepthDb === -5;
   const on = Object.keys(stageMoves()).length;
   clearStage();
   must(!held.length, `with the stage's moves on, the link digest moved for ${held.join(', ')}`);
   must(movedHash === restHash, 'with the stage\'s moves on, seed 6 at the half-time spell planned a different program');
-  must(sameSettings && restProgram.settings.bass.parallel.blend === 0.45, 'with the stage\'s moves on, the plan\'s own settings read a moved number');
+  must(sameSettings && restBlend >= 0.45 && restBlend < 0.6, `with the stage's moves on, the plan's own settings read a moved number (the copy's blend ${settingsOf(movedPlan).bass.parallel.blend} against the plan's ${restBlend})`);
   return `${drawn.size} stage boxes drawn on the two rooms, every one declared (${Object.values(STAGE).reduce((n, B) => n + B.lines.length, 0)} lines, ${Object.values(STAGE).reduce((n, B) => n + B.fixed.length, 0)} fixed with a reason); `
     + `the settings come back the very object at rest; ${lines} lines over the two rooms put at both ends and past them (${moves} moves, each a frozen copy the same for one version, a graph built at rest moved through its door — ${Object.entries(hows).map(([k, n]) => `${n} ${k}`).join(', ')} — and one built with the move on, each described); `
-    + `with ${on} lines moved, ${rowsOf.length} rows of the link digest and the half-time link plan the same programs, and the plan's settings read the room's 0.45 and −5 dB`;
+    + `with ${on} lines moved, ${rowsOf.length} rows of the link digest and the half-time link plan the same programs, and the plan's settings read the room's ${restBlend} and −5 dB`;
 });
 
 // The measurement D2 asks for, on the half-time link's own program: the
@@ -6072,7 +6115,7 @@ check('the stage\'s blocks are setters: no move is the same settings, every box 
 // make-up makes a blend of one an edge as loud as the clean bass, so its level
 // under the clean one is 20 log10 of the blend), and the duck's floor on the
 // bass as the next kick writes it through `fireEvent`, the path a deck plays.
-check('a stage move reaches the sound: on the half-time link the copy\'s blend ramps 0.45 to 0.6 and the duck under the knock falls from −5 to −6 dB from the next kick, live; the next theme is built with both', () => {
+check('a stage move reaches the sound: on the half-time link the copy\'s blend ramps from the plan\'s own (the place\'s 0.45 up the Root ladder) to 0.6 and the duck under the knock falls from −5 to −6 dB from the next kick, live; the next theme is built with both', () => {
   clearStage();
   const prog = programOf(played(DUB).plan);
   const S = prog.settings;
@@ -6110,7 +6153,8 @@ check('a stage move reaches the sound: on the half-time link the copy\'s blend r
   must(how0 === 'live' && how1 === 'live' && w.every((h) => h === 'live'), `the moves reached the graph as ${[how0, how1, ...w].join(', ')}`);
   must(Math.abs(db(duck0) + 5) < 0.01 && Math.abs(db(duck1) + 6) < 0.01, `the duck under the knock read ${db(duck0)} dB at the room and ${db(duck1)} dB after the move`);
   must(/-6 dB/.test(note), `the low duck's box reads "${note}" after the move`);
-  must(Math.abs(blend0 - 0.45) < 1e-9 && end && Math.abs(end[1] - 0.6) < 1e-9 && Math.abs(end[2] - 2.04) < 1e-9, `the copy's blend stood at ${blend0} and ramped to ${end && end[1]} at ${end && end[2]}`);
+  const planBlend = S.bass.parallel.blend;
+  must(Math.abs(blend0 - planBlend) < 1e-9 && planBlend >= 0.45 && planBlend < 0.6 && end && Math.abs(end[1] - 0.6) < 1e-9 && Math.abs(end[2] - 2.04) < 1e-9, `the copy's blend stood at ${blend0} (the plan's ${planBlend}) and ramped to ${end && end[1]} at ${end && end[2]}`);
   must(Math.abs(db(nextFloor) + 6) < 0.01 && nextBlend === 0.6, `the next theme was built at ${db(nextFloor)} dB and a blend of ${nextBlend}`);
   must(withStage(S) === S, 'the layer was not clear after');
   return `the copy's blend stood at ${blend0} (${db(blend0)} dB under the clean bass) and ramped to ${end[1]} (${db(end[1])} dB) over 40 ms; the wobble moved live to one beat a cycle at depth 0.7; `
@@ -6408,6 +6452,9 @@ check('a scene is the desk as one value: every layer round-trips through its sto
         : { mute: [...next.mute], solo: [...next.solo], dry: [...next.dry], ...(Object.keys(gain).length ? { gain } : {}) };
     },
     resetSources() { sm = null; },
+    // no address gave this mix: the desk is the strips' only hand (control.ts's own `mixFromAddress`)
+    mixFromAddress: false,
+    releaseAddressMix() {},
     emit() {},
   };
   const kept = new Map();
@@ -6551,7 +6598,7 @@ check('a band leant while a cast arrives waits for it, shown as waiting, and is 
   const said = since(n0);
   must(leans.airDb && leans.airDb.offset === 2 && leans.airDb.over === 2.1, `after the cast the master was leant ${JSON.stringify(leans)}`);
   must(desk.state().bands.air === 2 && desk.state().waits.air === undefined, `after the cast the desk reads ${JSON.stringify(desk.state())}`);
-  must(said.length === 2 && said[0] === "the master's air will be leant +2 dB once the cast lands" && said[1] === "the master's bands were leant once the cast landed, as the hand asked under it",
+  must(said.length === 2 && said[0] === "the master's air will be leant +2 dB once the cast lands" && said[1] === "the master's bands were leant again once the cast landed",
     `the lean wrote ${JSON.stringify(said)}`);
   const landed = { ...leans.airDb };
   desk.release();
@@ -6914,12 +6961,19 @@ check('a derived tempo family is one grid, and a broken kit is a snare', () => {
     broken++;
     must(t.dice.breakMask, `a broken theme drew no break`);
     drawn.add(t.dice.breakMask);
-    const row = breaks.find((b) => b.name === t.dice.breakMask);
+    // (a place with figures of its own draws them: the fast broken places', and since breaks-review the broken driving
+    // place's, two bars long, the kick's step read in either bar)
+    const row = breaks.find((b) => b.name === t.dice.breakMask) ?? (v2.places?.breaks ?? []).flatMap((e) => e.masks).find((b) => b.name === t.dice.breakMask);
+    must(row, `${t.dice.breakMask} is in no table of breaks`);
     // (a build's bars are the arrangement's gesture, a kick roll or a stutter's eighths among them: U2d)
     const built = new Set((t.phrasing?.builds ?? []).flatMap((b) => (b.beats > 4 ? [b.line - 2, b.line - 1] : [b.line - 1])));
+    // (and since breaks-review the house's own small things at the broken driving place: a switch-up, a turnaround or a
+    // variation writes its own kick on the bars it marks on the rim)
+    for (const m of marksOf(t, t.bars)) for (let b = m.from; b <= m.to; b++) built.add(b);
     const steps = new Set(t.events.filter((e) => e.voice === 'kick' && !built.has(e.bar)).map((e) => e.step));
-    for (const st of steps) must(row.m[st] === 'x', `the kick fired on step ${st} and ${row.name} does not`);
-    snares += t.events.filter((e) => e.voice === 'snare').length;
+    for (const st of steps) must(row.m[st] === 'x' || row.m[16 + st] === 'x', `the kick fired on step ${st} and ${row.name} does not`);
+    // the snare the kit drew, whichever row plays it (round snare-real: the broken kit's own, `BROKEN_KIT_SOUNDS`)
+    snares += t.events.filter((e) => (e.drawn ?? e.voice) === 'snare').length;
     claps += t.events.filter((e) => e.voice === 'clap').length;
   }
   must(snares > 0 && claps === 0, `${broken} broken themes played ${snares} snares and ${claps} claps`);
@@ -8542,7 +8596,7 @@ check('the layout places the machine each strategy describes, with no box on ano
   for (const id of STRATEGY_IDS) {
     const track = planTheme('1', 0, { preset: 'auto', strategy: id });
     const bar = 40;
-    const part = joinParts(lanePart(lanesOfTheme({ track, bar }), false), describeGraph(null, settingsOf(track)), describeDeck(null), describeMaster(null));
+    const part = joinParts(lanePart(sourceRows(lanesOfTheme({ track, bar }), track), false), describeGraph(null, settingsOf(track)), describeDeck(null), describeMaster(null));
     part.nodes.push({ id: 'sink', label: 'OUTPUT', kind: 'output', stage: 'output', made: '—', readings: [], state: 'idle' });
     const canvas = layoutCanvas(part, GROUPS, { width: 1440 - 336 - 312 - 2, height: 900 });
     must(canvas.places.size === part.nodes.length, `${id}: ${part.nodes.length - canvas.places.size} of ${part.nodes.length} boxes were not placed`);
@@ -8638,7 +8692,7 @@ check('every corner is one radius, and three or more wires into one face of a bo
   const radii = (d) => [...d.matchAll(/A (-?[\d.]+) /g)].map((m) => +m[1]);
   for (const id of STRATEGY_IDS) {
     const track = planTheme('1', 0, { preset: 'auto', strategy: id });
-    const part = joinParts(lanePart(lanesOfTheme({ track, bar: 40 }), false), describeGraph(null, settingsOf(track)), describeDeck(null), describeMaster(null));
+    const part = joinParts(lanePart(sourceRows(lanesOfTheme({ track, bar: 40 }), track), false), describeGraph(null, settingsOf(track)), describeDeck(null), describeMaster(null));
     part.nodes.push({ id: 'sink', label: 'OUTPUT', kind: 'output', stage: 'output', made: '—', readings: [], state: 'idle' });
     for (const [name, fit, S] of [['phone', undefined, 1], ['1440', { width: 1440 - 336 - 312 - 2, height: 900, space: 1.5, type: 1 }, 1.5], ['2560', { width: 2560 - 420 - 390 - 2, height: 1440, space: 1.6, type: 1.25 }, 1.6]]) {
       const c = layoutCanvas(part, GROUPS, fit);
@@ -8693,9 +8747,11 @@ check('every corner is one radius, and three or more wires into one face of a bo
         }
       }
       if (name === '1440') {
-        const drums = c.joins.find((x) => x.id.startsWith('bus:drums|top'));
-        must(drums && drums.count >= 3, `${id}: the wires into DRUMS do not join (${c.joins.map((x) => x.id).join(', ') || 'no joins'})`);
-        said.push(`${id}: ${corners} corners at ${R} or half a short jog, ${heads} joined arrivals of ${arrivals} wires, DRUMS ${drums.count} into one`);
+        // the busiest arrival joins: since the strips are the parts (machine/plain.ts) seed 1's drums are one strip
+        // under house-v2 and its held parts land on the melodic bus, so the box taking the most wires is named by the join
+        const most = c.joins.reduce((m, x) => (!m || x.count > m.count ? x : m), null);
+        must(most && most.count >= 3, `${id}: no three wires into one box join (${c.joins.map((x) => x.id).join(', ') || 'no joins'})`);
+        said.push(`${id}: ${corners} corners at ${R} or half a short jog, ${heads} joined arrivals of ${arrivals} wires, ${most.id.split('|')[0].replace(/^bus:/, '').toUpperCase()} ${most.count} into one`);
       }
     }
   }
@@ -8792,7 +8848,7 @@ check('one spacing scale, and no box nearer a frame or another box than it says'
   const said = [];
   for (const [id, fit] of [...STRATEGY_IDS.map((x) => [x, { width: 1440 - 336 - 312 - 2, height: 900 }]), [STRATEGY_IDS[STRATEGY_IDS.length - 1], { width: 390, height: 0 }]]) {
     const track = planTheme('1', 0, { preset: 'auto', strategy: id });
-    const part = joinParts(lanePart(lanesOfTheme({ track, bar: 40 }), false), describeGraph(null, settingsOf(track), ['background', 'immersed']), describeDeck(null), describeMaster(null));
+    const part = joinParts(lanePart(sourceRows(lanesOfTheme({ track, bar: 40 }), track), false), describeGraph(null, settingsOf(track), ['background', 'immersed']), describeDeck(null), describeMaster(null));
     part.nodes.push({ id: 'sink', label: 'OUTPUT', kind: 'output', stage: 'output', made: '—', readings: [], state: 'idle' });
     const c = layoutCanvas(part, GROUPS, fit);
     const at = `${id} at ${fit.width || 'its own'} wide`;
@@ -8832,15 +8888,17 @@ check('every box the machine can draw has an entry in the manual, and every fill
   const want = new Set(['insert', 'bells', 'meter']);
   for (const id of STRATEGY_IDS) {
     const track = planTheme('1', 0, { preset: 'auto', strategy: id });
-    const lanes = lanesOfTheme({ track, bar: 40 });
+    const lanes = sourceRows(lanesOfTheme({ track, bar: 40 }), track);
     const part = joinParts(lanePart(lanes, false), describeGraph(null, settingsOf(track), ['background', 'immersed']), describeDeck(null), describeMaster(null));
     part.nodes.push({ id: 'sink', label: 'OUTPUT', kind: 'output', stage: 'output', made: '—', readings: [], state: 'idle' });
     for (const n of part.nodes) {
       const lane = lanes.find((l) => `lane:${l.id}` === n.id);
-      want.add(manualKey(n, lane ? lane.family : null));
+      want.add(manualKey(n, lane ? lane.family : null, !!lane?.shown.rest));
     }
   }
   for (const d of Object.values(BY_NAME)) want.add(manualKey({ id: 'x', label: 'X', kind: 'lane', stage: 'sources', made: '', readings: [], state: 'live' }, d.family));
+  // and a frame's line of the parts not playing, whichever theme draws one
+  want.add(manualKey({ id: 'x', label: 'X', kind: 'lane', stage: 'sources', made: '', readings: [], state: 'live' }, null, true));
   // (M8) and every key of the desk's popovers: the ones listed, and every one the controls name
   // (D3) and the SCENES block's
   const controls = ['source-controls.tsx', 'scenes.tsx'].map((f) => fs.readFileSync(path.join(REPO, 'packages', 'deep-house', 'src', 'machine', f), 'utf8')).join('\n');

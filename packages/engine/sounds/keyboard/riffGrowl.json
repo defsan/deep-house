@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "kind": "sound",
+  "id": "riffGrowl",
+  "revision": 1,
+  "topology": "fm-growl",
+  "parameters": {
+    "trim": 0.5,
+    "attack": 0.004,
+    "decay": 0.3,
+    "sustain": 0.7,
+    "release": 0.1,
+    "ratio": 1,
+    "index": [
+      12,
+      14
+    ],
+    "indexPeak": 1.2,
+    "indexTime": 0.12,
+    "wobbleHz": 5,
+    "wobbleDepth": 0,
+    "pitchDropCents": 40,
+    "pitchTime": 0.02,
+    "bendCents": 0,
+    "bendTime": 0,
+    "drive": 4,
+    "vowelFrom": [
+      300,
+      1900
+    ],
+    "vowelTo": [
+      300,
+      1900
+    ],
+    "vowelTime": 0.2,
+    "formantQ": 2.5,
+    "formantMix": 0.85,
+    "combMs": 3,
+    "combFeedback": 0,
+    "combMix": 0,
+    "noise": 1.0,
+    "noiseHz": 2000,
+    "noiseTime": 0.35,
+    "lpHz": 3000,
+    "hpHz": 110,
+    "edgeOpen": 1.6,
+    "detuneCents": 8,
+    "spread": 0,
+    "reverb": 0.1,
+    "delay": 0
+  },
+  "descriptor": {
+    "family": "keyboard",
+    "roles": [
+      "figure",
+      "melody"
+    ],
+    "bus": "melodic",
+    "level": "keys",
+    "layer": "keys",
+    "plays": null,
+    "mono": false,
+    "treat": true,
+    "cost": "dear",
+    "timbres": {
+      "riffGrowl": {
+        "family": "harmonic",
+        "struck": true,
+        "hold": 0.2,
+        "brightnessHz": 1900,
+        "topHz": 4050,
+        "loudnessDb": -10.5,
+        "source": "synth"
+      }
+    },
+    "dispatches": [],
+    "mood": []
+  },
+  "provenance": {
+    "round": "bigbeat-voices",
+    "module": "fm-growl.ts",
+    "note": "A growling mid-bass riff voice for the broken places, forked from the low formant call and fitted against a big beat riff's time-varying spectrum: one operator thrown into a saw-like buzz, driven, through a fixed mouth with a low and a high formant, near mono.",
+    "notes": {
+      "timbres": "declared by round bigbeat-ensembles (11-06) for the struck core, the ensemble the broken driving place admits it in (BY_PLACE; no list names it): struck, a short hold, its corner the row's own; loudnessDb is an estimate between the clav's and the gritty supersaw's, to be measured (tools/loudness-fit.ts --timbres) at the merge",
+      "bus": "The melodic bus and no spread: the record's riff is near mono (side 18-23 dB under mid), and the keys bus's shared chorus would widen it."
+    }
+  }
+}

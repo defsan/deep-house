@@ -37,11 +37,11 @@
 //   effects        nothing dramatic: the flux peak is 1.7x the median
 
 import { linkRaw } from './link-table.ts';
-import { generate, resolveRoom, rollTempo, heldByZone, keepTraces } from './generator.ts';
+import { generate, resolveRoom, rollTempo, heldByZone, keepTraces, keepSeasoned, seasonLate } from './generator.ts';
 import type { Track } from './generator.ts';
 import { clone, mergeParams } from '@deep-house/engine/params';
 import type { PlainTable } from '@deep-house/engine/params';
-import { loudnessTrimDb, loudnessPlanOf, densityOf } from './loudness.ts';
+import { loudnessTrimDb, loudnessPlanOf, densityOf, densityAmountOf, beatOfTrack, trimWindow } from './loudness.ts';
 import { TOP_LANES, hatOverMixDb, hatCeilingDb, hatFloorDb, isKitHat, type HatReadEvent } from './top-lanes.ts';
 import { topsOver, duckLossDb, edgeBlend, TOPS_DRUMS_DB, TOPS_HAT_READ_DB, TOPS_BARS, type TopsBirds, type TopsLines, type TopsReadEvent } from './tops-read.ts';
 import { BREAK_PULSE } from './break-pulse.ts';
@@ -50,15 +50,26 @@ import { isWind, windCeilingDb } from './wind.ts';
 import { laneLevelDb } from './lane-level.ts';
 import { settingsOf } from '@deep-house/engine/settings';
 import type { Settings } from '@deep-house/engine/settings';
-import { BY_NAME, VOICE_LEVEL, envelopeEnergy, tailFor } from '@deep-house/engine/voices';
-import { classicRoles } from './roles.ts';
+import { BY_NAME, VOICE_BUS, VOICE_LEVEL, envelopeEnergy, tailFor } from '@deep-house/engine/voices';
+import { classicRoles, keepHeld } from './roles.ts';
 import { tranceDrawn, frontOf } from './trance-drawn.ts';
 import { rollsAtBuilds } from './build-roll.ts';
 import { grooveSketch, readGroove, type GrooveAsk } from './groove-sketch.ts';
+import { bigBeatSketch, readBigBeat, type BigBeatAsk } from './big-beat-sketch.ts';
+import { KIT_IN_FRONT } from './broken-mix.ts';
+import { snareSketch, readSnare, type SnareAsk } from './snare-sketch.ts';
+import { rootScaleTrim } from './root-scale.ts';
+import { rootLeanTrim, rootLevelOff } from './root-lean.ts';
+import { lineLiftTrim, lineLiftRead, lineDown, lineLevelOff } from './line-lift.ts';
+import { kickDrop, type RoomKick } from './kick-drop.ts';
+import { breakKitTrim, houseKit, kitBusAs, loudAs, readBus, readHeld, readLoud, readRing, ringAs, type BusAsk, type HeldAsk, type RingAsk } from './break-kit.ts';
+import { readVoices, type VoicesAsk } from './place-voices.ts';
+import { MIX_SKETCHES, readMix, type MixAsk } from './mix-sketch.ts';
 import { darkFronts, type DarkFrontsGiven, type DarkFrontsRead } from './dark-fronts.ts';
 import { longMainHint, spliceSplits, type LongMainHint } from './long-main.ts';
 import { feltPulseOf } from './beat-reading.ts';
-import { breakSketch, readBreaks, breakCeiling, keepThin, growBeds } from './break-bed.ts';
+import { twoTonePass } from './two-tone.ts';
+import { breakSketch, readBreaks, breakCeiling, keepThin, growBeds, carryTails } from './break-bed.ts';
 import { seamPlan, blendAsked, seamTempo, glideBarsFor, freeSides, freeSeamBars, isFree, splitSeamBars, listPull, SPLIT_SWAP_BARS, programOf, beatLed, BEAT_LED, BEAT_DRIVE } from './performance.ts';
 import { HOLE_ALL, holeOfBus } from '@deep-house/engine/schedule';
 import { clockAt, freeBlendSeconds, freeRingSeconds, FREE_BPM } from './musical-time.ts';
@@ -69,7 +80,7 @@ import type { SeamPlan } from '@deep-house/engine/program';
 import type { CurveStep, SeamLine, SeamHole, SeamWrite } from '@deep-house/engine/program';
 import type { Room, Style } from '@deep-house/engine/style';
 import Rng from './rng.ts';
-import { biasFor, tempoInFamily } from './spell.ts';
+import { biasFor, playedSpell, tempoInFamily } from './spell.ts';
 import { minutesBand, minutesAt, barsFor, namedShare, type LengthKnobs } from './length.ts';
 import type { Spell } from './spell.ts';
 import { switchOn } from './lanes.ts';
@@ -305,6 +316,28 @@ export interface Bypass {
   noGrit?: true;
   /** a groove sketch for his A/B (pass 2 of trance-drawn, `groove=uplifting`, the private tier only, `src/groove-sketch.ts`) */
   groove?: GrooveAsk;
+  /** the bass that follows the kick, his picture, for his A/B (round bigbeat, `rig=2`, the private tier only, `src/big-beat-sketch.ts`) */
+  bigbeat?: BigBeatAsk;
+  /** the break snare's candidates for his A/B (rounds snare-real and bigbeat-sound, `snare=a|house|squash|low`, the private tier only, `src/snare-sketch.ts`) */
+  snare?: SnareAsk;
+  /** the break's room under the limiter at another amount, decibels under the model (`loud=`, private, `src/break-kit.ts`) */
+  loud?: number;
+  /** the kit in front as it played before the round, for his A/B (round breaks-kit, `kit=house`, the private tier only, `src/break-kit.ts`) */
+  kit?: 'house';
+  /** the kit's bus, another candidate or none (round breaks-kit, `bus=a|b|c|off`, the private tier only) */
+  bus?: BusAsk;
+  /** the held-leads rule off (round breaks-drive, `held=off`, the private tier only, `src/break-kit.ts`): read as the plan is made */
+  held?: HeldAsk;
+  /** the break hats' sketches (round breaks-hats, `hats=b|c|before`, the private tier only, `src/break-kit.ts`): audio only */
+  ring?: RingAsk;
+  /** the place's own voices (round bigbeat-grit-voices, the way back `voices=house`, the private tier only, `src/place-voices.ts`): read as the plan is made */
+  voices?: VoicesAsk;
+  /** the mix review's sketches (round review-mix, `mix=`, the private tier only, `src/mix-sketch.ts`) */
+  mix?: MixAsk;
+  /** the level Root's lean takes left off, as it played before the round, for his A/B (round root-level, `rootlevel=off`, the private tier only, `src/root-lean.ts`): audio only */
+  rootLevel?: 'off';
+  /** the level a struck saw line adds left on, as it played before the round, for his A/B (round trance-bass-level, `linelevel=off`, the private tier only, `src/line-lift.ts`): audio only */
+  lineLevel?: 'off';
 }
 
 /**
@@ -381,13 +414,47 @@ export function readBypass(search?: string | null): Bypass | null {
   // A groove sketch (pass 2 of trance-drawn): a dev or preview build only, as `reach=` is; a release reads nothing
   const groove = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readGroove(q.get('groove')) : null;
   if (groove) on.push(`groove sketch (${groove})`);
+  // The big beat sketch (round bigbeat): the same tier, the same rule
+  const bigbeat = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readBigBeat(q.get('rig')) : null;
+  if (bigbeat) on.push('the bass follows the kick (rig 2)');
+  // The snare's candidates (round snare-real): a dev or preview build only, as `groove=` is
+  const snare = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readSnare(q.get('snare')) : null;
+  if (snare) on.push(`snare ${snare}`);
+  const loud = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readLoud(q.get('loud')) : null;
+  if (loud != null) on.push(`loud ${loud}`);
+  // The kit in front's switches (round breaks-kit): the kit before the round, and the bus's candidates
+  const kit = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ && q.get('kit') === 'house' ? 'house' as const : null;
+  if (kit) on.push('the house kit');
+  const bus = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readBus(q.get('bus')) : null;
+  if (bus) on.push(`the kit's bus ${bus}`);
+  // The held-leads rule off (round breaks-drive): the same tier, the same rule
+  const held = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readHeld(q.get('held')) : null;
+  if (held) on.push(`held ${held}`);
+  // The break hats' sketches (round breaks-hats): the same tier, audio only
+  const ring = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readRing(q.get('hats')) : null;
+  if (ring) on.push(`the break hats ${ring}`);
+  // The house's voices in the place of a place's own (round bigbeat-grit-voices, the way back): the same tier, read as the plan is made
+  const voices = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readVoices(q.get('voices')) : null;
+  if (voices) on.push('the house\'s voices');
+  // The mix review's sketches (round review-mix): the same tier, audio only
+  // The level Root's lean takes left off (round root-level, his A/B): the same tier, audio only
+  const rootLevel = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ && q.get('rootlevel') === 'off' ? 'off' as const : null;
+  if (rootLevel) on.push('Root\'s level as before');
+  // The level a struck saw line adds left on (round trance-bass-level, his A/B): the same tier, audio only
+  const lineLevel = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ && q.get('linelevel') === 'off' ? 'off' as const : null;
+  if (lineLevel) on.push('the bass line\'s level as before');
+  const mix = typeof __PRIVATE_TOOLS__ !== 'undefined' && !!__PRIVATE_TOOLS__ ? readMix(q.get('mix')) : null;
+  if (mix) {
+    for (const m of mix) if (MIX_SKETCHES[m].params) params = mergeParams(params || {}, MIX_SKETCHES[m].params!);
+    on.push(`mix ${mix.join('.')}`);
+  }
   const strip: string[][] = [];
   for (const [k, paths] of Object.entries(GRAIN_ROWS)) if (off(k)) { strip.push(...paths); on.push(k === 'spark' ? 'grain' : k === 'sparkdrums' ? 'drums grain' : k.replace('spark', 'grain ')); }
   if (!on.length) return null;
   // The bass's drive is the line's own clip where a place's roles took the
   // copy in parallel off (round DUB-2), so the switch takes that too.
   const noGrit = on.includes('bassdrive');
-  return { params, ...(sub != null ? { subDb: sub } : {}), label: on.join(', '), ...(strip.length ? { strip } : {}), ...(roles ? { roles } : {}), ...(noGrit ? { noGrit: true as const } : {}), ...(groove ? { groove } : {}) };
+  return { params, ...(sub != null ? { subDb: sub } : {}), label: on.join(', '), ...(strip.length ? { strip } : {}), ...(roles ? { roles } : {}), ...(noGrit ? { noGrit: true as const } : {}), ...(groove ? { groove } : {}), ...(bigbeat ? { bigbeat } : {}), ...(snare ? { snare } : {}), ...(loud != null ? { loud } : {}), ...(kit ? { kit } : {}), ...(bus ? { bus } : {}), ...(held ? { held } : {}), ...(ring ? { ring } : {}), ...(voices ? { voices } : {}), ...(mix ? { mix } : {}), ...(rootLevel ? { rootLevel } : {}), ...(lineLevel ? { lineLevel } : {}) };
 }
 
 // Fold the bypass into one theme's audio-level overrides. The plan is not
@@ -412,6 +479,19 @@ export function applyBypass<T extends Track>(track: T, bypass: Bypass | null): T
     track.events = track.events.map((e) => e.layer === 'bass' && lines.has(e.voice) ? { ...e, p: { ...e.p, grit: 0 } } : e);
   }
   if (bypass.groove) grooveSketch(track, bypass.groove);
+  if (bypass.bigbeat) bigBeatSketch(track, bypass.bigbeat);
+  // the kit before the round at the level the trim gave it then: the model's own read of the two plans, the difference
+  if (bypass.kit === 'house' && (track as T & { breakKit?: unknown }).breakKit && track.style) {
+    const was = loudnessTrimDb(track, track.style);
+    houseKit(track);
+    track.trimDb = +((track.trimDb ?? 0) + loudnessTrimDb(track, track.style) - was).toFixed(3);
+  }
+  else if (bypass.bus) kitBusAs(track, bypass.bus);
+  if (bypass.ring && bypass.kit !== 'house') ringAs(track, bypass.ring);
+  if (bypass.snare) snareSketch(track, bypass.snare);
+  if (bypass.loud != null) loudAs(track, bypass.loud);
+  if (bypass.rootLevel === 'off') rootLevelOff(track);
+  if (bypass.lineLevel === 'off') lineLevelOff(track);
   if (bypass.params) track.paramOverrides = mergeParams(track.paramOverrides, bypass.params);
   if (bypass.strip) {
     const room = mergeParams(track.paramOverrides, {}) as PlainTable;
@@ -421,6 +501,24 @@ export function applyBypass<T extends Track>(track: T, bypass: Bypass | null): T
       if (at) delete at[path[path.length - 1]];
     }
     track.paramOverrides = room as typeof track.paramOverrides;
+  }
+  if (bypass.mix) {
+    for (const name of bypass.mix) {
+      const m = MIX_SKETCHES[name];
+      if (m.eq) {
+        // on the theme's own gains, whatever its place gave it
+        const own = mergeParams(clone(track.style.base), track.paramOverrides || {}).master as unknown as Record<string, number>;
+        const master: Record<string, number> = {};
+        for (const [band, db] of Object.entries(m.eq)) master[band] = +(own[band] + (db ?? 0)).toFixed(3);
+        track.paramOverrides = mergeParams(track.paramOverrides, { master });
+      }
+      if (m.bassSemis) {
+        const by = m.bassSemis;
+        const up = (v: unknown) => (typeof v === 'number' ? v + by : v);
+        track.events = track.events.map((e) => e.layer === 'bass' && typeof e.p?.midi === 'number'
+          ? { ...e, p: { ...e.p, midi: e.p.midi + by, ...('slideFrom' in e.p ? { slideFrom: up(e.p.slideFrom) } : {}), ...('glideFrom' in e.p ? { glideFrom: up(e.p.glideFrom) } : {}) } } as typeof e : e);
+      }
+    }
   }
   if (bypass.subDb != null) {
     // The room's own level is the planned one less the step the plan took.
@@ -664,7 +762,9 @@ export function planTheme(masterSeed: string | number, n: number, opts: Partial<
   }
   // **A roll is a build device** (pass 2 of trance-drawn, `src/build-roll.ts`): a snare lane rolling as its groove plays the
   // plain backbeat, the roll once into each drop
-  if (switchOn(style, 'rollAtBuild') && opts.rolls !== 'as-written') rollsAtBuilds(track);
+  // (each run of edits below that writes the events outside `relayEvents` keeps the roles' held line's record with it,
+  // `keepHeld`: the record names the notes the hold took by their place in the list)
+  if (switchOn(style, 'rollAtBuild') && opts.rolls !== 'as-written') { const again = keepHeld(track); rollsAtBuilds(track); again(); }
   // **The trance corner, drawn** (round trance-drawn, `src/trance-drawn.ts`): inside the corner's radius, the theme's own
   // die draws its techniques (one front, one or two colours) and writes them, before the trim reads the plan.
   if (switchOn(style, 'tranceDrawn') && opts.trance !== 'off') {
@@ -676,13 +776,27 @@ export function planTheme(masterSeed: string | number, n: number, opts: Partial<
       const keep = { index: track.index, blendBars: track.blendBars, filterMove: track.filterMove };
       // (the plan's second ask keeps its splits through the re-plan: the fourth pass found a riff theme whose second plan
       // had lost them here while the splice still grew its bars)
-      Object.assign(track, generate(longMain ? { ...args, hookForced: true, longMain } : { ...args, hookForced: true }), keep, { hookCalled: true });
+      // (the plan made again keeps the record of the cast its seasoning was asked of, for `seasonLate` below)
+      const again = generate(longMain ? { ...args, hookForced: true, longMain } : { ...args, hookForced: true });
+      Object.assign(track, again, keep, { hookCalled: true });
+      keepSeasoned(again, track);
     }
+    const again = keepHeld(track);
     tranceDrawn(track, tSpell, hookPlaces, { force: Array.isArray(opts.trance) ? opts.trance : null, shed: longMain?.tranceDrawn?.shed ?? null });
+    again();
   }
   // **The front where the bass leads** (round dark-fronts, `src/dark-fronts.ts`): in a place that turned the roles round,
   // the front lane written by the row, before the trim reads the plan.
-  if (switchOn(style, 'darkFronts')) darkFronts(track, biasFor(o.spell, style).spell as Spell, undefined, style, (longMain?.darkFronts as DarkFrontsGiven | undefined) ?? null);
+  // (Root in the front is its grit and its drive, sound alone: the spell as it plays, `playedSpell`, round root-hold-form)
+  if (switchOn(style, 'darkFronts')) darkFronts(track, playedSpell(biasFor(o.spell, style)), undefined, style, (longMain?.darkFronts as DarkFrontsGiven | undefined) ?? null);
+  // **A voice the passes above brought in is seasoned as the rest are** (round review-birds, `seasonLate` in the
+  // generator: the drawn trance voices, a front): under the spell the theme was planned at, as a held bird seasons the
+  // finished cast; before the trim, which reads the seasoning by its measured slopes
+  seasonLate(track, biasFor(heldByZone(style, o.spell), style));
+  // **The kick's drop is a grade the theme draws** (round kick-and-air, `src/kick-drop.ts`): the house kick's start and
+  // its fall by how busy the finished plan is (the front's and the bass's motion, a driving tempo), over the room's own
+  // flat kick; after every pass that writes the front, before the trim (which reads no kick's pitch)
+  if (switchOn(style, 'kickDrop')) kickDrop(track, (mergeParams(clone(style.base), track.paramOverrides || {}) as { kick: RoomKick }).kick, undefined, playedSpell(biasFor(o.spell, style)).root);
   // How far this theme is from the record's target loudness, worked out from
   // the plan and nothing else — no render, no meter, no audio. It is a number
   // *beside* the plan and not in it: the events, the sections and the dice are
@@ -694,6 +808,7 @@ export function planTheme(masterSeed: string | number, n: number, opts: Partial<
   // **The theme's sum clip** (round drum-clip, `loudness.ts` `sumClipOf`) is planned with it, off the same read of the
   // same window (`loudnessPlanOf`), where the front rule moved a house window; beside the plan, in the room it is
   // built with, as the trim is.
+  const heldAgain = keepHeld(track);
   const { trimDb, sumClip, aimLufs, hitDb } = loudnessPlanOf(track, style);
   track.trimDb = trimDb;
   // ...and the kick and the clap set down where the loudest hit, not the body, held the trim (round loudness-place, round
@@ -705,7 +820,13 @@ export function planTheme(masterSeed: string | number, n: number, opts: Partial<
     track.paramOverrides = mergeParams(track.paramOverrides || {}, { levels: down });
   }
   if (aimLufs != null) track.aimLufs = aimLufs;
+  // ...and the kit in front's carve given back (round breaks-review, pass 5, `src/broken-mix.ts`): the strings' corner is
+  // no column of the model, so the decibels the carve takes off the mix, measured, go back on the trim
+  if ((track as { kitCarve?: boolean }).kitCarve) track.trimDb = +(track.trimDb + KIT_IN_FRONT.carveDb).toFixed(3);
   // ...never over the place's ceiling, where the place states one (round DNB-3: the model does not see the place's lifts).
+  // ...and the kit's bus (round breaks-kit, `src/break-kit.ts`): its measured decibels, which no column reads
+  breakKitTrim(track);
+  rootScaleTrim(track);
   const most = track.sound?.trimMostDb;
   if (most != null && track.trimDb > most) track.trimDb = most;
   // **The hats' ceiling against the mix** (round hat-ceiling, `top-lanes.ts`): where the place's top lists the hats' level
@@ -736,10 +857,49 @@ export function planTheme(masterSeed: string | number, n: number, opts: Partial<
     const settings = settingsOf(track);
     const readK = (a: number, b: number) => stretchK(track, style, birds, a, b, settings);
     if (breakBed === 'keep' || breakBed === 'mine') keepThin(track, readBreaks(track, readK), undefined, breakBed === 'mine');
+    // (mine: a break whose groove and own texture both leave its tail empty, the grown bed carries it into the build)
+    const carriedTails = breakBed === 'mine' ? carryTails(track, readBreaks(track, readK)) : [];
     if (breakBed === 'grow' || breakBed === 'mine') growBeds(track, readBreaks(track, readK), undefined, breakBed === 'mine');
     const reads = readBreaks(track, readK);
     const cuts = breakCeiling(track, reads, undefined, breakBed === 'grow' || breakBed === 'mine');
-    (track as SetTrack & { breakBed?: unknown }).breakBed = { sketch: breakBed, reads, cuts };
+    (track as SetTrack & { breakBed?: unknown }).breakBed = { sketch: breakBed, reads, cuts, ...(carriedTails.length ? { carried: carriedTails } : {}) };
+  }
+  // **The level Root's lean under the house takes, given back** (round root-level, `src/root-lean.ts`): the bass line's
+  // and the low shelf's, which no column of the trim reads, off the plan's read of the theme's grooves (its mains and
+  // drops, the bars a playlist hears the level of; the trim's own window where it has none), every note and the bass
+  // line's; grooves with no kick in them are a theme with no drums. After the passes that read the trim against the aim
+  // (the hats', the stab's, the wind's, the break's), so they read the theme as before and only its level moves; under
+  // the place's ceiling, as the trim is; before the density, whose glue follows the trim
+  if ((track as { rootLean?: unknown }).rootLean) {
+    const birds = biasFor(o.spell, style).spell as unknown as TopsBirds, settings = settingsOf(track);
+    const tw = trimWindow(track, style);
+    const spans = track.arrangement.sections.filter((x) => x.kind === 'main' || x.kind === 'drop').map((x) => [x.startBar, x.startBar + x.bars] as const);
+    if (!spans.length) spans.push([tw.from, tw.from + tw.bars]);
+    const readK = (pick: (e: TopsReadEvent) => boolean): number | null => {
+      let p = 0, bars = 0;
+      for (const [a, z] of spans) { const k = stretchK(track, style, birds, a, z, settings, pick); bars += z - a; if (k != null) p += (z - a) * Math.pow(10, k / 10); }
+      return p > 0 ? 10 * Math.log10(p / bars) : null;
+    };
+    rootLeanTrim(track, (bass) => readK(bass ? (e) => e.layer === 'bass' : () => true), readK((e) => VOICE_BUS[e.voice] === 'kick') == null,
+      densityAmountOf(beatOfTrack(track), style), track.sound?.trimMostDb);
+  }
+  // **The level a struck saw line adds, taken back** (round trance-bass-level, `src/line-lift.ts`): the saw's top, which no
+  // column of the trim reads, by the line row the theme plays, its notes' register in the grooves (the mains and drops, as
+  // Root's give-back reads them; the trim's own window where it has none) and Root as it plays. Beside Root's give-back,
+  // in the same place and for the same reason: the passes above read the theme as before, and only its level moves
+  const lined = (track as { subLine?: { line?: string } }).subLine?.line;
+  if (lined) {
+    const bs = track.barSeconds, tw = trimWindow(track, style);
+    const spans = track.arrangement.sections.filter((x) => x.kind === 'main' || x.kind === 'drop').map((x) => [x.startBar * bs, (x.startBar + x.bars) * bs] as const);
+    if (!spans.length) spans.push([tw.from * bs, (tw.from + tw.bars) * bs]);
+    let n = 0, sum = 0;
+    for (const e of track.events) if (e.layer === 'bass' && typeof e.p?.midi === 'number' && spans.some(([a, z]) => e.t >= a && e.t < z)) { n++; sum += e.p.midi; }
+    // (the whole-theme take-back on the trim, round trance-bass-level's first version, is off: his word 11-12, "quieter
+    // tracks will be noticeable in playlist of mixed genres"; the read stays, and the line's own top answers it)
+    void lineLiftTrim;
+    lineLiftRead(track, lined, n ? sum / n : null, playedSpell(biasFor(o.spell, style)).root);
+    // ...and the line's own level by it, only where it plays (the second version)
+    lineDown(track);
   }
   if (sumClip) track.paramOverrides = mergeParams(track.paramOverrides || {}, { master: { sumClip } });
   // ...and the density its place asks (round loudness-place, `densityOf`: the beat-led band's drive made upstream)
@@ -748,6 +908,7 @@ export function planTheme(masterSeed: string | number, n: number, opts: Partial<
   // **The trim under the classic roles** (round DUB-1): a theme whose place
   // turned the roles round carries the trim it would have had without them,
   // so `roles=classic` plays the theme as it was, level and all.
+  heldAgain();
   if (track.sound?.roles) track.sound.roles.trimDb = loudnessTrimDb(classicRoles(track), style);
   // **A minute that doesn't move** (round long-main, `src/long-main.ts`; his ear 11-04: the half-break "is a lot
   // better"): where the theme as planned stands still 32 bars or 45 s above the drums with the kick on, and its die and
@@ -775,16 +936,35 @@ export function planTheme(masterSeed: string | number, n: number, opts: Partial<
       const out: SetTrack = { ...track, automation: { ...track.automation }, timeline: [...track.timeline], ...(track.moments ? { moments: [...track.moments] } : {}) } as SetTrack;
       // (and the first plan's traces, which the copy does not carry: its place reads and its bass lane, `keepTraces`)
       keepTraces(track, out);
+      // (the splice's own held record, written again over the spliced events: the first plan keeps its own)
+      const R = out.sound?.roles;
+      if (R?.held) out.sound = { ...out.sound, roles: { ...R, held: { gone: [...R.held.gone], was: [...R.held.was] } } };
+      const heldAgain = keepHeld(out as never);
       const windows = spliceSplits(out as never, split as never, hint);
+      heldAgain();
       (out as SetTrack & { longMain?: LongMainHint & { windows: Array<[number, number]> } }).longMain = { ...hint, windows };
       // (the front rule's readout is the second plan's, where the break's pieces are; its ask the first's)
       const df2 = (split as SetTrack & { darkFronts?: DarkFrontsRead }).darkFronts;
       if (df2 && df) (out as SetTrack & { darkFronts?: DarkFrontsRead }).darkFronts = { ...df2, ...(df2.form ? { form: { ...df2.form, wants } } : {}) };
       // (the plan before the split, for a reader of its level: its trim and its clip are this one's; not carried with the plan)
       Object.defineProperty(out, 'unsplit', { value: track, enumerable: false });
-      return out;
+      return twoToneLast(out);
     }
   }
+  return longMain ? track : twoToneLast(track);
+}
+
+/**
+ * (round siren) the two-tone line played again as a long curve (`src/two-tone.ts`), last of all, on the plan as it plays:
+ * every pass above (the level fits, the break's bed, the splice of a split's bars) reads the line as the row writes it, so
+ * only the line moves. The second ask of a split leaves its marked notes for the first's splice.
+ */
+function twoToneLast(track: SetTrack): SetTrack {
+  const before = track.events;
+  twoTonePass(track as never);
+  // (the events the level fits read, for a reader of the trim and the clip: the pass builds new notes and leaves the old
+  // ones whole, so the array before it is that plan; not carried with the plan, as `unsplit`)
+  if (track.events !== before) Object.defineProperty(track, 'untoned', { value: before, enumerable: false });
   return track;
 }
 
@@ -946,8 +1126,9 @@ export function hatsTopOverRest(track: SetTrack, style: Style, birds: TopsBirds)
  * table at its gain, its lane's level and its floors, through the mix's lines, the kit's hats by the hat ceiling's read,
  * the drum bus's hits under the glue, the kick's duck where it plays (`topsOver`, the hat floor's read with every note),
  * in dB of mean power over the bars `from` to `to`. Null where nothing sounds. Checked against renders on the breaks.
+ * `pick`: the notes read (every note, unless said; round root-level reads the bass's and the kick's apart).
  */
-export function stretchK(track: SetTrack, style: Style, birds: TopsBirds, from: number, to: number, settings: Settings = settingsOf(track)): number | null {
+export function stretchK(track: SetTrack, style: Style, birds: TopsBirds, from: number, to: number, settings: Settings = settingsOf(track), pick: (e: TopsReadEvent) => boolean = () => true): number | null {
   const set = settings as unknown as { levels: Record<string, number> };
   const floors = (track.automation as { floors?: ReadonlyArray<{ t: number } & Record<string, number>> } | undefined)?.floors;
   const floorDb = (t: number, key: string | undefined): number => {
@@ -962,7 +1143,7 @@ export function stretchK(track: SetTrack, style: Style, birds: TopsBirds, from: 
   return topsOver({ events: track.events as unknown as TopsReadEvent[], from: from * bs, to: to * bs, levelDb, birds,
     lines: track.automation as unknown as TopsLines, knobs: (track as { knobs?: Record<string, Record<string, number>> }).knobs ?? null,
     duck: { loss: duckLossDb(settings, track.beat), beat: track.beat }, drumsDb: TOPS_DRUMS_DB, edgeOf: (e: TopsReadEvent) => edgeBlend(e, settings),
-    hitOf: hit ? (e: TopsReadEvent) => (isKitHat(e) ? hit(e as unknown as HatReadEvent) : null) : undefined, pick: () => true })?.k ?? null;
+    hitOf: hit ? (e: TopsReadEvent) => (isKitHat(e) ? hit(e as unknown as HatReadEvent) : null) : undefined, pick })?.k ?? null;
 }
 
 /**
